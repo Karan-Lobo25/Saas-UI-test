@@ -1,0 +1,6 @@
+{
+  "name": "DRPulse 360 — Digital Roundabout",
+  "description": "DRPulse 360 Showcase Portal by Digital Roundabout featuring broadcast AI automation, subtitle workflows, SRT distribution, and the d-Kagaz 10.3-inch E-Note.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
