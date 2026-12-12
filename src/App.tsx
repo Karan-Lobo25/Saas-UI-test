@@ -8,6 +8,7 @@ import {
   SoftwareProduct,
   parsePortalRoute,
 } from './data/catalog';
+import { isTouchDevice, prefersReducedMotion } from './utils/motion';
 import { ProductModal } from './components/ProductModal';
 import { CommandPalette } from './components/ds/CommandPalette';
 import { AsciiDissolve } from './components/editorial/AsciiDissolve';
@@ -37,6 +38,20 @@ const DesignSystemPage = lazy(() =>
   })),
 );
 
+function RouteSkeleton({ dark = false }: { dark?: boolean }) {
+  const bg = dark ? 'bg-[#141414]' : 'bg-[#EFECE6]';
+  const block = dark ? 'bg-[#EFECE6]/10' : 'bg-[#141414]/10';
+  return (
+    <div className={`min-h-[75vh] ${bg} px-5 py-28 sm:px-8`} role="status" aria-label="Loading page">
+      <div className="mx-auto max-w-[1440px] animate-pulse space-y-5">
+        <div className={`h-4 w-44 rounded-[2px] ${block}`} />
+        <div className={`h-11 w-2/3 max-w-xl rounded-[2px] ${block}`} />
+        <div className={`h-[340px] w-full rounded-[2px] ${block}`} />
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState<PortalRoute>(() =>
     typeof window !== 'undefined' ? parsePortalRoute(window.location.pathname) : '/',
@@ -53,13 +68,14 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  // Lenis smooth scroll synced cleanly with GSAP ScrollTrigger
+  // Lenis smooth scroll on desktop pointer devices; native momentum preserved on touch & reduced motion
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion() || isTouchDevice()) return;
 
     const lenis = new Lenis({
-      duration: 1.05,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.1,
+      duration: 1.1,
+      wheelMultiplier: 1,
       smoothWheel: true,
     });
     lenisRef.current = lenis;
@@ -97,29 +113,66 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [route]);
+
   const navigate = (nextRoute: PortalRoute, sectionId?: string) => {
     const changingRoute = nextRoute !== route;
-    if (changingRoute) {
-      window.history.pushState({}, '', nextRoute);
-      setRoute(nextRoute);
+
+    const applyRouteChange = () => {
+      if (changingRoute) {
+        window.history.pushState({}, '', nextRoute);
+        setRoute(nextRoute);
+      }
+    };
+
+    if (
+      changingRoute &&
+      !prefersReducedMotion() &&
+      'startViewTransition' in document &&
+      typeof (document as Document & { startViewTransition?: (cb: () => void) => void })
+        .startViewTransition === 'function'
+    ) {
+      (document as Document & { startViewTransition: (cb: () => void) => void }).startViewTransition(
+        applyRouteChange,
+      );
+    } else {
+      applyRouteChange();
     }
 
     if (sectionId) {
       window.setTimeout(() => {
+        lenisRef.current?.resize();
         const element = document.getElementById(sectionId);
         if (element) {
           if (lenisRef.current) {
-            lenisRef.current.scrollTo(element, { offset: -24 });
+            lenisRef.current.scrollTo(element, { offset: -72 });
           } else {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            element.scrollIntoView({
+              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+              block: 'start',
+            });
           }
         }
         ScrollTrigger.refresh();
-      }, 80);
+      }, 90);
     } else if (lenisRef.current) {
       lenisRef.current.scrollTo(0);
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+  };
+
+  const scrollToTop = () => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
   };
 
@@ -140,13 +193,14 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#EFECE6] text-[#141414]">
+    <div className="relative min-h-screen overflow-x-clip bg-[#EFECE6] text-[#141414]">
       <CursorChip />
 
       <Nav
         currentRoute={route}
         onNavigate={navigate}
         onOpenQuickIndex={() => setPaletteOpen(true)}
+        onScrollToTop={scrollToTop}
       />
 
       <main>
@@ -177,17 +231,7 @@ export default function App() {
           </>
         ) : route === '/e-note' ? (
           <>
-            <Suspense
-              fallback={
-                <div className="min-h-[75vh] bg-[#EFECE6] px-6 py-32">
-                  <div className="mx-auto max-w-[1440px] animate-pulse space-y-4">
-                    <div className="h-5 w-48 rounded-[2px] bg-[#141414]/10" />
-                    <div className="h-12 w-2/3 rounded-[2px] bg-[#141414]/10" />
-                    <div className="h-[360px] w-full rounded-[2px] bg-[#141414]/8" />
-                  </div>
-                </div>
-              }
-            >
+            <Suspense fallback={<RouteSkeleton />}>
               <ENoteView
                 onBackToSoftware={() => navigate('/')}
                 onRequestDemo={handleRequestDemoForProduct}
@@ -196,17 +240,7 @@ export default function App() {
             <ContactForm preselectedProduct={preselectedInquiryProduct} />
           </>
         ) : (
-          <Suspense
-            fallback={
-              <div className="min-h-[75vh] bg-[#141414] px-6 py-32">
-                <div className="mx-auto max-w-[1440px] animate-pulse space-y-4">
-                  <div className="h-5 w-48 rounded-[2px] bg-[#EFECE6]/10" />
-                  <div className="h-12 w-2/3 rounded-[2px] bg-[#EFECE6]/10" />
-                  <div className="h-[360px] w-full rounded-[2px] bg-[#EFECE6]/6" />
-                </div>
-              </div>
-            }
-          >
+          <Suspense fallback={<RouteSkeleton dark />}>
             <DesignSystemPage
               theme={theme}
               onToggleTheme={toggleTheme}

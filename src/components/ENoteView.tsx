@@ -18,6 +18,7 @@ import {
   DKAGAZ_SPECS,
   KLOUD_NOTE_FEATURES,
 } from '../data/catalog';
+import { useRevealOnce } from '../utils/motion';
 import { GlassModal } from './ds/GlassModal';
 import { MagneticButton } from './ds/MagneticButton';
 import { DKagazMark } from './Logos';
@@ -35,11 +36,14 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
   const [heroMode, setHeroMode] = useState<'3d' | 'photo'>('3d');
   const [imgErr, setImgErr] = useState(false);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useRevealOnce(containerRef);
 
   return (
-    <div className="bg-[var(--paper)] text-[var(--ink)]">
+    <div ref={containerRef} className="bg-[var(--paper)] text-[var(--ink)]">
       {/* Hardware Hero in calm E Ink Paper aesthetic */}
-      <section className="relative border-b border-[#16161A]/12 py-10 lg:py-16">
+      <section className="relative border-b border-[#16161A]/12 pb-16 pt-24 lg:pb-24 lg:pt-28">
         <div className="mx-auto max-w-[1280px] px-6">
           <button
             type="button"
@@ -84,7 +88,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                     href={DKAGAZ_AVAILABILITY.amazonUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[#16161A] px-5 py-3 text-sm font-semibold text-[#F4F1EA] transition-colors hover:bg-[#2A2A32]"
+                    className="btn-interactive inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] bg-[#16161A] px-5 py-3 text-sm font-semibold text-[#F4F1EA] hover:bg-[#2A2A32]"
                   >
                     <span>Order on Amazon Singapore</span>
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -93,7 +97,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                   <button
                     type="button"
                     onClick={() => setWalkthroughOpen(true)}
-                    className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#16161A]/20 bg-[#FAF8F3] px-5 py-3 text-sm font-medium text-[#16161A] transition-colors hover:border-[#2F5FE0]"
+                    className="btn-interactive inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#16161A]/20 bg-[#FAF8F3] px-5 py-3 text-sm font-medium text-[#16161A] hover:border-[#2F5FE0]"
                   >
                     <Play className="h-4 w-4 text-[#2F5FE0]" aria-hidden="true" />
                     <span>Watch Walkthrough</span>
@@ -156,7 +160,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                 </div>
               </div>
 
-              <div className="min-h-[400px] flex-1">
+              <div key={heroMode} className="animate-crossfade min-h-[400px] flex-1">
                 {heroMode === '3d' ? (
                   <DKagaz3DViewport />
                 ) : (
@@ -165,6 +169,8 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                       <img
                         src={ASSETS.dKagazTablet}
                         alt="d-Kagaz 10.3-inch E Ink digital paper tablet and battery-free stylus"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() => setImgErr(true)}
                         className="h-full w-full object-cover object-center"
@@ -184,7 +190,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
       </section>
 
       {/* Interactive Kloud Note Canvas & Mask Privacy Sandbox */}
-      <section className="border-b border-[#16161A]/12 bg-[#ECE8DD] py-20">
+      <section data-reveal className="border-b border-[#16161A]/12 bg-[#ECE8DD] py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-6">
           <div className="flex flex-col justify-between gap-4 pb-8 lg:flex-row lg:items-end">
             <div>
@@ -200,8 +206,8 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
               </h2>
             </div>
             <p className="max-w-md text-sm text-[#16161A]/75">
-              Draw directly on the paper-matte E Ink canvas below, switch templates, or engage
-              Mask Mode and hover your pointer to reveal hidden notes underneath.
+              Draw directly on the E Ink canvas below, switch templates, or engage Mask Mode and
+              hover to reveal hidden notes.
             </p>
           </div>
 
@@ -210,10 +216,10 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
       </section>
 
       {/* Hardware Specifications Matrix & Kloud Note Capabilities */}
-      <section className="py-20">
+      <section className="py-16 lg:py-24">
         <div className="mx-auto max-w-[1280px] px-6">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <div data-reveal className="lg:col-span-5">
               <p className="font-mono text-xs text-[#2F5FE0]">
                 02 · Hardware Specifications
               </p>
@@ -245,7 +251,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div data-reveal className="lg:col-span-7">
               <p className="font-mono text-xs text-[#2F5FE0]">
                 03 · Kloud Note Software Suite
               </p>
@@ -257,7 +263,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                 {KLOUD_NOTE_FEATURES.map((group) => (
                   <article
                     key={group.id}
-                    className="rounded-2xl border border-[#16161A]/15 bg-[#FAF8F3] p-6 transition-colors hover:border-[#2F5FE0]/50"
+                    className="card-interactive rounded-2xl border border-[#16161A]/15 bg-[#FAF8F3] p-6 hover:border-[#2F5FE0]/50"
                   >
                     <div className="font-mono text-xs text-[#2F5FE0]">{group.index}</div>
                     <h3 className="mt-2 font-display text-lg font-bold text-[#16161A]">
@@ -353,11 +359,11 @@ function KloudNoteInteractivePad() {
     ctx.lineTo(240, 72);
     ctx.stroke();
 
-    ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '600 18px "Inter Tight", sans-serif';
     ctx.fillStyle = '#16161A';
     ctx.fillText('d-Kagaz · Kloud Note Architecture Notes', 48, 56);
 
-    ctx.font = '400 14px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '400 14px "Inter Tight", sans-serif';
     ctx.fillStyle = '#3F3F46';
     ctx.fillText('• 10.3" Mobius TFT with zero power draw while reading', 48, 114);
     ctx.fillText('• Toggle Mask Privacy Mode above & hover to peek', 48, 142);
@@ -396,6 +402,7 @@ function KloudNoteInteractivePad() {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     const { x, y } = getPointerCoords(event);
     isDrawingRef.current = true;
     ctx.beginPath();
@@ -426,8 +433,11 @@ function KloudNoteInteractivePad() {
     ctx.stroke();
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     isDrawingRef.current = false;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
   };
 
   const handleClear = () => {

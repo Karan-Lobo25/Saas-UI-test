@@ -1,10 +1,6 @@
 import {
-  FilterCategory,
   InquiryFormInput,
   InquiryValidationErrors,
-  SOFTWARE_PRODUCTS,
-  SoftwareProduct,
-  filterSoftwareProducts,
 } from '../data/catalog';
 
 export interface InquirySubmissionResponse {
@@ -102,26 +98,6 @@ export async function fetchArchitecturePipeline(): Promise<PipelineStage[]> {
       : FALLBACK_PIPELINE_STAGES;
   } catch {
     return FALLBACK_PIPELINE_STAGES;
-  }
-}
-
-export async function fetchCatalogFromApi(
-  category: FilterCategory,
-  searchQuery: string,
-): Promise<SoftwareProduct[]> {
-  try {
-    const params = new URLSearchParams();
-    if (category !== 'All') params.set('category', category);
-    if (searchQuery.trim()) params.set('q', searchQuery.trim());
-    const qs = params.toString();
-    const res = await fetch(`/api/catalog${qs ? `?${qs}` : ''}`);
-    if (!res.ok) {
-      throw new Error('Catalog endpoint returned non-OK status');
-    }
-    const data = (await res.json()) as { products?: SoftwareProduct[] };
-    return Array.isArray(data.products) ? data.products : filterSoftwareProducts(SOFTWARE_PRODUCTS, category, searchQuery);
-  } catch {
-    return filterSoftwareProducts(SOFTWARE_PRODUCTS, category, searchQuery);
   }
 }
 

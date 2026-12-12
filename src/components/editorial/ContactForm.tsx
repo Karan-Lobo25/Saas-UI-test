@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import {
   InquiryFormInput,
@@ -7,6 +7,7 @@ import {
   validateInquiryForm,
 } from '../../data/catalog';
 import { InquirySubmissionResponse, submitInquiryToApi } from '../../utils/api';
+import { useRevealOnce } from '../../utils/motion';
 import { AsciiField } from './AsciiField';
 
 interface ContactFormProps {
@@ -16,6 +17,7 @@ interface ContactFormProps {
 export function ContactForm({
   preselectedProduct = 'DRPulse 360 Full Platform',
 }: ContactFormProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [form, setForm] = useState<InquiryFormInput>({
     fullName: '',
     workEmail: '',
@@ -27,6 +29,8 @@ export function ContactForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [confirmation, setConfirmation] = useState<InquirySubmissionResponse | null>(null);
+
+  useRevealOnce(sectionRef);
 
   useEffect(() => {
     setForm((prev) => ({ ...prev, productInterest: preselectedProduct }));
@@ -62,14 +66,15 @@ export function ContactForm({
   return (
     <section
       id="contact"
-      className="relative overflow-hidden border-t border-[#EFECE6]/12 bg-[#141414] py-24 text-[#EFECE6] lg:py-44"
+      ref={sectionRef}
+      className="relative overflow-hidden border-t border-[#EFECE6]/12 bg-[#141414] py-16 text-[#EFECE6] lg:py-24"
     >
       <AsciiField />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Narrative & Direct Division Links */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5" data-reveal>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
               009 / BRIEFING &amp; DEPLOYMENT
             </p>
@@ -80,11 +85,11 @@ export function ContactForm({
               Connect your network.
             </h2>
             <p className="mt-5 max-w-[44ch] text-[15px] leading-relaxed text-[#EFECE6]/72">
-              Provision dedicated multi-tenant subtitling clusters, deploy EBox edge appliances
-              across regional affiliates, or evaluate d-Kagaz hardware fleets.
+              Provision dedicated multi-tenant clusters, deploy EBox edge units, or request
+              d-Kagaz tablet quotes.
             </p>
 
-            <dl className="mt-10 divide-y divide-[#EFECE6]/12 border-y border-[#EFECE6]/12 font-mono text-xs">
+            <dl className="mt-8 divide-y divide-[#EFECE6]/12 border-y border-[#EFECE6]/12 font-mono text-xs">
               <div className="py-4">
                 <dt className="text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                   EVALUATION PORTALS
@@ -102,7 +107,7 @@ export function ContactForm({
                     href="https://digital-roundabout.com/digital-media"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="link-editorial text-[#EFECE6] hover:text-[#2EF2C0]"
+                    className="link-editorial text-[#EFECE6] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
                   >
                     digital-roundabout.com/digital-media →
                   </a>
@@ -112,9 +117,9 @@ export function ContactForm({
           </div>
 
           {/* Right Underline-Only Form */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7" data-reveal>
             {confirmation ? (
-              <div className="rounded-[2px] border border-[#2EF2C0]/50 bg-[#1A1A1A] p-8 sm:p-10">
+              <div className="animate-crossfade rounded-[2px] border border-[#2EF2C0]/50 bg-[#1A1A1A] p-8 sm:p-10">
                 <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.06em] text-[#2EF2C0]">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>REFERENCE ID: {confirmation.referenceId}</span>
@@ -138,7 +143,7 @@ export function ContactForm({
                       notes: '',
                     });
                   }}
-                  className="mt-7 inline-flex h-10 items-center rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0]"
+                  className="btn-interactive mt-7 inline-flex h-10 items-center rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
                 >
                   SUBMIT ANOTHER REQUEST
                 </button>
@@ -264,7 +269,7 @@ export function ContactForm({
                     rows={3}
                     value={form.notes}
                     onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
-                    placeholder="Target channels, subtitle formats, regional affiliate stations, or d-Kagaz volume..."
+                    placeholder="Target channels, subtitle formats, affiliate stations, or d-Kagaz volume..."
                     className="mt-2.5 w-full resize-none border-b border-[#EFECE6]/24 bg-transparent py-2.5 text-base text-[#EFECE6] placeholder:text-[#EFECE6]/38 focus:border-[#2EF2C0] focus:outline-none"
                   />
                 </div>
@@ -280,7 +285,7 @@ export function ContactForm({
                     type="submit"
                     disabled={submitting}
                     data-cursor="CLICK"
-                    className="inline-flex h-11 items-center gap-2 rounded-[4px] bg-[#EFECE6] px-6 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] transition-transform duration-150 hover:-translate-y-px disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                    className="btn-interactive inline-flex h-11 items-center gap-2 rounded-[4px] bg-[#EFECE6] px-6 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
                   >
                     <span>{submitting ? 'TRANSMITTING BRIEFING...' : 'TRANSMIT BRIEFING'}</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

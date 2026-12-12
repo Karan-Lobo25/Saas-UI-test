@@ -159,6 +159,7 @@ export function ParticleMorph3D({
 
     const isSoftwareGl = detectSoftwareWebGL();
     const isMobile = window.innerWidth < 768;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -248,6 +249,19 @@ export function ParticleMorph3D({
       if (nextIdx === activeFromIdx && blend >= 0.99) return;
       const currentPos = posAttr.array as Float32Array;
       const currentTarget = targetAttr.array as Float32Array;
+
+      if (reduced) {
+        currentPos.set(shapeBuffers[nextIdx]);
+        currentTarget.set(shapeBuffers[nextIdx]);
+        posAttr.needsUpdate = true;
+        targetAttr.needsUpdate = true;
+        blend = 1;
+        mat.uniforms.uBlend.value = 1;
+        activeFromIdx = nextIdx;
+        renderer.render(scene, camera);
+        return;
+      }
+
       const t = blend * blend * (3 - 2 * blend);
       for (let i = 0; i < currentPos.length; i++) {
         currentPos[i] = currentPos[i] + (currentTarget[i] - currentPos[i]) * t;
@@ -324,7 +338,10 @@ export function ParticleMorph3D({
     };
 
     if (!isSoftwareGl) renderer.compile(scene, camera);
-    frameId = requestAnimationFrame(loop);
+    renderer.render(scene, camera);
+    if (!reduced) {
+      frameId = requestAnimationFrame(loop);
+    }
 
     const onResize = () => {
       if (!container || disposed) return;
@@ -333,6 +350,7 @@ export function ParticleMorph3D({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (reduced) renderer.render(scene, camera);
     };
     window.addEventListener('resize', onResize);
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { prefersReducedMotion } from '../../utils/motion';
 
 export function CursorChip() {
   const [enabled, setEnabled] = useState(false);
@@ -11,8 +12,7 @@ export function CursorChip() {
 
   useEffect(() => {
     const finePointer = window.matchMedia('(pointer: fine)').matches;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!finePointer || reduced) return;
+    if (!finePointer || prefersReducedMotion()) return;
 
     setEnabled(true);
 
@@ -24,38 +24,61 @@ export function CursorChip() {
     let currentLabel = '';
     let isVisible = false;
 
+    const tick = () => {
+      rafId = 0;
+      if (!isVisible) return;
+
+      const dx = targetX - curX;
+      const dy = targetY - curY;
+      curX += dx * 0.32;
+      curY += dy * 0.32;
+      setPos({ x: curX, y: curY, visible: true });
+
+      if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        curX = targetX;
+        curY = targetY;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
     const onMove = (e: PointerEvent) => {
       targetX = e.clientX;
       targetY = e.clientY;
-      isVisible = true;
+      if (!isVisible) {
+        curX = targetX;
+        curY = targetY;
+        isVisible = true;
+      }
       const targetEl = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cursor]');
       const nextLabel = targetEl?.dataset.cursor || '';
       if (nextLabel !== currentLabel) {
         currentLabel = nextLabel;
         setLabel(nextLabel);
       }
+      scheduleTick();
     };
 
     const onLeave = () => {
       isVisible = false;
-      setPos((prev) => ({ ...prev, visible: false }));
-    };
-
-    const tick = () => {
-      curX += (targetX - curX) * 0.28;
-      curY += (targetY - curY) * 0.28;
-      if (isVisible) {
-        setPos({ x: curX, y: curY, visible: true });
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
       }
-      rafId = requestAnimationFrame(tick);
+      setPos((prev) => ({ ...prev, visible: false }));
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
-    rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseleave', onLeave);
     };

@@ -1,10 +1,12 @@
-/* DRPulse 360 — Minimal Editorial & Technical Instrument Design Tokens */
+/* DRPulse 360 — Design & Motion Tokens */
 
 :root {
   /* Dual Monochrome Surfaces */
   --paper: #efece6;
   --paper-alt: #e4e0d8;
   --void: #141414;
+  --abyss: #161616;
+  --indigo: #1a1a1a;
   --surface-dark: #1a1a1a;
 
   /* Ink & Bone Text Tokens (WCAG AA+ Checked) */
@@ -16,58 +18,65 @@
   --bone-muted: rgba(239, 236, 230, 0.72);
   --bone-subtle: rgba(239, 236, 230, 0.56);
 
-  /* Single Surgical Brand Accent */
+  /* Signature Brand & Technical Accents */
   --accent: #2ef2c0;
   --accent-ink: #0b1915;
   --accent-accessible-light: #0a7b5e;
+  --pulse: #2ef2c0;
+  --pulse-ink: #0b1915;
+  --cobalt: #4c7dff;
+  --ion: #8a7cff;
+  --ember: #ff8a3d;
+  --signal-spectrum: linear-gradient(120deg, #2ef2c0 0%, #4c7dff 55%, #8a7cff 100%);
 
-  /* 1px Hairline Borders (~12% opacity) */
+  /* 1px Hairline Borders */
   --hairline-light: rgba(20, 20, 20, 0.13);
   --hairline-light-strong: rgba(20, 20, 20, 0.28);
   --hairline-dark: rgba(239, 236, 230, 0.12);
   --hairline-dark-strong: rgba(239, 236, 230, 0.28);
 
   /* Type Scale */
-  --text-mono: 0.75rem; /* 12px */
-  --text-body: 0.9375rem; /* 15px */
-  --text-lead: 1.125rem; /* 18px */
+  --text-mono: 0.75rem;
+  --text-body: 0.9375rem;
+  --text-lead: 1.125rem;
   --text-h3: clamp(1.25rem, 1.8vw, 1.625rem);
-  --text-h2: clamp(2rem, 3.8vw, 3.375rem);
-  --text-hero: clamp(2.75rem, 5.6vw, 4.75rem);
+  --text-h2: clamp(2rem, 3.6vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 5.4vw, 4.5rem);
 
-  /* Spacing & Grid */
+  /* Spacing & Grid (Unified Vertical Rhythm: 64px mobile / 96px desktop) */
   --container-max: 1440px;
   --gutter-mobile: 20px;
   --gutter-desktop: 32px;
-  --section-pad-y: clamp(96px, 11vw, 180px);
+  --section-pad-y: clamp(64px, 7vw, 96px);
 
-  /* Flat Technical Radii (2px - 6px max, zero shadows) */
+  /* Technical Radii */
   --radius-panel: 2px;
   --radius-btn: 4px;
   --radius-pill: 6px;
 
-  /* Motion Timing */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 180ms;
-  --dur-reveal: 720ms;
+  /* Unified Motion System */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 450ms;
 }
 
-/* Optional Light/Dark Compatibility Aliases for Shared Components */
+/* Theme Aliases for Design System Spec Route */
 :root,
 [data-theme='dark'] {
-  --bg-primary: var(--void);
-  --bg-elevated: var(--surface-dark);
-  --fg-primary: var(--bone);
-  --fg-muted: var(--bone-muted);
-  --border-hairline: var(--hairline-dark);
-  --border-hairline-strong: var(--hairline-dark-strong);
+  --text-hi: var(--bone);
+  --text-lo: var(--bone-muted);
+  --line: var(--hairline-dark);
+  --line-strong: var(--hairline-dark-strong);
 }
 
 [data-theme='light'] {
-  --bg-primary: var(--paper);
-  --bg-elevated: var(--paper-alt);
-  --fg-primary: var(--ink);
-  --fg-muted: var(--ink-muted);
-  --border-hairline: var(--hairline-light);
-  --border-hairline-strong: var(--hairline-light-strong);
+  --void: #efece6;
+  --abyss: #e4e0d8;
+  --indigo: #faf8f3;
+  --text-hi: var(--ink);
+  --text-lo: var(--ink-muted);
+  --line: var(--hairline-light);
+  --line-strong: var(--hairline-light-strong);
 }

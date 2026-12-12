@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { prefersReducedMotion } from '../../utils/motion';
 
 interface AsciiFieldProps {
   className?: string;
@@ -11,9 +12,7 @@ export function AsciiField({ className = '' }: AsciiFieldProps) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    if (!canvas || prefersReducedMotion()) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -60,6 +59,18 @@ export function AsciiField({ className = '' }: AsciiFieldProps) {
     let rafId = 0;
     let frameTick = 0;
 
+    // Subtle max 10% decorative vertical parallax
+    let scrollOffset = 0;
+    const onScroll = () => {
+      if (!isVisible) return;
+      const rect = canvas.getBoundingClientRect();
+      const viewportCenter = window.innerHeight * 0.5;
+      const progress = (viewportCenter - (rect.top + rect.height * 0.5)) / window.innerHeight;
+      scrollOffset = Math.max(-18, Math.min(18, progress * 16));
+      canvas.style.transform = `translate3d(0, ${scrollOffset.toFixed(1)}px, 0)`;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
     const render = () => {
       if (isVisible && !document.hidden && width > 0 && height > 0) {
         frameTick += 0.025;
@@ -103,6 +114,7 @@ export function AsciiField({ className = '' }: AsciiFieldProps) {
       ro.disconnect();
       io.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
 

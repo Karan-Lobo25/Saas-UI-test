@@ -9,7 +9,7 @@ interface FooterProps {
 export function Footer({ onNavigate }: FooterProps) {
   return (
     <footer className="border-t border-[#EFECE6]/12 bg-[#141414] text-[#EFECE6]">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-5 pt-8 pb-20 sm:flex-row sm:items-center sm:px-8 sm:pb-8 sm:pr-44">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-5 pb-20 pt-8 sm:flex-row sm:items-center sm:px-8 sm:pb-8 sm:pr-56">
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/85">
           <DigitalRoundaboutMark className="h-4 w-4 text-[#EFECE6]" />
           <span>DRPULSE 360 · DIGITAL ROUNDABOUT</span>

@@ -8,6 +8,7 @@ import {
   SoftwareProduct,
   filterByMonoTab,
 } from '../../data/catalog';
+import { useRevealOnce } from '../../utils/motion';
 import { ProductSimulator } from '../InteractiveSimulators';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -32,47 +33,23 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
     }
   }, [filtered, previewProduct.id]);
 
-  // Smooth scroll-linked opacity focus as numbered modules travel across viewport center
+  // Animate once when visible (40ms stagger, 300ms cap)
+  useRevealOnce(listRef, [activeTab, query]);
+
   useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const rows = el.querySelectorAll<HTMLElement>('[data-module-row]');
-    if (rows.length === 0) return;
-
-    const ctx = gsap.context(() => {
-      rows.forEach((row) => {
-        gsap.fromTo(
-          row,
-          { opacity: 0.38 },
-          {
-            opacity: 1,
-            duration: 0.55,
-            ease: 'expo.out',
-            scrollTrigger: {
-              trigger: row,
-              start: 'top 86%',
-              end: 'top 38%',
-              scrub: 0.35,
-            },
-          },
-        );
-      });
-    }, listRef);
-
-    return () => ctx.revert();
-  }, [activeTab, query]);
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(raf);
+  }, [activeTab, query, filtered.length]);
 
   return (
     <section
       id="solutions"
-      className="relative bg-[#EFECE6] py-24 text-[#141414] lg:py-44"
+      className="relative bg-[#EFECE6] py-16 text-[#141414] lg:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Sticky Column: Headline + Filter Toggles + Inline Simulation Preview */}
-          <div className="lg:sticky lg:top-28 lg:col-span-5">
+          <div className="lg:sticky lg:top-24 lg:col-span-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/65">
               001 / SOFTWARE SUITE &amp; WORKFLOWS
             </p>
@@ -85,12 +62,12 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
               One core.
             </h2>
             <p className="mt-4 max-w-[44ch] text-[15px] leading-relaxed text-[#141414]/72">
-              Hover or select any module on the right to inspect its live workflow simulator inline,
-              or open full multi-tenant portal controls.
+              Hover or select any module to test its workflow simulator inline, or open full
+              tenant controls.
             </p>
 
-            {/* Minimal Mono Text Toggle Filter Row (no pills) */}
-            <div className="mt-8 border-y border-[#141414]/12 py-3.5">
+            {/* Minimal Mono Text Toggle Filter Row */}
+            <div className="mt-7 border-y border-[#141414]/12 py-3.5">
               <div
                 role="tablist"
                 aria-label="Filter DRPulse 360 modules"
@@ -105,7 +82,7 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setActiveTab(tab)}
-                      className={`inline-flex min-h-9 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0] ${
+                      className={`btn-interactive inline-flex min-h-9 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0] ${
                         selected
                           ? 'text-[#141414] underline decoration-[#2EF2C0] decoration-2 underline-offset-4'
                           : 'text-[#141414]/55 hover:text-[#141414]'
@@ -137,7 +114,7 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
                     type="button"
                     aria-label="Clear module search"
                     onClick={() => setQuery('')}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] text-[#141414]/65 hover:text-[#141414]"
+                    className="btn-interactive inline-flex h-7 w-7 items-center justify-center rounded-[2px] text-[#141414]/65 hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -156,14 +133,16 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
                   <span>LIVE SIMULATOR</span>
                 </span>
               </div>
-              <ProductSimulator product={previewProduct} />
+              <div key={previewProduct.id} className="animate-crossfade">
+                <ProductSimulator product={previewProduct} />
+              </div>
             </div>
           </div>
 
           {/* Right Column: Vertical 001 - 008 Module Index List */}
           <div ref={listRef} className="lg:col-span-7">
             {filtered.length === 0 ? (
-              <div className="rounded-[2px] border border-[#141414]/15 p-10 text-center">
+              <div className="animate-crossfade rounded-[2px] border border-[#141414]/15 p-10 text-center">
                 <p className="font-mono text-xs uppercase tracking-[0.06em] text-[#141414]">
                   No matching software solutions
                 </p>
@@ -176,7 +155,7 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
                     setActiveTab('ALL');
                     setQuery('');
                   }}
-                  className="mt-5 inline-flex h-9 items-center rounded-[4px] border border-[#141414]/25 px-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414] hover:border-[#141414]"
+                  className="btn-interactive mt-5 inline-flex h-9 items-center rounded-[4px] border border-[#141414]/25 px-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414] hover:border-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
                 >
                   RESET FILTERS
                 </button>
@@ -189,10 +168,10 @@ export function ModuleList({ onSelectProduct }: ModuleListProps) {
                   return (
                     <article
                       key={product.id}
-                      data-module-row
+                      data-reveal
                       onMouseEnter={() => setPreviewProduct(product)}
                       onFocus={() => setPreviewProduct(product)}
-                      className={`group py-8 transition-colors sm:py-10 ${
+                      className={`group py-7 transition-colors duration-200 sm:py-8 ${
                         isFocused ? 'bg-[#E4E0D8]/45 px-4 sm:px-6' : 'px-1 sm:px-3'
                       }`}
                     >

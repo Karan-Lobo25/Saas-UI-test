@@ -1,17 +1,27 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { TERMINAL_FILES } from '../../data/catalog';
+import { useRevealOnce } from '../../utils/motion';
 import { AsciiField } from './AsciiField';
 
 export function Terminal() {
   const [selectedId, setSelectedId] = useState(TERMINAL_FILES[0].id);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const activeFile = TERMINAL_FILES.find((f) => f.id === selectedId) ?? TERMINAL_FILES[0];
 
+  useRevealOnce(sectionRef);
+
   return (
-    <section className="relative overflow-hidden bg-[#141414] py-24 text-[#EFECE6] lg:py-40">
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden bg-[#141414] py-16 text-[#EFECE6] lg:py-24"
+    >
       <AsciiField />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#EFECE6]/12 pb-8 lg:flex-row lg:items-end">
+        <div
+          data-reveal
+          className="flex flex-col justify-between gap-4 border-b border-[#EFECE6]/12 pb-8 lg:flex-row lg:items-end"
+        >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
               005 / SYSTEM ARCHITECTURE &amp; STACK
@@ -24,13 +34,16 @@ export function Terminal() {
             </h2>
           </div>
           <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#EFECE6]/70">
-            Inspect the underlying services powering multi-tenant subtitling, Demucs audio stems,
-            distributed GPU inpainting, SRT telemetry, and EBox edge hardware.
+            Inspect the runtime services behind subtitling, Demucs stems, GPU inpainting, SRT
+            telemetry, and EBox edge hardware.
           </p>
         </div>
 
         {/* Faux IDE / Terminal Window */}
-        <div className="mt-10 overflow-hidden rounded-[2px] border border-[#EFECE6]/18 bg-[#1A1A1A]">
+        <div
+          data-reveal
+          className="mt-10 overflow-hidden rounded-[2px] border border-[#EFECE6]/18 bg-[#1A1A1A]"
+        >
           {/* Window Chrome Bar */}
           <div className="flex items-center justify-between border-b border-[#EFECE6]/12 bg-[#141414] px-4 py-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/70">
             <div className="flex items-center gap-3">
@@ -56,7 +69,7 @@ export function Terminal() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setSelectedId(file.id)}
-                    className={`flex min-h-12 w-full items-center justify-between px-4 py-3 text-left font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2EF2C0] ${
+                    className={`flex min-h-12 w-full items-center justify-between px-4 py-3 text-left font-mono text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2EF2C0] ${
                       selected
                         ? 'bg-[#1A1A1A] text-[#EFECE6]'
                         : 'text-[#EFECE6]/60 hover:bg-[#1A1A1A]/60 hover:text-[#EFECE6]'
@@ -75,7 +88,7 @@ export function Terminal() {
             </div>
 
             {/* Right Terminal Spec & Code Stream */}
-            <div className="flex flex-col justify-between p-5 sm:p-8 lg:col-span-8">
+            <div key={activeFile.id} className="animate-crossfade flex flex-col justify-between p-5 sm:p-8 lg:col-span-8">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                   MODULE {activeFile.moduleIndex} — {activeFile.title}

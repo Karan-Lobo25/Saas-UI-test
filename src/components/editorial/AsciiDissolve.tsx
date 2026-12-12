@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from '../../utils/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,28 +20,27 @@ export function AsciiDissolve({ direction }: AsciiDissolveProps) {
 
   useEffect(() => {
     const el = bandRef.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || prefersReducedMotion()) return;
 
     const rows = el.querySelectorAll<HTMLElement>('[data-dissolve-row]');
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        rows,
-        { opacity: 0.25, x: (idx) => (idx % 2 === 0 ? -18 : 18) },
-        {
-          opacity: 0.85,
-          x: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: 'expo.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 92%',
-            end: 'bottom 45%',
-            scrub: 0.4,
+      rows.forEach((row, idx) => {
+        const shift = idx % 2 === 0 ? -14 : 14;
+        gsap.fromTo(
+          row,
+          { x: -shift },
+          {
+            x: shift,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.25,
+            },
           },
-        },
-      );
+        );
+      });
     }, bandRef);
 
     return () => ctx.revert();

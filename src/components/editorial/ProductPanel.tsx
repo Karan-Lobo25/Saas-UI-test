@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { PortalRoute, SHOWCASE_PANELS } from '../../data/catalog';
+import { useRevealOnce } from '../../utils/motion';
 
 interface ProductPanelProps {
   onSelectProductById: (id: string) => void;
@@ -8,10 +9,19 @@ interface ProductPanelProps {
 }
 
 export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  useRevealOnce(sectionRef);
+
   return (
-    <section className="bg-[#EFECE6] py-24 text-[#141414] lg:py-40">
+    <section
+      ref={sectionRef}
+      className="bg-[#EFECE6] py-16 text-[#141414] lg:py-24"
+    >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#141414]/12 pb-8 lg:flex-row lg:items-end">
+        <div
+          data-reveal
+          className="flex flex-col justify-between gap-4 border-b border-[#141414]/12 pb-8 lg:flex-row lg:items-end"
+        >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/65">
               003 / HARDWARE &amp; STUDIO PANELS
@@ -24,7 +34,7 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
             </h2>
           </div>
           <p className="max-w-[42ch] text-[15px] leading-relaxed text-[#141414]/70">
-            Hover over any dithered frame to resolve full optical detail and open its product module.
+            Hover any frame to resolve optical detail and open its module.
           </p>
         </div>
 
@@ -33,18 +43,20 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
             <button
               key={panel.id}
               type="button"
+              data-reveal
               data-cursor="VIEW"
               onClick={() => {
                 if (panel.routeTarget) onNavigate(panel.routeTarget);
                 else if (panel.productId) onSelectProductById(panel.productId);
               }}
-              className="group relative flex flex-col overflow-hidden rounded-[2px] border border-[#141414]/14 bg-[#141414] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+              className="card-interactive group relative flex flex-col overflow-hidden rounded-[2px] border border-[#141414]/14 bg-[#141414] text-left hover:border-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
             >
               <div className="halftone-surface aspect-[16/10] w-full bg-[#141414]">
                 <img
                   src={panel.image}
                   alt={panel.alt}
                   loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover object-center"
                 />
@@ -60,7 +72,7 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[#EFECE6]/65 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2EF2C0]"
+                  className="h-4 w-4 shrink-0 text-[#EFECE6]/65 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2EF2C0]"
                   aria-hidden="true"
                 />
               </div>

@@ -1,23 +1,34 @@
 import React, { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PROOF_STATEMENTS } from '../../data/catalog';
+import { prefersReducedMotion, useRevealOnce } from '../../utils/motion';
 
 export function Quotes() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
+
+  useRevealOnce(sectionRef);
 
   const nudgeTrack = (delta: number) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: delta * 460, behavior: 'smooth' });
+    el.scrollBy({
+      left: delta * 460,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   return (
     <section
+      ref={sectionRef}
       aria-label="Operational capabilities and proof statements"
-      className="border-t border-[#EFECE6]/12 bg-[#141414] py-24 text-[#EFECE6] lg:py-40"
+      className="border-t border-[#EFECE6]/12 bg-[#141414] py-16 text-[#EFECE6] lg:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EFECE6]/12 pb-8">
+        <div
+          data-reveal
+          className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EFECE6]/12 pb-8"
+        >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
               006 / MEASURED BENCHMARKS
@@ -35,7 +46,7 @@ export function Quotes() {
               type="button"
               aria-label="Scroll proof cards left"
               onClick={() => nudgeTrack(-1)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#EFECE6]/18 text-[#EFECE6] transition-colors hover:border-[#2EF2C0] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+              className="btn-interactive inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#EFECE6]/18 text-[#EFECE6] hover:border-[#2EF2C0] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -43,7 +54,7 @@ export function Quotes() {
               type="button"
               aria-label="Scroll proof cards right"
               onClick={() => nudgeTrack(1)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#EFECE6]/18 text-[#EFECE6] transition-colors hover:border-[#2EF2C0] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+              className="btn-interactive inline-flex h-11 w-11 items-center justify-center rounded-[4px] border border-[#EFECE6]/18 text-[#EFECE6] hover:border-[#2EF2C0] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -52,13 +63,26 @@ export function Quotes() {
 
         <div
           ref={trackRef}
+          tabIndex={0}
+          role="region"
+          aria-label="Measured benchmarks carousel"
           data-cursor="DRAG"
-          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4"
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              nudgeTrack(1);
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              nudgeTrack(-1);
+            }
+          }}
+          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
         >
           {PROOF_STATEMENTS.map((item) => (
             <article
               key={item.id}
-              className="flex min-w-[88%] snap-start flex-col justify-between rounded-[2px] border border-[#EFECE6]/14 bg-[#1A1A1A] p-8 sm:min-w-[620px] sm:p-12"
+              data-reveal
+              className="card-interactive flex min-w-[88%] snap-start flex-col justify-between rounded-[2px] border border-[#EFECE6]/14 bg-[#1A1A1A] p-8 hover:border-[#EFECE6]/35 sm:min-w-[560px] sm:p-10"
             >
               <div>
                 <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
@@ -66,7 +90,7 @@ export function Quotes() {
                   <span className="text-[#2EF2C0]">{item.metric}</span>
                 </div>
 
-                <p className="mt-8 text-2xl font-medium leading-[1.2] tracking-[-0.025em] text-[#EFECE6] sm:text-4xl">
+                <p className="mt-7 text-2xl font-medium leading-[1.2] tracking-[-0.025em] text-[#EFECE6] sm:text-3xl">
                   &ldquo;{item.quote}&rdquo;
                   <span
                     aria-hidden="true"
@@ -75,7 +99,7 @@ export function Quotes() {
                 </p>
               </div>
 
-              <div className="mt-10 border-t border-[#EFECE6]/12 pt-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/65">
+              <div className="mt-8 border-t border-[#EFECE6]/12 pt-4 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/65">
                 {item.context}
               </div>
             </article>

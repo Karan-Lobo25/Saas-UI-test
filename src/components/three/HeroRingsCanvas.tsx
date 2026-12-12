@@ -264,8 +264,22 @@ export function HeroRingsCanvas({ onHoldComplete }: HeroRingsCanvasProps) {
     };
 
     if (!isSoftwareGl) renderer.compile(scene, camera);
+    accentDot.position.set(1.15, 0, 0);
+    camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
-    rafId = requestAnimationFrame(drawLoop);
+
+    if (!reduced) {
+      rafId = requestAnimationFrame(drawLoop);
+    }
+
+    const onHoldGesture = () => {
+      if (reduced && !disposed) {
+        lastTime = performance.now();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(drawLoop);
+      }
+    };
+    outer.addEventListener('pointerdown', onHoldGesture, { passive: true });
 
     const onResize = () => {
       if (!container || disposed) return;
@@ -291,6 +305,7 @@ export function HeroRingsCanvas({ onHoldComplete }: HeroRingsCanvasProps) {
       window.removeEventListener('resize', onResize);
       outer.removeEventListener('pointermove', onPointerMove);
       outer.removeEventListener('pointerleave', onPointerLeave);
+      outer.removeEventListener('pointerdown', onHoldGesture);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       disposeObject3D(scene);
       renderer.dispose();

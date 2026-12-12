@@ -34,6 +34,8 @@ function InprintingSimulator() {
     <img
       src={ASSETS.inprintingArena}
       alt="Broadcast arena feed demonstrating AI Inprinting background reconstruction"
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setImgErr(true)}
       className="h-full w-full object-cover"
@@ -59,7 +61,7 @@ function InprintingSimulator() {
               key={item}
               type="button"
               onClick={() => setRegion(item)}
-              className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
+              className={`btn-interactive rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
                 region === item
                   ? 'bg-[#EFECE6] font-medium text-[#141414]'
                   : 'border border-[#EFECE6]/18 text-[#EFECE6]/68 hover:text-[#EFECE6]'
@@ -143,7 +145,7 @@ function MusicSplitterSimulator() {
               key={mode.id}
               type="button"
               onClick={() => setReplacementMode(mode.id)}
-              className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
+              className={`btn-interactive rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
                 replacementMode === mode.id
                   ? 'bg-[#EFECE6] font-medium text-[#141414]'
                   : 'border border-[#EFECE6]/18 text-[#EFECE6]/68 hover:text-[#EFECE6]'
@@ -171,7 +173,7 @@ function MusicSplitterSimulator() {
               type="button"
               onClick={() => toggleStem(stem.key)}
               aria-pressed={active}
-              className={`flex items-center justify-between rounded-[2px] border px-4 py-3 text-left transition-colors ${
+              className={`btn-interactive flex items-center justify-between rounded-[2px] border px-4 py-3 text-left ${
                 active
                   ? 'border-[#2EF2C0]/60 bg-[#141414] text-[#EFECE6]'
                   : 'border-[#EFECE6]/12 bg-[#141414]/60 text-[#EFECE6]/55 hover:border-[#EFECE6]/30'
@@ -195,7 +197,10 @@ function MusicSplitterSimulator() {
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[#EFECE6]/12 bg-[#141414] px-4 py-3 text-xs">
+      <div
+        key={replacementMode}
+        className="animate-crossfade mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[#EFECE6]/12 bg-[#141414] px-4 py-3 text-xs"
+      >
         <span className="text-[#EFECE6]/68">
           Cue Sheet Clearance:{' '}
           <strong className="font-medium text-[#EFECE6]">
@@ -249,7 +254,7 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
               key={code}
               type="button"
               onClick={() => setLang(code)}
-              className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
+              className={`btn-interactive rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
                 lang === code
                   ? 'bg-[#EFECE6] font-medium text-[#141414]'
                   : 'border border-[#EFECE6]/18 text-[#EFECE6]/68 hover:text-[#EFECE6]'
@@ -266,7 +271,10 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
           <span>CUE 014 · 00:08:12.400 → 00:08:16.250</span>
           <span className="text-[#2EF2C0]">{cueMap[lang].cps} · QC OPTIMAL</span>
         </div>
-        <p className="mt-3 rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] px-4 py-3 text-center text-sm font-medium text-[#EFECE6]">
+        <p
+          key={lang}
+          className="animate-crossfade mt-3 rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] px-4 py-3 text-center text-sm font-medium text-[#EFECE6]"
+        >
           {cueMap[lang].line}
         </p>
 
@@ -327,6 +335,8 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
               <img
                 src={ASSETS.eboxHardware}
                 alt="EBox 3-in-1 broadcast edge device"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImgErr(true)}
                 className="aspect-[4/3] w-full object-cover"
@@ -350,7 +360,7 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
               <button
                 type="button"
                 onClick={() => setFeedMode('national')}
-                className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
+                className={`btn-interactive rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
                   feedMode === 'national'
                     ? 'bg-[#EFECE6] font-medium text-[#141414]'
                     : 'border border-[#EFECE6]/18 text-[#EFECE6]/68 hover:text-[#EFECE6]'
@@ -361,7 +371,7 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
               <button
                 type="button"
                 onClick={() => setFeedMode('ebox')}
-                className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
+                className={`btn-interactive rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
                   feedMode === 'ebox'
                     ? 'bg-[#EFECE6] font-medium text-[#141414]'
                     : 'border border-[#EFECE6]/18 text-[#EFECE6]/68 hover:text-[#EFECE6]'
@@ -372,7 +382,10 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
             </div>
           </div>
 
-          <div className="mt-3 rounded-[2px] border border-[#EFECE6]/12 bg-[#141414] p-4">
+          <div
+            key={feedMode}
+            className="animate-crossfade mt-3 rounded-[2px] border border-[#EFECE6]/12 bg-[#141414] p-4"
+          >
             <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/60">
               <span>{feedMode === 'national' ? 'UPSTREAM FEED · CLEAN' : 'EBOX WATERMARK TRIGGERED'}</span>
               <span className="text-[#2EF2C0]">SCTE-35: NOT REQUIRED</span>
@@ -428,7 +441,7 @@ function CharacterMetadataSimulator() {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div key={selectedChar} className="animate-crossfade mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {characters[selectedChar].map((tc) => (
           <div key={tc} className="rounded-[2px] border border-[#EFECE6]/14 bg-[#141414] p-3">
             <div className="font-mono text-sm font-medium tabular-nums text-[#2EF2C0]">{tc}</div>
@@ -462,7 +475,7 @@ function SrtFleetSimulator() {
               key={region}
               type="button"
               onClick={() => setSelectedRegion(region)}
-              className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
+              className={`btn-interactive rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] ${
                 selectedRegion === region
                   ? 'bg-[#EFECE6] font-medium text-[#141414]'
                   : 'border border-[#EFECE6]/18 text-[#EFECE6]/68 hover:text-[#EFECE6]'
@@ -474,7 +487,7 @@ function SrtFleetSimulator() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div key={selectedRegion} className="animate-crossfade mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-[2px] border border-[#EFECE6]/14 bg-[#141414] p-3.5">
           <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
             AFFILIATE COVERAGE

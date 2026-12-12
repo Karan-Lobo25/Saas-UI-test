@@ -111,31 +111,3 @@ export function DKagazMark({ className = 'h-7 w-7' }: LogoProps) {
   );
 }
 
-/**
- * EBox Edge Hardware — Machined 3-in-1 broadcast edge chassis emblem.
- */
-export function EBoxMark({ className = 'h-7 w-7' }: LogoProps) {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M20 4.5L33.5 12.25V27.75L20 35.5L6.5 27.75V12.25L20 4.5Z"
-        stroke="currentColor"
-        strokeOpacity="0.8"
-        strokeWidth="1.75"
-      />
-      <path
-        d="M20 4.5V20M20 20L33.5 12.25M20 20L6.5 12.25M20 20V35.5"
-        stroke="currentColor"
-        strokeOpacity="0.38"
-        strokeWidth="1.25"
-      />
-      <circle cx="20" cy="20" r="3" fill="#2EF2C0" />
-    </svg>
-  );
-}

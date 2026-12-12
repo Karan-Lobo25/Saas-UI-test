@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowLeft, Command, Layers, Moon, Radio, Sun } from 'lucide-react';
 import { ASSETS, PortalRoute, SOFTWARE_PRODUCTS } from '../data/catalog';
+import { useRevealOnce } from '../utils/motion';
 import { BeforeAfterSlider } from './ds/BeforeAfterSlider';
 import { GlassInput } from './ds/GlassInput';
 import { GlassModal } from './ds/GlassModal';
@@ -21,15 +22,15 @@ interface DesignSystemPageProps {
 }
 
 const COLOR_TOKENS = [
-  { name: '--void', hex: '#04060D', role: 'Void Background (60%)', swatch: 'bg-[#04060D]' },
-  { name: '--abyss', hex: '#0A0F1F', role: 'Section Surface', swatch: 'bg-[#0A0F1F]' },
-  { name: '--indigo', hex: '#141B34', role: 'Elevated Indigo Panel (30%)', swatch: 'bg-[#141B34]' },
-  { name: '--pulse', hex: '#2EF2D0', role: 'Pulse Aqua Signal (Primary)', swatch: 'bg-[#2EF2D0]' },
+  { name: '--void', hex: '#141414', role: 'Obsidian Void Surface (60%)', swatch: 'bg-[#141414]' },
+  { name: '--abyss', hex: '#161616', role: 'Section Surface', swatch: 'bg-[#161616]' },
+  { name: '--surface-dark', hex: '#1A1A1A', role: 'Elevated Technical Panel (30%)', swatch: 'bg-[#1A1A1A]' },
+  { name: '--pulse', hex: '#2EF2C0', role: 'Pulse Teal Signal (Primary)', swatch: 'bg-[#2EF2C0]' },
   { name: '--cobalt', hex: '#4C7DFF', role: 'Cobalt Signal (Analogous)', swatch: 'bg-[#4C7DFF]' },
   { name: '--ion', hex: '#8A7CFF', role: 'Ion Violet (Gradients Only)', swatch: 'bg-[#8A7CFF]' },
   { name: '--ember', hex: '#FF8A3D', role: 'Ember Live (<2% Focal Accent)', swatch: 'bg-[#FF8A3D]' },
-  { name: '--paper', hex: '#F4F1EA', role: 'd-Kagaz E Ink Paper', swatch: 'bg-[#F4F1EA]' },
-  { name: '--ink', hex: '#16161A', role: 'd-Kagaz Matte Ink', swatch: 'bg-[#16161A]' },
+  { name: '--paper', hex: '#EFECE6', role: 'Warm Editorial Paper', swatch: 'bg-[#EFECE6]' },
+  { name: '--paper-alt', hex: '#E4E0D8', role: 'Paper Hover Surface', swatch: 'bg-[#E4E0D8]' },
 ];
 
 export function DesignSystemPage({
@@ -43,9 +44,15 @@ export function DesignSystemPage({
   const [sampleInput, setSampleInput] = useState('SRT Affiliate Feed #04');
   const [errorInput, setErrorInput] = useState('invalid-email');
   const [sliderPct, setSliderPct] = useState(52);
+  const pageRef = useRef<HTMLDivElement | null>(null);
+
+  useRevealOnce(pageRef);
 
   return (
-    <div className="min-h-screen bg-[var(--void)] py-12 text-[var(--text-hi)]">
+    <div
+      ref={pageRef}
+      className="min-h-screen bg-[var(--void)] pb-16 pt-24 text-[var(--text-hi)] lg:pb-24 lg:pt-28"
+    >
       <div className="mx-auto max-w-[1280px] space-y-16 px-6">
         {/* Header Bar */}
         <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 lg:flex-row lg:items-end">
@@ -129,7 +136,7 @@ export function DesignSystemPage({
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0">
                 <div className="break-words font-mono text-xs font-semibold text-[var(--text-hi)]">
-                  --signal-spectrum: linear-gradient(120deg, #2EF2D0 0%, #4C7DFF 55%, #8A7CFF 100%)
+                  --signal-spectrum: linear-gradient(120deg, #2EF2C0 0%, #4C7DFF 55%, #8A7CFF 100%)
                 </div>
                 <div className="mt-0.5 text-xs text-[var(--text-lo)]">
                   Used strictly on thin hairlines, rim lights, typography highlights, and GPU particles.
@@ -147,12 +154,12 @@ export function DesignSystemPage({
         <PulseDivider />
 
         {/* 2. Typography Hierarchy */}
-        <section aria-labelledby="ds-typo">
+        <section data-reveal aria-labelledby="ds-typo">
           <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             02 · Editorial + Technical Typography
           </p>
           <h2 id="ds-typo" className="mt-2 font-display text-2xl font-bold">
-            Syne Display · Instrument Serif Italic · Plus Jakarta Sans · JetBrains Mono
+            Inter Tight Display &amp; Body · JetBrains Mono Telemetry
           </h2>
 
           <LiquidGlass depth={2} className="mt-6 space-y-6 rounded-2xl p-6 sm:p-8">
@@ -171,10 +178,10 @@ export function DesignSystemPage({
             <div className="grid grid-cols-1 gap-6 border-t border-[var(--line)] pt-6 sm:grid-cols-2">
               <div>
                 <div className="font-mono text-[11px] text-[var(--text-lo)]">
-                  UI / Body Copy (Plus Jakarta Sans)
+                  UI / Body Copy (Inter Tight)
                 </div>
                 <p className="mt-2 text-base leading-relaxed text-[var(--text-hi)]">
-                  Quiet precision controls, WCAG AA contrast across dark void and sunlit paper,
+                  Quiet precision controls, WCAG AA contrast across dark obsidian and warm paper,
                   built for high-focus studio engineering workflows.
                 </p>
               </div>
@@ -191,7 +198,7 @@ export function DesignSystemPage({
         </section>
 
         {/* 3. Liquid Glass Depths & Materials */}
-        <section aria-labelledby="ds-glass">
+        <section data-reveal aria-labelledby="ds-glass">
           <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             03 · Liquid Glass Elevation Depths
           </p>
@@ -327,7 +334,7 @@ export function DesignSystemPage({
         </section>
 
         {/* 6. Roundabout Dial + Spotlight Card + Before/After Slider */}
-        <section aria-labelledby="ds-complex">
+        <section data-reveal aria-labelledby="ds-complex">
           <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             06 · Signature Interactive Components
           </p>

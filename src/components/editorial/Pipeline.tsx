@@ -8,6 +8,7 @@ import {
   PipelineStage,
   fetchArchitecturePipeline,
 } from '../../utils/api';
+import { prefersReducedMotion, useRevealOnce } from '../../utils/motion';
 import { AsciiField } from './AsciiField';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,6 +27,8 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const dotRef = useRef<HTMLSpanElement | null>(null);
 
+  useRevealOnce(sectionRef);
+
   useEffect(() => {
     let cancelled = false;
     fetchArchitecturePipeline().then((data) => {
@@ -39,8 +42,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
   useEffect(() => {
     const el = sectionRef.current;
     const dot = dotRef.current;
-    if (!el || !dot) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || !dot || prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -68,12 +70,15 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
     <section
       id="architecture"
       ref={sectionRef}
-      className="relative overflow-hidden border-y border-[#EFECE6]/12 bg-[#141414] py-24 text-[#EFECE6] lg:py-44"
+      className="relative overflow-hidden border-y border-[#EFECE6]/12 bg-[#141414] py-16 text-[#EFECE6] lg:py-24"
     >
       <AsciiField />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
-        <div className="flex flex-col justify-between gap-6 border-b border-[#EFECE6]/12 pb-10 lg:flex-row lg:items-end">
+        <div
+          data-reveal
+          className="flex flex-col justify-between gap-6 border-b border-[#EFECE6]/12 pb-8 lg:flex-row lg:items-end"
+        >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
               002 / SIGNAL PIPELINE ARCHITECTURE
@@ -86,13 +91,13 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
             </h2>
           </div>
           <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#EFECE6]/70">
-            Scroll or select any stage along the transport track to trace subtitles, AI audio stems,
-            OCR indexing, SRT links, and EBox edge replacement.
+            Select or scroll through each stage to trace subtitles, audio stems, OCR indexing, SRT
+            links, and EBox edge replacement.
           </p>
         </div>
 
         {/* Thin Horizontal 5-Step Sequence with Scroll-Linked Moving Dot */}
-        <div className="mt-12">
+        <div className="mt-10" data-reveal>
           <div className="relative mb-6 hidden h-px w-full bg-[#EFECE6]/15 lg:block">
             <span
               ref={dotRef}
@@ -116,7 +121,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveIndex(idx)}
-                  className={`flex flex-col justify-between rounded-[2px] border p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                  className={`btn-interactive flex flex-col justify-between rounded-[2px] border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
                     selected
                       ? 'border-[#2EF2C0] bg-[#1A1A1A] text-[#EFECE6]'
                       : 'border-[#EFECE6]/12 bg-transparent text-[#EFECE6]/60 hover:border-[#EFECE6]/30 hover:text-[#EFECE6]'
@@ -154,7 +159,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
           </div>
 
           <div className="flex flex-col justify-between rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] p-6 sm:p-10 lg:col-span-7">
-            <div>
+            <div key={activeStage.id} className="animate-crossfade">
               <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/65">
                 <span className="text-[#2EF2C0]">STAGE 00{activeIndex + 1}</span>
                 <span>/</span>
@@ -200,7 +205,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                     type="button"
                     data-cursor="VIEW"
                     onClick={() => onSelectProductById(product.id)}
-                    className="flex min-h-11 items-center justify-between rounded-[4px] border border-[#EFECE6]/15 bg-[#141414] px-4 py-3 text-left transition-colors hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                    className="btn-interactive flex min-h-11 items-center justify-between rounded-[4px] border border-[#EFECE6]/15 bg-[#141414] px-4 py-3 text-left hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
                   >
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium text-[#EFECE6]">

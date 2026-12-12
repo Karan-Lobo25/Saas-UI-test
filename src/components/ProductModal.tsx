@@ -172,7 +172,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                 type="button"
                 disabled={provisioning}
                 onClick={handleProvisionDemo}
-                className="inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#EFECE6] transition-colors hover:border-[#2EF2C0] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                className="btn-interactive inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
               >
                 <KeyRound className="h-3.5 w-3.5 text-[#2EF2C0]" aria-hidden="true" />
                 <span>{provisioning ? 'GENERATING SESSION...' : 'GENERATE DEMO SESSION'}</span>
@@ -183,7 +183,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                   href={externalHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#EFECE6] transition-colors hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                  className="btn-interactive inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
                 >
                   <span>LAUNCH LIVE APP</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                   onClose();
                   onRequestDemo(product.name);
                 }}
-                className="inline-flex h-10 items-center rounded-[4px] bg-[#EFECE6] px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] transition-transform duration-150 hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                className="btn-interactive inline-flex h-10 items-center rounded-[4px] bg-[#EFECE6] px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
               >
                 REQUEST GUIDED DEMO
               </button>
