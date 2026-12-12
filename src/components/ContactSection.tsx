@@ -7,6 +7,11 @@ import {
   validateInquiryForm,
 } from '../data/catalog';
 import { InquirySubmissionResponse, submitInquiryToApi } from '../utils/api';
+import { GlassInput, GlassTextarea } from './ds/GlassInput';
+import { LiquidGlass } from './ds/LiquidGlass';
+import { MagneticButton } from './ds/MagneticButton';
+import { ToastBanner } from './ds/ToastBanner';
+import { NetworkGlobe3D } from './three/NetworkGlobe3D';
 
 interface ContactSectionProps {
   preselectedProduct: string;
@@ -69,165 +74,156 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
   };
 
   return (
-    <section id="contact" className="border-t border-white/10 bg-[#07090D] py-20 lg:py-24">
+    <section
+      id="contact"
+      className="relative scroll-mt-24 overflow-hidden border-t border-[var(--line)] bg-[var(--void)] py-20 lg:py-24"
+    >
       <div className="mx-auto max-w-[1280px] px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="text-sm font-medium text-[#60A5FA]">04. Deployment &amp; Demo Inquiry</p>
-            <h2 className="text-balance mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Schedule a technical briefing with Digital Roundabout.
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-slate-400 sm:text-base">
-              Whether provisioning a dedicated multi-tenant subtitling cluster, deploying EBox
-              units across regional affiliates, or evaluating d-Kagaz E-Note fleets, our engineering
-              team configures a tailored live environment.
-            </p>
+        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+          {/* Left: Technical Briefing Narrative + Dotted Particle Network Globe */}
+          <div className="flex flex-col justify-between gap-6 lg:col-span-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+                04 · Deployment &amp; Demo Inquiry
+              </p>
+              <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-hi)] sm:text-4xl">
+                Connect your{' '}
+                <span className="font-editorial text-signal-spectrum font-normal">
+                  network
+                </span>{' '}
+                to DRPulse 360.
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-[var(--text-lo)] sm:text-base">
+                Provision dedicated multi-tenant subtitling clusters, deploy EBox edge appliances
+                across regional affiliates, or evaluate d-Kagaz fleets.
+              </p>
+            </div>
 
-            <div className="mt-8 space-y-4 border-t border-white/10 pt-6 text-sm">
+            <div className="min-h-[300px] flex-1">
+              <NetworkGlobe3D />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 border-t border-[var(--line)] pt-5 text-xs sm:grid-cols-2">
               <div>
-                <div className="text-xs font-medium text-slate-400">Live Evaluation Portals</div>
-                <div className="mt-1 font-mono text-xs text-slate-300">
-                  subtitledemo · subtitlestudio · metadata · srt (.drmonitoring.com)
+                <div className="font-mono uppercase tracking-wider text-[var(--text-lo)]">
+                  Live Evaluation Portals
+                </div>
+                <div className="mt-1 font-mono text-[var(--pulse)]">
+                  subtitledemo · subtitlestudio · metadata · srt
                 </div>
               </div>
               <div>
-                <div className="text-xs font-medium text-slate-400">Hardware &amp; Media Division</div>
-                <div className="mt-1 text-slate-300">
-                  digital-roundabout.com/digital-media · Amazon Singapore
+                <div className="font-mono uppercase tracking-wider text-[var(--text-lo)]">
+                  Hardware Division
+                </div>
+                <div className="mt-1 text-[var(--text-hi)]">
+                  digital-roundabout.com/digital-media
                 </div>
               </div>
             </div>
           </div>
 
+          {/* Right: Floating Liquid Glass Briefing Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/10 bg-[#0E121A] p-6 sm:p-8">
+            <LiquidGlass depth={2} spectrumBorder refract className="h-full rounded-2xl p-6 sm:p-8">
               {confirmation ? (
-                <div className="py-8">
-                  <CheckCircle2 className="h-10 w-10 text-[#3B82F6]" aria-hidden="true" />
-                  <div className="mt-4 font-mono text-xs text-[#93C5FD]">
-                    Reference ID: {confirmation.referenceId}
+                <div className="flex h-full flex-col justify-center py-8">
+                  <CheckCircle2 className="h-10 w-10 text-[var(--pulse)]" aria-hidden="true" />
+                  <div className="mt-4 font-mono text-xs tracking-wider text-[var(--pulse)]">
+                    REFERENCE ID: {confirmation.referenceId}
                   </div>
-                  <h3 className="mt-1 font-display text-2xl font-semibold text-white">
+                  <h3 className="mt-1.5 font-display text-2xl font-bold text-[var(--text-hi)]">
                     Briefing request logged
                   </h3>
-                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
-                    Thank you, {form.fullName}. Your inquiry for{' '}
-                    <span className="font-medium text-white">{confirmation.productInterest}</span>{' '}
-                    from <span className="font-medium text-white">{confirmation.organization}</span>{' '}
-                    has been saved by our Node.js portal backend for {form.workEmail}.
+                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--text-lo)]">
+                    Thank you, <span className="text-[var(--text-hi)]">{form.fullName}</span>. Your
+                    inquiry for{' '}
+                    <span className="font-medium text-[var(--text-hi)]">
+                      {confirmation.productInterest}
+                    </span>{' '}
+                    from{' '}
+                    <span className="font-medium text-[var(--text-hi)]">
+                      {confirmation.organization}
+                    </span>{' '}
+                    has been saved by our portal backend for {form.workEmail}.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setConfirmation(null);
-                      setForm({
-                        fullName: '',
-                        workEmail: '',
-                        organization: '',
-                        productInterest: 'DRPulse 360 Full Platform',
-                        notes: '',
-                      });
-                    }}
-                    className="mt-6 rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-white hover:bg-white/5"
-                  >
-                    Submit Another Request
-                  </button>
+                  <div className="mt-6">
+                    <MagneticButton
+                      variant="secondary"
+                      onClick={() => {
+                        setConfirmation(null);
+                        setForm({
+                          fullName: '',
+                          workEmail: '',
+                          organization: '',
+                          productInterest: 'DRPulse 360 Full Platform',
+                          notes: '',
+                        });
+                      }}
+                    >
+                      Submit Another Request
+                    </MagneticButton>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
                   {serverError && (
-                    <p
-                      role="alert"
-                      className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
-                    >
-                      {serverError}
-                    </p>
+                    <ToastBanner
+                      tone="error"
+                      title="Submission Error"
+                      description={serverError}
+                      onDismiss={() => setServerError(null)}
+                    />
                   )}
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="inquiry-name"
-                        className="block text-xs font-medium text-slate-300"
-                      >
-                        Full Name
-                      </label>
-                      <input
-                        id="inquiry-name"
-                        type="text"
-                        value={form.fullName}
-                        onChange={(e) => {
-                          setForm((prev) => ({ ...prev, fullName: e.target.value }));
-                          if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
-                        }}
-                        placeholder="Priya Nair"
-                        className="mt-2 w-full rounded-lg border border-white/15 bg-[#090C11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#3B82F6] focus:outline-none"
-                      />
-                      {errors.fullName && (
-                        <p role="alert" className="mt-1.5 text-xs text-rose-400">
-                          {errors.fullName}
-                        </p>
-                      )}
-                    </div>
+                    <GlassInput
+                      id="inquiry-name"
+                      label="Full Name"
+                      type="text"
+                      value={form.fullName}
+                      error={errors.fullName}
+                      placeholder="Priya Nair"
+                      onChange={(e) => {
+                        setForm((prev) => ({ ...prev, fullName: e.target.value }));
+                        if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+                      }}
+                    />
 
-                    <div>
-                      <label
-                        htmlFor="inquiry-email"
-                        className="block text-xs font-medium text-slate-300"
-                      >
-                        Work Email
-                      </label>
-                      <input
-                        id="inquiry-email"
-                        type="email"
-                        value={form.workEmail}
-                        onChange={(e) => {
-                          setForm((prev) => ({ ...prev, workEmail: e.target.value }));
-                          if (errors.workEmail) setErrors((prev) => ({ ...prev, workEmail: undefined }));
-                        }}
-                        placeholder="priya@network.tv"
-                        className="mt-2 w-full rounded-lg border border-white/15 bg-[#090C11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#3B82F6] focus:outline-none"
-                      />
-                      {errors.workEmail && (
-                        <p role="alert" className="mt-1.5 text-xs text-rose-400">
-                          {errors.workEmail}
-                        </p>
-                      )}
-                    </div>
+                    <GlassInput
+                      id="inquiry-email"
+                      label="Work Email"
+                      type="email"
+                      value={form.workEmail}
+                      error={errors.workEmail}
+                      placeholder="priya@network.tv"
+                      onChange={(e) => {
+                        setForm((prev) => ({ ...prev, workEmail: e.target.value }));
+                        if (errors.workEmail) setErrors((prev) => ({ ...prev, workEmail: undefined }));
+                      }}
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="inquiry-org"
-                        className="block text-xs font-medium text-slate-300"
-                      >
-                        Organization / Broadcaster
-                      </label>
-                      <input
-                        id="inquiry-org"
-                        type="text"
-                        value={form.organization}
-                        onChange={(e) => {
-                          setForm((prev) => ({ ...prev, organization: e.target.value }));
-                          if (errors.organization) {
-                            setErrors((prev) => ({ ...prev, organization: undefined }));
-                          }
-                        }}
-                        placeholder="Horizon Media Network"
-                        className="mt-2 w-full rounded-lg border border-white/15 bg-[#090C11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#3B82F6] focus:outline-none"
-                      />
-                      {errors.organization && (
-                        <p role="alert" className="mt-1.5 text-xs text-rose-400">
-                          {errors.organization}
-                        </p>
-                      )}
-                    </div>
+                    <GlassInput
+                      id="inquiry-org"
+                      label="Organization / Broadcaster"
+                      type="text"
+                      value={form.organization}
+                      error={errors.organization}
+                      placeholder="Horizon Media Network"
+                      onChange={(e) => {
+                        setForm((prev) => ({ ...prev, organization: e.target.value }));
+                        if (errors.organization) {
+                          setErrors((prev) => ({ ...prev, organization: undefined }));
+                        }
+                      }}
+                    />
 
-                    <div>
+                    <div className="liquid-glass liquid-glass-1 relative rounded-xl border border-[var(--line-strong)]">
                       <label
                         htmlFor="inquiry-product"
-                        className="block text-xs font-medium text-slate-300"
+                        className="pointer-events-none absolute left-3.5 top-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-lo)]"
                       >
                         Solution Interest
                       </label>
@@ -237,7 +233,7 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
                         onChange={(e) =>
                           setForm((prev) => ({ ...prev, productInterest: e.target.value }))
                         }
-                        className="mt-2 w-full rounded-lg border border-white/15 bg-[#090C11] px-3.5 py-2.5 text-sm text-white focus:border-[#3B82F6] focus:outline-none"
+                        className="w-full bg-transparent px-3.5 pb-2.5 pt-6 text-sm text-[var(--text-hi)] focus:outline-none [&>option]:bg-[#0A0F1F] [&>option]:text-[#EEF2FF]"
                       >
                         {PRODUCT_OPTIONS.map((opt) => (
                           <option key={opt} value={opt}>
@@ -248,34 +244,29 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
                     </div>
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor="inquiry-notes"
-                      className="block text-xs font-medium text-slate-300"
-                    >
-                      Workflow Requirements (Optional)
-                    </label>
-                    <textarea
-                      id="inquiry-notes"
-                      rows={3}
-                      value={form.notes}
-                      onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
-                      placeholder="Target channels, subtitle formats, regional affiliate stations, or hardware volume..."
-                      className="mt-2 w-full rounded-lg border border-white/15 bg-[#090C11] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#3B82F6] focus:outline-none"
-                    />
-                  </div>
+                  <GlassTextarea
+                    id="inquiry-notes"
+                    label="Workflow Requirements (Optional)"
+                    rows={4}
+                    value={form.notes}
+                    placeholder="Target channels, subtitle formats, regional affiliate stations, or d-Kagaz volume..."
+                    onChange={(e) => setForm((prev) => ({ ...prev, notes: e.target.value }))}
+                  />
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] disabled:opacity-60"
-                  >
-                    <span>{submitting ? 'Submitting to Portal...' : 'Request Technical Demo'}</span>
-                    <Send className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  <div className="pt-1">
+                    <MagneticButton
+                      type="submit"
+                      variant="ember"
+                      size="lg"
+                      loading={submitting}
+                    >
+                      <span>{submitting ? 'Submitting to Portal...' : 'Request Technical Demo'}</span>
+                      <Send className="h-4 w-4" aria-hidden="true" />
+                    </MagneticButton>
+                  </div>
                 </form>
               )}
-            </div>
+            </LiquidGlass>
           </div>
         </div>
       </div>

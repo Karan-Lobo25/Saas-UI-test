@@ -112,12 +112,15 @@ export function DKagaz3DViewport() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [explode, setExplode] = useState(0);
   const [screenPage, setScreenPage] = useState<ScreenPage>('blueprint');
+  const [stylusHover, setStylusHover] = useState(true);
   const [dockOpen, setDockOpen] = useState(true);
   const [webglFailed, setWebglFailed] = useState(false);
 
   const stateRef = useRef({
     targetExplode: 0,
     currentExplode: 0,
+    targetStylusHover: 1,
+    currentStylusHover: 1,
     screenPage: 'blueprint' as ScreenPage,
     lastAppliedPage: 'blueprint' as ScreenPage,
     desiredCamPos: new THREE.Vector3(3.45, 3.1, 4.4),
@@ -129,6 +132,11 @@ export function DKagaz3DViewport() {
     stateRef.current.targetExplode = explode;
     stateRef.current.requestRender();
   }, [explode]);
+
+  useEffect(() => {
+    stateRef.current.targetStylusHover = stylusHover ? 1 : 0;
+    stateRef.current.requestRender();
+  }, [stylusHover]);
 
   useEffect(() => {
     stateRef.current.screenPage = screenPage;
@@ -192,10 +200,10 @@ export function DKagaz3DViewport() {
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.target.set(0.15, -0.35, 0);
 
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.85);
+    const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x141b34, 1.05);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 2.0);
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.15);
     keyLight.position.set(4, 6, 3.5);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -205,7 +213,7 @@ export function DKagaz3DViewport() {
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.1);
+    const rimLight = new THREE.DirectionalLight(0x2ef2d0, 1.05);
     rimLight.position.set(-4, 3, -3.5);
     scene.add(rimLight);
 
@@ -340,10 +348,10 @@ export function DKagaz3DViewport() {
     stylusBody.castShadow = !isSoftwareGl;
     stylusGroup.add(stylusBody);
 
-    // Cobalt stylus grip accent ring
+    // Pulse Aqua stylus magnetic grip ring
     const gripRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.053, 0.008, 12, 24),
-      new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.7, roughness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: 0x2ef2d0, metalness: 0.7, roughness: 0.25 }),
     );
     gripRing.position.z = -0.62;
     stylusGroup.add(gripRing);
@@ -411,13 +419,21 @@ export function DKagaz3DViewport() {
         }
 
         st.currentExplode = THREE.MathUtils.damp(st.currentExplode, st.targetExplode, 7, delta);
+        st.currentStylusHover = THREE.MathUtils.damp(st.currentStylusHover, st.targetStylusHover, 6, delta);
         const e = st.currentExplode;
+        const sh = st.currentStylusHover;
         backPlate.position.y = -0.08 - e * 0.48;
         batteryMesh.position.y = -0.02 - e * 0.22;
         emrMesh.position.y = 0.015 + e * 0.08;
         screenMesh.position.y = 0.045 + e * 0.36;
         bezelMesh.position.y = 0.05 + e * 0.62;
-        stylusGroup.position.y = -0.03 + e * 0.42;
+        stylusGroup.position.set(
+          1.45 - sh * 0.85,
+          -0.03 + e * 0.42 + sh * 0.26,
+          0.05 + sh * 0.12,
+        );
+        stylusGroup.rotation.z = sh * 0.22;
+        stylusGroup.rotation.y = sh * -0.45;
 
         if (st.camAnimating) {
           camera.position.lerp(st.desiredCamPos, 1 - Math.exp(-6 * delta));
@@ -429,7 +445,10 @@ export function DKagaz3DViewport() {
           }
         }
 
-        if (Math.abs(st.currentExplode - st.targetExplode) > 0.005) {
+        if (
+          Math.abs(st.currentExplode - st.targetExplode) > 0.005 ||
+          Math.abs(st.currentStylusHover - st.targetStylusHover) > 0.005
+        ) {
           renderDirty = true;
         }
 
@@ -547,20 +566,36 @@ export function DKagaz3DViewport() {
                 ))}
               </div>
 
-              <button
-                type="button"
-                aria-label="Reset d-Kagaz 3D stack"
-                onClick={() => {
-                  setExplode(0);
-                  stateRef.current.desiredCamPos.set(3.45, 3.1, 4.4);
-                  stateRef.current.camAnimating = true;
-                  stateRef.current.requestRender();
-                }}
-                className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/10"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset</span>
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setStylusHover((s) => !s)}
+                  aria-pressed={stylusHover}
+                  className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    stylusHover
+                      ? 'border-[var(--pulse)]/60 bg-[var(--pulse)]/15 text-[var(--pulse)]'
+                      : 'border-white/15 text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  {stylusHover ? 'Hover Stylus' : 'Dock Stylus'}
+                </button>
+
+                <button
+                  type="button"
+                  aria-label="Reset d-Kagaz 3D stack"
+                  onClick={() => {
+                    setExplode(0);
+                    setStylusHover(true);
+                    stateRef.current.desiredCamPos.set(3.45, 3.1, 4.4);
+                    stateRef.current.camAnimating = true;
+                    stateRef.current.requestRender();
+                  }}
+                  className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/10"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset</span>
+                </button>
+              </div>
             </div>
 
             <div className="mt-2.5 flex items-center gap-3 border-t border-white/10 pt-2">

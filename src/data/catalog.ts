@@ -2,7 +2,7 @@ export type ProductCategory = 'Media & Subtitles' | 'AI & Automation' | 'Digital
 
 export type FilterCategory = 'All' | ProductCategory;
 
-export type PortalRoute = '/' | '/e-note';
+export type PortalRoute = '/' | '/e-note' | '/design-system';
 
 export interface ProductMetric {
   value: string;
@@ -409,7 +409,9 @@ export function getCategoryCounts(products: SoftwareProduct[]): Record<FilterCat
 
 export function parsePortalRoute(pathname: string): PortalRoute {
   const cleaned = pathname.replace(/\/+$/, '') || '/';
-  return cleaned === '/e-note' ? '/e-note' : '/';
+  if (cleaned === '/e-note') return '/e-note';
+  if (cleaned === '/design-system') return '/design-system';
+  return '/';
 }
 
 export function validateInquiryForm(input: InquiryFormInput): InquiryValidationErrors {

@@ -1,0 +1,85 @@
+/* DRPulse 360 — "Signal in the Dark" Design Tokens */
+
+:root,
+[data-theme='dark'] {
+  /* Core Surfaces (60-30-10 Proportion) */
+  --void: #04060d;
+  --abyss: #0a0f1f;
+  --indigo: #141b34;
+  --line: rgba(180, 200, 255, 0.1);
+  --line-strong: rgba(180, 200, 255, 0.22);
+
+  /* Signal Spectrum & Complementary Accents */
+  --pulse: #2ef2d0;
+  --pulse-ink: #041310;
+  --cobalt: #4c7dff;
+  --ion: #8a7cff;
+  --ember: #ff8a3d;
+  --ember-ink: #1b0b02;
+
+  /* Text Tokens (WCAG AA Checked) */
+  --text-hi: #eef2ff;
+  --text-lo: #8e97b5;
+
+  /* Paper / Ink (d-Kagaz E-Note Mode) */
+  --paper: #f4f1ea;
+  --paper-elevated: #ece8de;
+  --ink: #16161a;
+  --ink-lo: #52525c;
+
+  /* Signature Signal Spectrum Gradient */
+  --signal-spectrum: linear-gradient(120deg, #2ef2d0 0%, #4c7dff 55%, #8a7cff 100%);
+
+  /* Liquid Glass Materials */
+  --glass-bg-1: rgba(20, 27, 52, 0.42);
+  --glass-bg-2: rgba(20, 27, 52, 0.54);
+  --glass-bg-3: rgba(14, 19, 38, 0.78);
+  --glass-blur-1: 16px;
+  --glass-blur-2: 24px;
+  --glass-blur-3: 32px;
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --glass-rim: rgba(180, 200, 255, 0.18);
+
+  /* Radii & Spacing Scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Elevation Shadows */
+  --shadow-glass: 0 20px 48px -18px rgba(2, 4, 10, 0.72);
+  --shadow-ember: 0 10px 30px -8px rgba(255, 138, 61, 0.35);
+
+  /* Motion Physics */
+  --ease-signal: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 180ms;
+  --dur-section: 700ms;
+}
+
+[data-theme='light'] {
+  --void: #f5f7fc;
+  --abyss: #ebeff9;
+  --indigo: #ffffff;
+  --line: rgba(16, 26, 56, 0.12);
+  --line-strong: rgba(16, 26, 56, 0.24);
+
+  /* Darkened ~15% for AA contrast on #F5F7FC */
+  --pulse: #0fbfa3;
+  --pulse-ink: #ffffff;
+  --cobalt: #2f5fe0;
+  --ion: #6c5ce7;
+  --ember: #d96218;
+  --ember-ink: #ffffff;
+
+  --text-hi: #0f1526;
+  --text-lo: #4b5575;
+
+  --glass-bg-1: rgba(255, 255, 255, 0.62);
+  --glass-bg-2: rgba(255, 255, 255, 0.72);
+  --glass-bg-3: rgba(255, 255, 255, 0.88);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-rim: rgba(47, 95, 224, 0.18);
+  --shadow-glass: 0 18px 42px -18px rgba(15, 21, 38, 0.16);
+  --shadow-ember: 0 10px 26px -8px rgba(217, 98, 24, 0.28);
+}

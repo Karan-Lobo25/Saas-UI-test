@@ -8,31 +8,34 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   return (
-    <footer className="border-t border-white/10 bg-[#07090D] py-12">
+    <footer className="border-t border-[var(--line)] bg-[var(--abyss)] py-12">
       <div className="mx-auto flex max-w-[1280px] flex-col justify-between gap-8 px-6 md:flex-row md:items-center">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <DigitalRoundaboutMark className="h-6 w-6 text-slate-200" />
-            <DrPulse360Mark className="h-6 w-6 text-slate-200" />
+            <DigitalRoundaboutMark className="h-6 w-6 text-[var(--text-hi)]" />
+            <DrPulse360Mark className="h-6 w-6 text-[var(--text-hi)]" />
           </div>
           <div>
-            <div className="font-display text-sm font-semibold text-white">
+            <div className="font-display text-sm font-bold text-[var(--text-hi)]">
               DRPulse 360 · Digital Roundabout
             </div>
-            <p className="text-xs text-slate-400">
-              Broadcast automation, media localization, EBox edge intelligence, and d-Kagaz E-Note.
+            <p className="text-xs text-[var(--text-lo)]">
+              Broadcast automation, media localisation, EBox edge intelligence, and d-Kagaz E-Note.
             </p>
           </div>
         </div>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap items-center gap-6 text-xs text-[var(--text-lo)]"
+        >
           <a
             href="/#solutions"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/', 'solutions');
             }}
-            className="hover:text-white"
+            className="transition-colors hover:text-[var(--pulse)]"
           >
             Software Solutions
           </a>
@@ -42,15 +45,25 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/e-note');
             }}
-            className="hover:text-white"
+            className="transition-colors hover:text-[var(--pulse)]"
           >
             d-Kagaz E-Note
+          </a>
+          <a
+            href="/design-system"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/design-system');
+            }}
+            className="transition-colors hover:text-[var(--pulse)]"
+          >
+            Design System
           </a>
           <a
             href="https://digital-roundabout.com/digital-media"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-white"
+            className="transition-colors hover:text-[var(--pulse)]"
           >
             Digital Media
           </a>
@@ -60,7 +73,7 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/', 'contact');
             }}
-            className="hover:text-white"
+            className="transition-colors hover:text-[var(--pulse)]"
           >
             Request Demo
           </a>

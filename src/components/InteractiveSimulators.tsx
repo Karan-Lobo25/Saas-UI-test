@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ASSETS, SoftwareProduct } from '../data/catalog';
+import { BeforeAfterSlider } from './ds/BeforeAfterSlider';
 
 interface SimulatorProps {
   product: SoftwareProduct;
@@ -25,19 +26,31 @@ export function ProductSimulator({ product }: SimulatorProps) {
 }
 
 function InprintingSimulator() {
-  const [revealPercent, setRevealPercent] = useState(55);
+  const [revealPercent, setRevealPercent] = useState(54);
   const [region, setRegion] = useState<'Mumbai Regional' | 'Bengaluru Live' | 'Clean Feed'>('Mumbai Regional');
   const [imgErr, setImgErr] = useState(false);
 
+  const arenaBackdrop = !imgErr ? (
+    <img
+      src={ASSETS.inprintingArena}
+      alt="Broadcast arena feed demonstrating AI Inprinting background reconstruction"
+      referrerPolicy="no-referrer"
+      onError={() => setImgErr(true)}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <div className="h-full w-full bg-gradient-to-br from-[var(--indigo)] to-[var(--void)]" />
+  );
+
   return (
-    <div className="rounded-xl border border-white/10 bg-[#090C11] p-4">
+    <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--abyss)]/80 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div>
-          <p className="text-xs font-medium text-slate-300">
+          <p className="text-xs font-medium text-[var(--text-hi)]">
             Interactive Inprinting Comparison
           </p>
-          <p className="text-xs text-slate-500">
-            Drag slider to compare original broadcast graphics against AI-reconstructed regional replacement.
+          <p className="text-xs text-[var(--text-lo)]">
+            Drag the refracting slider to inspect AI background rebuild &amp; regional replacement.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -46,10 +59,10 @@ function InprintingSimulator() {
               key={item}
               type="button"
               onClick={() => setRegion(item)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 region === item
-                  ? 'bg-[#2563EB] text-white'
-                  : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                  ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                  : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
               }`}
             >
               {item}
@@ -58,74 +71,39 @@ function InprintingSimulator() {
         </div>
       </div>
 
-      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 bg-[#131823]">
-        {!imgErr ? (
-          <img
-            src={ASSETS.inprintingArena}
-            alt="Broadcast arena feed demonstrating AI Inprinting background reconstruction"
-            referrerPolicy="no-referrer"
-            onError={() => setImgErr(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-slate-800 to-slate-950" />
-        )}
-
-        {/* Original Broadcast Graphics Layer (Left of Slider) */}
-        <div
-          aria-hidden="true"
-          style={{ clipPath: `inset(0 ${100 - revealPercent}% 0 0)` }}
-          className="absolute inset-0 bg-black/15"
-        >
-          <div className="absolute left-4 top-4 rounded border border-amber-400/50 bg-amber-500/90 px-3 py-1.5 font-mono text-xs font-semibold text-black">
-            ORIGINAL NATIONAL L-BAND · SPONSOR A
-          </div>
-          <div className="absolute bottom-4 left-4 right-1/3 rounded border border-white/20 bg-black/80 px-4 py-2 text-xs text-white">
-            National Feed Overlay — Fixed Sponsor Graphic
-          </div>
-        </div>
-
-        {/* AI Reconstructed & Regional Layer (Right of Slider) */}
-        <div
-          aria-hidden="true"
-          style={{ clipPath: `inset(0 0 0 ${revealPercent}%)` }}
-          className="absolute inset-0"
-        >
-          {region !== 'Clean Feed' && (
-            <div className="absolute right-4 top-4 rounded border border-[#60A5FA]/60 bg-[#0E172A]/95 px-3 py-1.5 font-mono text-xs font-semibold text-[#93C5FD]">
-              {region === 'Mumbai Regional'
-                ? 'INPRINTED · MUMBAI REGIONAL ASTON'
-                : 'INPRINTED · BENGALURU LIVE PROMO'}
+      <BeforeAfterSlider
+        value={revealPercent}
+        onChange={setRevealPercent}
+        leftLabel="ORIGINAL L-BAND · SPONSOR A"
+        rightLabel={
+          region === 'Clean Feed'
+            ? 'AI BACKGROUND RECONSTRUCTED'
+            : `INPRINTED · ${region.toUpperCase()}`
+        }
+        renderLeft={
+          <div className="relative h-full w-full">
+            {arenaBackdrop}
+            <div className="absolute inset-0 bg-black/15" />
+            <div className="absolute bottom-4 left-4 right-1/3 rounded-lg border border-[var(--ember)]/40 bg-[var(--void)]/85 px-4 py-2 text-xs text-[#EEF2FF]">
+              National Feed Overlay — Fixed Sponsor Graphic
             </div>
-          )}
-          <div className="absolute bottom-4 right-4 rounded border border-white/15 bg-black/75 px-3 py-1.5 font-mono text-xs text-slate-200">
-            {region === 'Clean Feed'
-              ? 'Background Reconstructed · 0 Artifacts'
-              : 'Regionalized Inventory Ready'}
           </div>
-        </div>
+        }
+        renderRight={
+          <div className="relative h-full w-full">
+            {arenaBackdrop}
+            <div className="absolute bottom-4 right-4 rounded-lg border border-[var(--pulse)]/45 bg-[var(--void)]/85 px-3 py-1.5 font-mono text-xs text-[var(--pulse)]">
+              {region === 'Clean Feed'
+                ? 'Background Reconstructed · 0 Artifacts'
+                : 'Regionalized Inventory Ready'}
+            </div>
+          </div>
+        }
+      />
 
-        {/* Divider Line */}
-        <div
-          aria-hidden="true"
-          style={{ left: `${revealPercent}%` }}
-          className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_8px_rgba(255,255,255,0.6)]"
-        />
-      </div>
-
-      <div className="mt-3 flex items-center gap-4">
-        <label htmlFor="inprint-slider" className="shrink-0 font-mono text-xs text-slate-400">
-          Split {revealPercent}%
-        </label>
-        <input
-          id="inprint-slider"
-          type="range"
-          min={5}
-          max={95}
-          value={revealPercent}
-          onChange={(e) => setRevealPercent(Number(e.target.value))}
-          className="h-1.5 w-full cursor-pointer accent-[#2563EB]"
-        />
+      <div className="mt-3 flex items-center justify-between font-mono text-xs text-[var(--text-lo)]">
+        <span>Drag handle or swipe frame</span>
+        <span className="tabular-nums text-[var(--pulse)]">Split {revealPercent}%</span>
       </div>
     </div>
   );
@@ -145,15 +123,17 @@ function MusicSplitterSimulator() {
   };
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#090C11] p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+    <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--abyss)]/80 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
         <div>
-          <p className="text-xs font-medium text-slate-200">1-Shot Demucs Stem Isolation &amp; Cue Swap</p>
-          <p className="text-xs text-slate-500">
-            Isolate dialogue from third-party music and replace unlicensed tracks automatically.
+          <p className="text-xs font-medium text-[var(--text-hi)]">
+            1-Shot Demucs Stem Isolation &amp; Cue Swap
+          </p>
+          <p className="text-xs text-[var(--text-lo)]">
+            Isolate dialogue from third-party music and swap unlicensed tracks cleanly.
           </p>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {([
             { id: 'original', label: 'Original Mix' },
             { id: 'owned', label: 'Owned Library' },
@@ -163,10 +143,10 @@ function MusicSplitterSimulator() {
               key={mode.id}
               type="button"
               onClick={() => setReplacementMode(mode.id)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 replacementMode === mode.id
-                  ? 'bg-[#2563EB] text-white'
-                  : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                  ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                  : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
               }`}
             >
               {mode.label}
@@ -191,19 +171,23 @@ function MusicSplitterSimulator() {
               type="button"
               onClick={() => toggleStem(stem.key)}
               aria-pressed={active}
-              className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left transition-colors ${
+              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
                 active
-                  ? 'border-[#3B82F6]/60 bg-[#2563EB]/10 text-white'
-                  : 'border-white/10 bg-[#0E121A] text-slate-400 hover:border-white/20'
+                  ? 'border-[var(--pulse)]/55 bg-[var(--pulse)]/10 text-[var(--text-hi)]'
+                  : 'border-[var(--line)] bg-[var(--void)]/50 text-[var(--text-lo)] hover:border-[var(--line-strong)]'
               }`}
             >
               <div>
                 <div className="text-xs font-medium">{stem.label}</div>
-                <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+                <div className="mt-0.5 font-mono text-[11px] text-[var(--text-lo)]">
                   {active ? 'Isolated Active' : 'Muted in Export'}
                 </div>
               </div>
-              <span className="font-mono text-xs tabular-nums">
+              <span
+                className={`font-mono text-xs tabular-nums ${
+                  active ? 'text-[var(--pulse)]' : 'text-[var(--text-lo)]'
+                }`}
+              >
                 {active ? stem.level : '0%'}
               </span>
             </button>
@@ -211,10 +195,10 @@ function MusicSplitterSimulator() {
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-[#0E121A] px-4 py-3 text-xs">
-        <span className="text-slate-300">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--void)]/55 px-4 py-3 text-xs">
+        <span className="text-[var(--text-lo)]">
           Cue Sheet Clearance:{' '}
-          <strong className="font-medium text-white">
+          <strong className="font-medium text-[var(--text-hi)]">
             {replacementMode === 'original'
               ? '2 Rights Holder Matches Flagged'
               : replacementMode === 'owned'
@@ -222,7 +206,11 @@ function MusicSplitterSimulator() {
                 : 'Replaced with Royalty-Free AI Score'}
           </strong>
         </span>
-        <span className="font-mono text-[#93C5FD]">
+        <span
+          className={`font-mono ${
+            replacementMode === 'original' ? 'text-[var(--ember)]' : 'text-[var(--pulse)]'
+          }`}
+        >
           {replacementMode === 'original' ? 'Review Required' : 'Clear for Broadcast'}
         </span>
       </div>
@@ -242,13 +230,15 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
   };
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#090C11] p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+    <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--abyss)]/80 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
         <div>
-          <p className="text-xs font-medium text-slate-200">
-            {isManagement ? 'Multi-Language Delivery & Role Workflow' : 'Browser QC & Waveform Cue Preview'}
+          <p className="text-xs font-medium text-[var(--text-hi)]">
+            {isManagement
+              ? 'Multi-Language Delivery & Role Workflow'
+              : 'Browser QC & Waveform Cue Preview'}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--text-lo)]">
             Inspect live reading speed (CPS) and target delivery format output.
           </p>
         </div>
@@ -259,10 +249,10 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
               key={code}
               type="button"
               onClick={() => setLang(code)}
-              className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
+              className={`rounded-lg px-2.5 py-1 font-mono text-xs transition-colors ${
                 lang === code
-                  ? 'bg-[#2563EB] text-white'
-                  : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                  ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                  : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
               }`}
             >
               {code}
@@ -271,23 +261,27 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
         </div>
       </div>
 
-      <div className="mt-4 rounded-lg border border-white/10 bg-[#0E121A] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-slate-400">
+      <div className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--void)]/55 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[var(--text-lo)]">
           <span>CUE 014 · 00:08:12.400 → 00:08:16.250</span>
-          <span className="text-[#93C5FD]">{cueMap[lang].cps} · QC Optimal</span>
+          <span className="text-[var(--pulse)]">{cueMap[lang].cps} · QC Optimal</span>
         </div>
-        <p className="mt-3 rounded-md bg-black/50 px-4 py-3 text-center text-sm font-medium text-white">
+        <p className="mt-3 rounded-lg border border-[var(--line)] bg-[var(--void)] px-4 py-3 text-center text-sm font-medium text-[var(--text-hi)]">
           {cueMap[lang].line}
         </p>
 
-        {/* Static precision waveform bar representation */}
+        {/* Precision signal waveform array */}
         <div aria-hidden="true" className="mt-4 flex h-10 items-end gap-1">
           {[32, 58, 74, 45, 86, 92, 61, 48, 79, 88, 54, 40, 72, 95, 68, 43, 66, 82, 51, 37, 64, 77, 49, 34].map(
             (height, idx) => (
               <div
                 key={idx}
                 style={{ height: `${height}%` }}
-                className={`flex-1 rounded-sm ${idx >= 6 && idx <= 17 ? 'bg-[#3B82F6]' : 'bg-white/15'}`}
+                className={`flex-1 rounded-sm ${
+                  idx >= 6 && idx <= 17
+                    ? 'bg-gradient-to-t from-[var(--cobalt)] to-[var(--pulse)]'
+                    : 'bg-[var(--line-strong)]'
+                }`}
               />
             ),
           )}
@@ -296,23 +290,23 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-slate-400">Export Format:</span>
+          <span className="mr-1 text-xs text-[var(--text-lo)]">Export Format:</span>
           {(['SRT', 'VTT', 'EBU-STL', 'TTML'] as const).map((fmt) => (
             <button
               key={fmt}
               type="button"
               onClick={() => setFormat(fmt)}
-              className={`rounded px-2 py-1 font-mono text-xs transition-colors ${
+              className={`rounded-lg px-2 py-1 font-mono text-xs transition-colors ${
                 format === fmt
-                  ? 'bg-white/15 text-white'
-                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                  ? 'border border-[var(--pulse)]/60 bg-[var(--pulse)]/15 text-[var(--pulse)]'
+                  : 'text-[var(--text-lo)] hover:text-[var(--text-hi)]'
               }`}
             >
               {fmt}
             </button>
           ))}
         </div>
-        <span className="font-mono text-xs text-slate-400">
+        <span className="font-mono text-xs text-[var(--text-lo)]">
           Ready: title_master_{lang.toLowerCase()}.{format.toLowerCase()}
         </span>
       </div>
@@ -325,10 +319,10 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
   const [imgErr, setImgErr] = useState(false);
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#090C11] p-5">
+    <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--abyss)]/80 p-5">
       <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-12">
         <div className="md:col-span-5">
-          <div className="overflow-hidden rounded-lg border border-white/10 bg-[#0E121A]">
+          <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--void)]">
             {!imgErr ? (
               <img
                 src={ASSETS.eboxHardware}
@@ -338,7 +332,7 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
                 className="aspect-[4/3] w-full object-cover"
               />
             ) : (
-              <div className="flex aspect-[4/3] items-center justify-center text-xs text-slate-400">
+              <div className="flex aspect-[4/3] items-center justify-center text-xs text-[var(--text-lo)]">
                 EBox Edge Appliance
               </div>
             )}
@@ -347,7 +341,7 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
 
         <div className="md:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-medium text-slate-200">
+            <p className="text-xs font-medium text-[var(--text-hi)]">
               {isLongForm
                 ? 'Watermark Long-Form Replacement (No SCTE-35)'
                 : 'Live TEN 5 Feed vs. EBox Output'}
@@ -356,10 +350,10 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
               <button
                 type="button"
                 onClick={() => setFeedMode('national')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                   feedMode === 'national'
-                    ? 'bg-[#2563EB] text-white'
-                    : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                    ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                    : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
                 }`}
               >
                 National Feed
@@ -367,10 +361,10 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
               <button
                 type="button"
                 onClick={() => setFeedMode('ebox')}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                   feedMode === 'ebox'
-                    ? 'bg-[#2563EB] text-white'
-                    : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                    ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                    : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
                 }`}
               >
                 EBox Edge Output
@@ -378,19 +372,19 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
             </div>
           </div>
 
-          <div className="mt-3 rounded-lg border border-white/10 bg-[#0E121A] p-4">
-            <div className="flex items-center justify-between font-mono text-xs text-slate-400">
+          <div className="mt-3 rounded-xl border border-[var(--line)] bg-[var(--void)]/55 p-4">
+            <div className="flex items-center justify-between font-mono text-xs text-[var(--text-lo)]">
               <span>{feedMode === 'national' ? 'UPSTREAM FEED · CLEAN' : 'EBOX WATERMARK TRIGGERED'}</span>
-              <span className="text-[#93C5FD]">SCTE-35: Not Required</span>
+              <span className="text-[var(--pulse)]">SCTE-35: Not Required</span>
             </div>
-            <p className="mt-3 text-sm font-medium text-white">
+            <p className="mt-3 text-sm font-medium text-[var(--text-hi)]">
               {feedMode === 'national'
                 ? 'National ad break / zonal program playing straight through without localization.'
                 : isLongForm
                   ? 'Embedded watermark detected: EBox swapped national program block with local affiliate feed.'
                   : 'AI fingerprint matched national advert: EBox dynamically masked slot with regional promo.'}
             </p>
-            <p className="mt-2 text-xs text-slate-400">
+            <p className="mt-2 text-xs text-[var(--text-lo)]">
               3-in-1 EBox combines content replacement, local ad insertion, and contextual insertion per station.
             </p>
           </div>
@@ -409,10 +403,12 @@ function CharacterMetadataSimulator() {
   };
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#090C11] p-5">
-      <p className="text-xs font-medium text-slate-200">Archive Character &amp; OCR Index Explorer</p>
-      <p className="mt-1 text-xs text-slate-500">
-        Select a recognised entity to inspect indexed timecode appearances for instant promo &amp; reel assembly.
+    <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--abyss)]/80 p-5">
+      <p className="text-xs font-medium text-[var(--text-hi)]">
+        Archive Character &amp; OCR Index Explorer
+      </p>
+      <p className="mt-1 text-xs text-[var(--text-lo)]">
+        Select a recognised entity to inspect indexed timecode appearances for instant promo assembly.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -421,10 +417,10 @@ function CharacterMetadataSimulator() {
             key={name}
             type="button"
             onClick={() => setSelectedChar(name)}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedChar === name
-                ? 'bg-[#2563EB] text-white'
-                : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
             }`}
           >
             {name}
@@ -434,9 +430,11 @@ function CharacterMetadataSimulator() {
 
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {characters[selectedChar].map((tc) => (
-          <div key={tc} className="rounded-lg border border-white/10 bg-[#0E121A] p-3">
-            <div className="font-mono text-sm font-medium tabular-nums text-white">{tc}</div>
-            <div className="mt-1 text-[11px] text-slate-400">Indexed Clip Ready</div>
+          <div key={tc} className="rounded-xl border border-[var(--line)] bg-[var(--void)]/55 p-3">
+            <div className="font-mono text-sm font-medium tabular-nums text-[var(--pulse)]">
+              {tc}
+            </div>
+            <div className="mt-1 text-[11px] text-[var(--text-lo)]">Indexed Clip Ready</div>
           </div>
         ))}
       </div>
@@ -453,19 +451,19 @@ function SrtFleetSimulator() {
   };
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#090C11] p-5">
+    <div className="rounded-xl border border-[var(--line-strong)] bg-[var(--abyss)]/80 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-medium text-slate-200">SRT Affiliate Fleet &amp; OTA Monitor</p>
+        <p className="text-xs font-medium text-[var(--text-hi)]">SRT Affiliate Fleet &amp; OTA Monitor</p>
         <div className="flex gap-1.5">
           {(['India Metro', 'APAC North', 'EMEA Core'] as const).map((region) => (
             <button
               key={region}
               type="button"
               onClick={() => setSelectedRegion(region)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
                 selectedRegion === region
-                  ? 'bg-[#2563EB] text-white'
-                  : 'border border-white/10 text-slate-300 hover:bg-white/5'
+                  ? 'bg-[var(--pulse)] text-[var(--pulse-ink)] font-semibold'
+                  : 'border border-[var(--line)] text-[var(--text-lo)] hover:text-[var(--text-hi)]'
               }`}
             >
               {region}
@@ -475,21 +473,21 @@ function SrtFleetSimulator() {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-white/10 bg-[#0E121A] p-3.5">
-          <div className="text-xs text-slate-400">Affiliate Coverage</div>
-          <div className="mt-1 font-mono text-sm font-medium text-white">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--void)]/55 p-3.5">
+          <div className="text-xs text-[var(--text-lo)]">Affiliate Coverage</div>
+          <div className="mt-1 font-mono text-sm font-medium text-[var(--text-hi)]">
             {fleetData[selectedRegion].nodes}
           </div>
         </div>
-        <div className="rounded-lg border border-white/10 bg-[#0E121A] p-3.5">
-          <div className="text-xs text-slate-400">Transport Latency</div>
-          <div className="mt-1 font-mono text-sm font-medium text-white">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--void)]/55 p-3.5">
+          <div className="text-xs text-[var(--text-lo)]">Transport Latency</div>
+          <div className="mt-1 font-mono text-sm font-medium text-[var(--text-hi)]">
             {fleetData[selectedRegion].rtt}
           </div>
         </div>
-        <div className="rounded-lg border border-white/10 bg-[#0E121A] p-3.5">
-          <div className="text-xs text-slate-400">OTA Edge Firmware</div>
-          <div className="mt-1 font-mono text-sm font-medium text-[#93C5FD]">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--void)]/55 p-3.5">
+          <div className="text-xs text-[var(--text-lo)]">OTA Edge Firmware</div>
+          <div className="mt-1 font-mono text-sm font-medium text-[var(--pulse)]">
             {fleetData[selectedRegion].ota}
           </div>
         </div>
