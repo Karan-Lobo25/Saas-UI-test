@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { PortalRoute, SoftwareProduct, parsePortalRoute } from './data/catalog';
+import {
+  PortalRoute,
+  SOFTWARE_PRODUCTS,
+  SoftwareProduct,
+  parsePortalRoute,
+} from './data/catalog';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { BrandArchitectureStrip } from './components/Logos';
+import { ArchitecturePipelineSection } from './components/ArchitecturePipelineSection';
 import { SoftwareCatalogSection } from './components/SoftwareCatalogSection';
 import { ENoteSpotlightBanner } from './components/ENoteSpotlightBanner';
 import { ProductModal } from './components/ProductModal';
@@ -53,6 +59,13 @@ export default function App() {
     }
   };
 
+  const handleSelectProductById = (productId: string) => {
+    const found = SOFTWARE_PRODUCTS.find((p) => p.id === productId);
+    if (found) {
+      setSelectedProduct(found);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#07090D] text-[#F4F6FA]">
       <Header currentRoute={route} onNavigate={navigate} />
@@ -63,8 +76,10 @@ export default function App() {
             <HeroSection
               onExploreSolutions={() => navigate('/', 'solutions')}
               onNavigate={(target) => navigate(target)}
+              onSelectProductById={handleSelectProductById}
             />
             <BrandArchitectureStrip />
+            <ArchitecturePipelineSection onSelectProductById={handleSelectProductById} />
             <SoftwareCatalogSection onSelectProduct={setSelectedProduct} />
             <ENoteSpotlightBanner onOpenENote={() => navigate('/e-note')} />
           </>

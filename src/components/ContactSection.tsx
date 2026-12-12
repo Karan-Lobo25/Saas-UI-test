@@ -6,6 +6,7 @@ import {
   SOFTWARE_PRODUCTS,
   validateInquiryForm,
 } from '../data/catalog';
+import { InquirySubmissionResponse, submitInquiryToApi } from '../utils/api';
 
 interface ContactSectionProps {
   preselectedProduct: string;
@@ -26,24 +27,45 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
     notes: '',
   });
   const [errors, setErrors] = useState<InquiryValidationErrors>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmation, setConfirmation] = useState<InquirySubmissionResponse | null>(null);
 
   useEffect(() => {
     if (preselectedProduct) {
       setForm((prev) => ({ ...prev, productInterest: preselectedProduct }));
-      setSubmitted(false);
+      setConfirmation(null);
     }
   }, [preselectedProduct]);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setServerError(null);
     const validation = validateInquiryForm(form);
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
       return;
     }
+
     setErrors({});
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const result = await submitInquiryToApi(form);
+      if (!result.ok) {
+        if (result.fields) {
+          setErrors(result.fields);
+        } else {
+          setServerError(result.message);
+        }
+        setSubmitting(false);
+        return;
+      }
+      setConfirmation(result.data);
+    } catch {
+      setServerError('Unable to reach the DRPulse 360 server. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -79,22 +101,25 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
 
           <div className="lg:col-span-7">
             <div className="rounded-2xl border border-white/10 bg-[#0E121A] p-6 sm:p-8">
-              {submitted ? (
+              {confirmation ? (
                 <div className="py-8">
                   <CheckCircle2 className="h-10 w-10 text-[#3B82F6]" aria-hidden="true" />
-                  <h3 className="mt-4 font-display text-2xl font-semibold text-white">
+                  <div className="mt-4 font-mono text-xs text-[#93C5FD]">
+                    Reference ID: {confirmation.referenceId}
+                  </div>
+                  <h3 className="mt-1 font-display text-2xl font-semibold text-white">
                     Briefing request logged
                   </h3>
                   <p className="mt-2 max-w-lg text-sm leading-relaxed text-slate-300">
                     Thank you, {form.fullName}. Your inquiry for{' '}
-                    <span className="font-medium text-white">{form.productInterest}</span> from{' '}
-                    <span className="font-medium text-white">{form.organization}</span> has been
-                    recorded for {form.workEmail}.
+                    <span className="font-medium text-white">{confirmation.productInterest}</span>{' '}
+                    from <span className="font-medium text-white">{confirmation.organization}</span>{' '}
+                    has been saved by our Node.js portal backend for {form.workEmail}.
                   </p>
                   <button
                     type="button"
                     onClick={() => {
-                      setSubmitted(false);
+                      setConfirmation(null);
                       setForm({
                         fullName: '',
                         workEmail: '',
@@ -110,6 +135,15 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                  {serverError && (
+                    <p
+                      role="alert"
+                      className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300"
+                    >
+                      {serverError}
+                    </p>
+                  )}
+
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
@@ -233,9 +267,10 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
 
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6]"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#1D4ED8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B82F6] disabled:opacity-60"
                   >
-                    <span>Request Technical Demo</span>
+                    <span>{submitting ? 'Submitting to Portal...' : 'Request Technical Demo'}</span>
                     <Send className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </form>

@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Box,
   Eraser,
   ExternalLink,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   PenTool,
   Play,
   RotateCcw,
@@ -17,6 +19,8 @@ import {
   KLOUD_NOTE_FEATURES,
 } from '../data/catalog';
 import { DKagazMark } from './Logos';
+import { DKagaz3DViewport } from './three/DKagaz3DViewport';
+import { SpotlightSurface } from './ui/InteractivePrimitives';
 
 interface ENoteViewProps {
   onBackToSoftware: () => void;
@@ -27,13 +31,14 @@ type TemplateMode = 'grid' | 'ruled' | 'blank';
 type PenToolMode = 'fineliner' | 'calligraphy' | 'eraser';
 
 export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
+  const [heroMode, setHeroMode] = useState<'3d' | 'photo'>('3d');
   const [imgErr, setImgErr] = useState(false);
   const [walkthroughOpen, setWalkthroughOpen] = useState(false);
 
   return (
     <div className="bg-[#07090D] text-white">
-      {/* Hardware Hero */}
-      <section className="border-b border-white/10 py-12 lg:py-20">
+      {/* Hardware Hero with 3D Interactive Stack */}
+      <section className="border-b border-white/10 py-10 lg:py-16">
         <div className="mx-auto max-w-[1280px] px-6">
           <button
             type="button"
@@ -45,7 +50,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
           </button>
 
           <div className="mt-8 grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-between lg:col-span-6">
+            <div className="flex flex-col justify-between lg:col-span-5">
               <div>
                 <div className="flex items-center gap-3 text-sm font-medium text-slate-300">
                   <DKagazMark className="h-6 w-6 text-white" />
@@ -58,7 +63,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
 
                 <h1
                   className="text-balance mt-5 font-display font-semibold tracking-tight text-white"
-                  style={{ fontSize: 'clamp(2.25rem, 4vw, 3.65rem)', lineHeight: 1.07 }}
+                  style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.5rem)', lineHeight: 1.07 }}
                 >
                   d-Kagaz: Digital paper that writes like ink and lasts over four weeks.
                 </h1>
@@ -69,7 +74,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                   software suite.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-4">
+                <div className="mt-8 flex flex-wrap items-center gap-3.5">
                   <a
                     href={DKAGAZ_AVAILABILITY.amazonUrl}
                     target="_blank"
@@ -107,20 +112,54 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="h-full min-h-[320px] overflow-hidden rounded-2xl border border-white/10 bg-[#0E121A]">
-                {!imgErr ? (
-                  <img
-                    src={ASSETS.dKagazTablet}
-                    alt="d-Kagaz 10.3-inch E Ink digital paper tablet and battery-free stylus"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgErr(true)}
-                    className="h-full w-full object-cover object-center lg:h-full"
-                  />
+            <div className="flex flex-col gap-3 lg:col-span-7">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs text-slate-400">
+                  Orbit 360° · Explode Mobius E Ink Stack
+                </span>
+                <div className="inline-flex rounded-lg border border-white/10 bg-[#0E121A] p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setHeroMode('3d')}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      heroMode === '3d' ? 'bg-[#2563EB] text-white' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>3D Hardware Stack</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroMode('photo')}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      heroMode === 'photo' ? 'bg-[#2563EB] text-white' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Studio Photo</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="min-h-[400px] flex-1">
+                {heroMode === '3d' ? (
+                  <DKagaz3DViewport />
                 ) : (
-                  <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-slate-400">
-                    <Tablet className="h-12 w-12" aria-hidden="true" />
-                    <span className="mt-3 text-sm">d-Kagaz 10.3&quot; Hardware</span>
+                  <div className="h-full min-h-[400px] overflow-hidden rounded-2xl border border-white/10 bg-[#0E121A]">
+                    {!imgErr ? (
+                      <img
+                        src={ASSETS.dKagazTablet}
+                        alt="d-Kagaz 10.3-inch E Ink digital paper tablet and battery-free stylus"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgErr(true)}
+                        className="h-full w-full object-cover object-center"
+                      />
+                    ) : (
+                      <div className="flex h-full min-h-[400px] flex-col items-center justify-center text-slate-400">
+                        <Tablet className="h-12 w-12" aria-hidden="true" />
+                        <span className="mt-3 text-sm">d-Kagaz 10.3&quot; Hardware</span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -180,7 +219,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
               </div>
             </div>
 
-            {/* Right: Kloud Note Software Suite */}
+            {/* Right: Kloud Note Software Suite with SpotlightSurface */}
             <div className="lg:col-span-7">
               <p className="text-sm font-medium text-[#60A5FA]">03. Kloud Note Software Suite</p>
               <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
@@ -191,20 +230,24 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                 {KLOUD_NOTE_FEATURES.map((group) => (
                   <div
                     key={group.id}
-                    className="rounded-xl border border-white/10 bg-[#0E121A] p-6"
+                    className="rounded-xl border border-white/10 bg-[#0E121A]"
                   >
-                    <div className="font-mono text-xs text-slate-400">{group.index}</div>
-                    <h3 className="mt-2 font-display text-lg font-semibold text-white">
-                      {group.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-400">{group.summary}</p>
-                    <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm text-slate-300">
-                      {group.points.map((pt) => (
-                        <li key={pt} className="leading-snug">
-                          {pt}
-                        </li>
-                      ))}
-                    </ul>
+                    <SpotlightSurface className="h-full rounded-xl p-6">
+                      <div>
+                        <div className="font-mono text-xs text-slate-400">{group.index}</div>
+                        <h3 className="mt-2 font-display text-lg font-semibold text-white">
+                          {group.title}
+                        </h3>
+                        <p className="mt-2 text-xs leading-relaxed text-slate-400">{group.summary}</p>
+                        <ul className="mt-4 space-y-2 border-t border-white/10 pt-4 text-sm text-slate-300">
+                          {group.points.map((pt) => (
+                            <li key={pt} className="leading-snug">
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </SpotlightSurface>
                   </div>
                 ))}
               </div>
@@ -293,7 +336,6 @@ function KloudNoteInteractivePad() {
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2;
 
-    // Hand-drawn schematic note curve & signature line
     ctx.beginPath();
     ctx.moveTo(48, 72);
     ctx.lineTo(240, 72);
@@ -308,7 +350,6 @@ function KloudNoteInteractivePad() {
     ctx.fillText('• 10.3" Mobius TFT — zero power draw while reading', 48, 114);
     ctx.fillText('• Toggle Mask Privacy Mode above & hover to peek', 48, 142);
 
-    // Minimalist architectural waveform sketch
     ctx.beginPath();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#2563EB';
@@ -335,8 +376,6 @@ function KloudNoteInteractivePad() {
     return {
       x: (event.clientX - rect.left) * scaleX,
       y: (event.clientY - rect.top) * scaleY,
-      cssX: event.clientX - rect.left,
-      cssY: event.clientY - rect.top,
     };
   };
 
@@ -411,7 +450,6 @@ function KloudNoteInteractivePad() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0E121A]">
-      {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -512,7 +550,6 @@ function KloudNoteInteractivePad() {
         </div>
       </div>
 
-      {/* Matte Paper E-Ink Surface */}
       <div className="p-4 sm:p-6">
         <div
           style={backgroundPattern}
@@ -533,7 +570,6 @@ function KloudNoteInteractivePad() {
             }`}
           />
 
-          {/* Signature Mask Privacy Layer with Stylus Hover Reveal */}
           {masked && (
             <div
               aria-label="Mask privacy veil active; hover pointer to reveal notes underneath"
