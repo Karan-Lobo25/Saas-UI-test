@@ -37,7 +37,7 @@ export function ENoteSpotlightBanner({ onOpenENote }: ENoteSpotlightBannerProps)
                 <DKagazMark className="h-6 w-6 text-[#16161A]" />
                 <span>Hardware &amp; Software</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#0FBFA3]">
+                <span className="font-mono text-xs text-[#2F5FE0]">
                   d-Kagaz E-Note
                 </span>
               </div>
@@ -59,7 +59,7 @@ export function ENoteSpotlightBanner({ onOpenENote }: ENoteSpotlightBannerProps)
               <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-[#16161A]/12 pt-6 sm:grid-cols-2">
                 {DKAGAZ_SPECS.slice(0, 4).map((spec) => (
                   <div key={spec.label}>
-                    <dt className="font-mono text-[11px] uppercase tracking-wider text-[#16161A]/55">
+                    <dt className="font-mono text-[11px] text-[#16161A]/60">
                       {spec.label}
                     </dt>
                     <dd className="mt-1 text-sm font-medium text-[#16161A]">

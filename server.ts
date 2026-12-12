@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
 import {
   DKAGAZ_SPECS,
@@ -26,11 +26,47 @@ const VALID_CATEGORIES = new Set<FilterCategory>([
 ]);
 
 const MAX_RECORDS = 200;
+const MAX_RATE_CLIENTS = 500;
 const inquiryStore: StoredInquiry[] = [];
+
+export interface RateLimiterOptions {
+  maxRequests: number;
+  windowMs: number;
+  now?: () => number;
+}
+
+export function createRateLimiter({
+  maxRequests,
+  windowMs,
+  now = () => Date.now(),
+}: RateLimiterOptions): (clientKey: string) => boolean {
+  const hits = new Map<string, number[]>();
+
+  return (clientKey: string): boolean => {
+    const current = now();
+    const cutoff = current - windowMs;
+    const key = clientKey || 'unknown';
+    const recent = (hits.get(key) ?? []).filter((ts) => ts > cutoff);
+
+    if (recent.length >= maxRequests) {
+      hits.set(key, recent);
+      return false;
+    }
+
+    if (!hits.has(key) && hits.size >= MAX_RATE_CLIENTS) {
+      const oldestKey = hits.keys().next().value;
+      if (oldestKey !== undefined) hits.delete(oldestKey);
+    }
+
+    recent.push(current);
+    hits.set(key, recent);
+    return true;
+  };
+}
 
 function normalizeField(value: unknown, maxLength: number): string {
   if (typeof value !== 'string') return '';
-  return value.trim().slice(0, maxLength);
+  return value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLength);
 }
 
 export interface PipelineStage {
@@ -104,8 +140,39 @@ export const BROADCAST_PIPELINE_STAGES: PipelineStage[] = [
 
 export function createApp() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  const allowInquiry = createRateLimiter({ maxRequests: 30, windowMs: 10 * 60 * 1000 });
+  const allowDemoLaunch = createRateLimiter({ maxRequests: 60, windowMs: 10 * 60 * 1000 });
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; frame-ancestors *",
+    );
+    if (req.secure) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
+    next();
+  });
+
+  app.use('/api', (_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
   app.use(express.json({ limit: '32kb' }));
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err && typeof err === 'object' && 'type' in err && err.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    next(err);
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, service: 'drpulse-360-portal' });
@@ -136,8 +203,12 @@ export function createApp() {
   });
 
   app.post('/api/inquiries', (req: Request, res: Response) => {
+    if (!allowInquiry(req.ip || 'unknown')) {
+      res.status(429).json({ error: 'Too many requests in a short window. Please wait a minute and try again.' });
+      return;
+    }
     const body = req.body as Record<string, unknown> | undefined;
-    if (!body || typeof body !== 'object') {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       res.status(400).json({ error: 'Invalid request payload.' });
       return;
     }
@@ -177,6 +248,10 @@ export function createApp() {
   });
 
   app.post('/api/demo-launch/:productId', (req: Request, res: Response) => {
+    if (!allowDemoLaunch(req.ip || 'unknown')) {
+      res.status(429).json({ error: 'Too many demo requests in a short window. Please try again shortly.' });
+      return;
+    }
     const productId = normalizeField(req.params.productId, 80);
     const product = SOFTWARE_PRODUCTS.find((item) => item.id === productId);
 
@@ -196,6 +271,10 @@ export function createApp() {
       launchUrl: targetUrl,
       autoSignInSupported: Boolean(product.demoUrl),
     });
+  });
+
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API route not found.' });
   });
 
   return app;

@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PortalRoute, SOFTWARE_PRODUCTS, SoftwareProduct } from '../../data/catalog';
 import { LiquidGlass } from './LiquidGlass';
+import { trapModalKeyDown } from './focusTrap';
 
 export interface CommandItem {
   id: string;
@@ -28,7 +29,7 @@ export function buildCommandItems(theme: 'dark' | 'light'): CommandItem[] {
     id: `product:${product.id}`,
     group: 'Software Solutions',
     title: `${product.index} · ${product.name}`,
-    subtitle: `${product.category} — ${product.metrics[0]?.value ?? ''} ${product.metrics[0]?.label ?? ''}`,
+    subtitle: `${product.category} · ${product.metrics[0]?.value ?? ''} ${product.metrics[0]?.label ?? ''}`,
     keywords: `${product.name} ${product.category} ${product.tagline} ${product.techStack.join(' ')}`,
     shortcut: 'Inspect',
   }));
@@ -117,17 +118,28 @@ export function CommandPalette({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
 
   const items = useMemo(() => buildCommandItems(theme), [theme]);
   const filtered = useMemo(() => filterCommandItems(items, query), [items, query]);
 
   useEffect(() => {
-    if (open) {
-      setQuery('');
-      setActiveIndex(0);
-      window.setTimeout(() => inputRef.current?.focus(), 30);
-    }
+    if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setQuery('');
+    setActiveIndex(0);
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 20);
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      trapModalKeyDown(e, panelRef.current);
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onGlobalKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
   }, [open]);
 
   useEffect(() => {
@@ -212,17 +224,33 @@ export function CommandPalette({
           aria-modal="true"
           aria-label="DRPulse 360 Command Palette"
           initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.16 }}
+          animate={{ opacity: 1, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+          exit={
+            reduceMotion
+              ? undefined
+              : { opacity: 0, transition: { duration: 0.13, ease: [0.55, 0, 1, 0.45] } }
+          }
           onClick={onClose}
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-md"
         >
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.97, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            ref={panelRef}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: -6 }}
+            animate={
+              reduceMotion
+                ? { opacity: 1 }
+                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }
+            }
+            exit={
+              reduceMotion
+                ? undefined
+                : {
+                    opacity: 0,
+                    scale: 0.96,
+                    y: -6,
+                    transition: { duration: 0.135, ease: [0.55, 0, 1, 0.45] },
+                  }
+            }
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             className="w-full max-w-2xl"

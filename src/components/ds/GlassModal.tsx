@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { LiquidGlass } from './LiquidGlass';
+import { getFocusableElements, trapModalKeyDown } from './focusTrap';
 
 interface GlassModalProps {
   open: boolean;
@@ -14,7 +15,7 @@ interface GlassModalProps {
 
 /**
  * Elevation depth-3 Liquid Glass modal container with blurred dimmed backdrop,
- * spring entry/exit transitions, Escape dismissal, and sticky refractive header.
+ * focus trap & trigger focus restoration, Escape dismissal, and calibrated enter/exit curves.
  */
 export function GlassModal({
   open,
@@ -25,16 +26,37 @@ export function GlassModal({
   children,
 }: GlassModalProps) {
   const reduceMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => {
+      if (!dialogRef.current) return;
+      const focusables = getFocusableElements(dialogRef.current);
+      if (focusables[0]) {
+        focusables[0].focus();
+      } else {
+        dialogRef.current.focus();
+      }
+    }, 20);
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
+        return;
       }
+      trapModalKeyDown(e, dialogRef.current);
     };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus?.();
+    };
   }, [open, onClose]);
 
   return (
@@ -45,23 +67,36 @@ export function GlassModal({
           aria-modal="true"
           aria-labelledby={titleId}
           initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          animate={{ opacity: 1, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } }}
+          exit={
+            reduceMotion
+              ? undefined
+              : { opacity: 0, transition: { duration: 0.16, ease: [0.55, 0, 1, 0.45] } }
+          }
           onClick={onClose}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md sm:p-6"
         >
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
-            transition={
+            ref={dialogRef}
+            tabIndex={-1}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+            animate={
               reduceMotion
-                ? { duration: 0.1 }
-                : { type: 'spring', stiffness: 220, damping: 26 }
+                ? { opacity: 1 }
+                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] } }
+            }
+            exit={
+              reduceMotion
+                ? undefined
+                : {
+                    opacity: 0,
+                    scale: 0.96,
+                    y: 8,
+                    transition: { duration: 0.17, ease: [0.55, 0, 1, 0.45] },
+                  }
             }
             onClick={(e) => e.stopPropagation()}
-            className={`w-full ${maxWidthClass}`}
+            className={`w-full focus:outline-none ${maxWidthClass}`}
           >
             <LiquidGlass
               depth={3}
@@ -74,7 +109,7 @@ export function GlassModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close modal"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--line-strong)] text-[var(--text-lo)] transition-colors hover:border-[var(--pulse)]/60 hover:text-[var(--text-hi)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)]"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line-strong)] text-[var(--text-lo)] transition-colors duration-150 hover:border-[var(--pulse)]/60 hover:text-[var(--text-hi)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)]"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>

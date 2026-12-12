@@ -52,7 +52,7 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
       ctx.fillText('d-Kagaz · 10.3" Mobius TFT', 56, 84);
       ctx.font = '400 20px sans-serif';
       ctx.fillStyle = '#52525B';
-      ctx.fillText('Kloud Note Architectural Sketch — Zero Glare E Ink', 56, 122);
+      ctx.fillText('Kloud Note Architectural Sketch · Zero Glare E Ink', 56, 122);
 
       // Architectural elevation drawing
       ctx.strokeStyle = '#18181B';

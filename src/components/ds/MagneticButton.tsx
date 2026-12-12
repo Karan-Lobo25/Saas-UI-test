@@ -89,12 +89,13 @@ export function MagneticButton({
       ref={btnRef}
       type={type}
       disabled={isDisabled}
+      aria-disabled={isDisabled || undefined}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}
       animate={reduceMotion ? undefined : { x: offset.x, y: offset.y }}
       whileTap={reduceMotion || isDisabled ? undefined : { scale: 0.97 }}
-      transition={{ type: 'spring', stiffness: 180, damping: 22 }}
+      transition={{ type: 'spring', stiffness: 200, damping: 22 }}
       className={`group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] disabled:cursor-not-allowed disabled:opacity-45 ${sizeClass} ${variantClass} ${className}`}
       {...(rest as Record<string, unknown>)}
     >
@@ -129,7 +130,7 @@ export function MagneticButton({
           aria-hidden="true"
           initial={{ opacity: 0.45, scale: 0 }}
           animate={{ opacity: 0, scale: 3.2 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.38, ease: [0.23, 1, 0.32, 1] }}
           style={{
             left: ripple.x,
             top: ripple.y,

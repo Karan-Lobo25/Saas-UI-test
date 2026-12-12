@@ -559,10 +559,14 @@ export function PulseCore3D({ onSelectProductById }: PulseCore3DProps) {
       if (!container || disposed) return;
       const w = container.clientWidth || 640;
       const h = container.clientHeight || 440;
+      if (w <= 0 || h <= 0) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      renderer.render(scene, camera);
     };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    ro?.observe(outer);
     window.addEventListener('resize', onResize);
 
     return () => {
@@ -570,6 +574,7 @@ export function PulseCore3D({ onSelectProductById }: PulseCore3DProps) {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       io.disconnect();
+      ro?.disconnect();
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('click', onPointerClick);

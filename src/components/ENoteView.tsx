@@ -44,7 +44,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
           <button
             type="button"
             onClick={onBackToSoftware}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#16161A]/75 transition-colors hover:text-[#16161A]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#16161A]/75 transition-colors hover:text-[#16161A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5FE0]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to DRPulse 360 Control Room</span>
@@ -57,7 +57,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                   <DKagazMark className="h-6 w-6 text-[#16161A]" />
                   <span>Digital Roundabout Hardware</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#2F5FE0]">
+                  <span className="font-mono text-xs text-[#2F5FE0]">
                     E-Note Platform
                   </span>
                 </div>
@@ -101,20 +101,20 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                 </div>
               </div>
 
-              <div className="mt-10 grid grid-cols-3 divide-x divide-[#16161A]/15 border-t border-[#16161A]/15 pt-6">
-                <div className="pr-4">
+              <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#16161A]/15 pt-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#16161A]/15">
+                <div className="sm:pr-4">
                   <div className="font-mono text-2xl font-semibold tabular-nums text-[#16161A]">
                     10.3&quot;
                   </div>
                   <div className="mt-1 text-xs text-[#16161A]/65">Plastic Mobius TFT</div>
                 </div>
-                <div className="px-4">
+                <div className="sm:px-4">
                   <div className="font-mono text-2xl font-semibold tabular-nums text-[#16161A]">
                     &lt;400 g
                   </div>
                   <div className="mt-1 text-xs text-[#16161A]/65">Glass-free durability</div>
                 </div>
-                <div className="pl-4">
+                <div className="sm:pl-4">
                   <div className="font-mono text-2xl font-semibold tabular-nums text-[#16161A]">
                     4,096
                   </div>
@@ -124,15 +124,15 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
             </div>
 
             <div className="flex flex-col gap-3 lg:col-span-7">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs text-[#16161A]/65">
                   Orbit 360° · Hover Stylus &amp; Explode Mobius Stack
                 </span>
-                <div className="inline-flex rounded-xl border border-[#16161A]/15 bg-[#FAF8F3] p-0.5">
+                <div className="inline-flex shrink-0 rounded-xl border border-[#16161A]/15 bg-[#FAF8F3] p-0.5">
                   <button
                     type="button"
                     onClick={() => setHeroMode('3d')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5FE0] ${
                       heroMode === '3d'
                         ? 'bg-[#16161A] text-[#F4F1EA]'
                         : 'text-[#16161A]/70 hover:text-[#16161A]'
@@ -144,7 +144,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                   <button
                     type="button"
                     onClick={() => setHeroMode('photo')}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5FE0] ${
                       heroMode === 'photo'
                         ? 'bg-[#16161A] text-[#F4F1EA]'
                         : 'text-[#16161A]/70 hover:text-[#16161A]'
@@ -188,8 +188,8 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
         <div className="mx-auto max-w-[1280px] px-6">
           <div className="flex flex-col justify-between gap-4 pb-8 lg:flex-row lg:items-end">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2F5FE0]">
-                01 · Interactive Kloud Note Studio
+              <p className="font-mono text-xs text-[#2F5FE0]">
+                01 · Kloud Note Studio
               </p>
               <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[#16161A]">
                 Sketch in ink and test{' '}
@@ -214,7 +214,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
         <div className="mx-auto max-w-[1280px] px-6">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2F5FE0]">
+              <p className="font-mono text-xs text-[#2F5FE0]">
                 02 · Hardware Specifications
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#16161A] sm:text-3xl">
@@ -246,7 +246,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
             </div>
 
             <div className="lg:col-span-7">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#2F5FE0]">
+              <p className="font-mono text-xs text-[#2F5FE0]">
                 03 · Kloud Note Software Suite
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#16161A] sm:text-3xl">
@@ -359,7 +359,7 @@ function KloudNoteInteractivePad() {
 
     ctx.font = '400 14px "Plus Jakarta Sans", sans-serif';
     ctx.fillStyle = '#3F3F46';
-    ctx.fillText('• 10.3" Mobius TFT — zero power draw while reading', 48, 114);
+    ctx.fillText('• 10.3" Mobius TFT with zero power draw while reading', 48, 114);
     ctx.fillText('• Toggle Mask Privacy Mode above & hover to peek', 48, 142);
 
     ctx.beginPath();
@@ -594,7 +594,7 @@ function KloudNoteInteractivePad() {
             >
               {!hoverPos && (
                 <div className="rounded-lg border border-[#16161A]/25 bg-[#F4F1EA]/95 px-4 py-2 text-xs font-medium text-[#16161A]">
-                  Page Masked — Hover pointer above the surface to reveal hidden notes
+                  Page Masked: hover pointer above the surface to reveal hidden notes
                 </div>
               )}
             </div>

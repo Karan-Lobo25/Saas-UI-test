@@ -5,7 +5,6 @@ import { ASSETS, PLATFORM_SCALE_METRICS, PortalRoute } from '../data/catalog';
 import { LiquidGlass } from './ds/LiquidGlass';
 import { MagneticButton } from './ds/MagneticButton';
 import { MetricArc } from './ds/MetricArc';
-import { SignalTicker } from './ds/SignalTicker';
 import { StatusBadge } from './ds/StatusBadge';
 import { DigitalRoundaboutMark } from './Logos';
 import { PulseCore3D } from './three/PulseCore3D';
@@ -81,9 +80,9 @@ export function HeroSection({
               </div>
 
               <motion.h1
-                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.38, ease: [0.23, 1, 0.32, 1] }}
                 className="text-balance mt-6 font-display font-bold text-[var(--text-hi)]"
                 style={{
                   fontSize: 'clamp(2.35rem, 4.1vw, 3.85rem)',
@@ -99,13 +98,13 @@ export function HeroSection({
               </motion.h1>
 
               <motion.p
-                initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.38, delay: 0.05, ease: [0.23, 1, 0.32, 1] }}
                 className="mt-5 max-w-xl text-base leading-relaxed text-[var(--text-lo)]"
               >
                 Eight live broadcast, media localisation, and AI automation applications united
-                under DRPulse 360—alongside d-Kagaz, our 10.3-inch Mobius E Ink digital paper
+                under DRPulse 360, alongside d-Kagaz, our 10.3-inch Mobius E Ink digital paper
                 tablet.
               </motion.p>
 
@@ -125,8 +124,8 @@ export function HeroSection({
               </div>
             </div>
 
-            <div className="mt-10 border-t border-[var(--line)] pt-5 font-mono text-xs text-[var(--text-lo)]">
-              <span>Media &amp; Subtitles</span>
+            <div className="mt-10 border-t border-[var(--line)] pt-5 text-xs text-[var(--text-lo)]">
+              <span>Subtitling Workflows</span>
               <span aria-hidden="true" className="mx-2 text-[var(--pulse)]">
                 ·
               </span>
@@ -134,15 +133,15 @@ export function HeroSection({
               <span aria-hidden="true" className="mx-2 text-[var(--pulse)]">
                 ·
               </span>
-              <span>EBox Regional Monetization</span>
+              <span>SRT &amp; EBox Playout</span>
             </div>
           </div>
 
           {/* Right 3D Pulse Core / Studio Stage */}
           <div className="flex flex-col gap-3 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-[11px] tracking-wider text-[var(--text-lo)]">
-                DRAG TO ORBIT · HOVER TO PAUSE SATELLITE · CLICK TO FOCUS
+              <span className="font-mono text-[11px] text-[var(--text-lo)]">
+                Drag to orbit · Hover a node · Click to inspect
               </span>
               <div className="liquid-glass liquid-glass-1 inline-flex shrink-0 rounded-xl p-0.5">
                 <button
@@ -199,8 +198,8 @@ export function HeroSection({
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--void)] via-[var(--void)]/20 to-transparent"
                   />
                   <div className="absolute inset-x-0 bottom-0 p-6">
-                    <p className="font-mono text-xs tracking-wider text-[var(--pulse)]">
-                      UNIFIED BROADCAST &amp; LOCALISATION ARCHITECTURE
+                    <p className="font-mono text-xs text-[var(--pulse)]">
+                      Broadcast &amp; Localisation Architecture
                     </p>
                     <p className="mt-1 font-display text-lg font-semibold text-[var(--text-hi)]">
                       From Intake &amp; Inpainting to SRT Affiliate Playout
@@ -225,9 +224,6 @@ export function HeroSection({
           ))}
         </div>
       </div>
-
-      {/* Infinite Real Metrics Signal Ticker */}
-      <SignalTicker />
     </section>
   );
 }

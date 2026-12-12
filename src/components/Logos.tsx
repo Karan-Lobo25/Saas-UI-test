@@ -1,5 +1,4 @@
 import React from 'react';
-import { LiquidGlass } from './ds/LiquidGlass';
 
 interface LogoProps {
   className?: string;
@@ -149,27 +148,21 @@ export function BrandArchitectureStrip() {
   return (
     <section
       aria-label="Digital Roundabout product ecosystem"
-      className="bg-[var(--abyss)] py-8"
+      className="border-y border-[var(--line)] bg-[var(--abyss)] py-6"
     >
-      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 divide-y divide-[var(--line)] px-6 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         {marks.map((mark) => (
-          <LiquidGlass
-            key={mark.name}
-            depth={1}
-            className="rounded-xl px-5 py-4"
-          >
-            <div className="flex items-center gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line-strong)] bg-[var(--indigo)]/55">
-                {mark.icon}
-              </div>
-              <div className="min-w-0">
-                <div className="font-display text-sm font-semibold tracking-tight text-[var(--text-hi)]">
-                  {mark.name}
-                </div>
-                <div className="truncate text-xs text-[var(--text-lo)]">{mark.role}</div>
-              </div>
+          <div key={mark.name} className="flex items-center gap-3.5 py-3 sm:px-5 sm:py-1 first:sm:pl-0 last:sm:pr-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center text-[var(--text-hi)]">
+              {mark.icon}
             </div>
-          </LiquidGlass>
+            <div className="min-w-0">
+              <div className="font-display text-sm font-semibold tracking-tight text-[var(--text-hi)]">
+                {mark.name}
+              </div>
+              <div className="truncate text-xs text-[var(--text-lo)]">{mark.role}</div>
+            </div>
+          </div>
         ))}
       </div>
     </section>

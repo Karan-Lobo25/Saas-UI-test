@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { CheckCircle2, Send } from 'lucide-react';
 import {
   InquiryFormInput,
@@ -11,7 +11,10 @@ import { GlassInput, GlassTextarea } from './ds/GlassInput';
 import { LiquidGlass } from './ds/LiquidGlass';
 import { MagneticButton } from './ds/MagneticButton';
 import { ToastBanner } from './ds/ToastBanner';
-import { NetworkGlobe3D } from './three/NetworkGlobe3D';
+
+const NetworkGlobe3D = lazy(() =>
+  import('./three/NetworkGlobe3D').then((mod) => ({ default: mod.NetworkGlobe3D })),
+);
 
 interface ContactSectionProps {
   preselectedProduct: string;
@@ -83,8 +86,8 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
           {/* Left: Technical Briefing Narrative + Dotted Particle Network Globe */}
           <div className="flex flex-col justify-between gap-6 lg:col-span-5">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
-                04 · Deployment &amp; Demo Inquiry
+              <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
+                04 · Briefing &amp; Deployment
               </p>
               <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-hi)] sm:text-4xl">
                 Connect your{' '}
@@ -100,20 +103,26 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
             </div>
 
             <div className="min-h-[300px] flex-1">
-              <NetworkGlobe3D />
+              <Suspense
+                fallback={
+                  <div className="min-h-[300px] h-full w-full rounded-2xl border border-[var(--line)] bg-[var(--abyss)]/60" />
+                }
+              >
+                <NetworkGlobe3D />
+              </Suspense>
             </div>
 
             <div className="grid grid-cols-1 gap-3 border-t border-[var(--line)] pt-5 text-xs sm:grid-cols-2">
               <div>
-                <div className="font-mono uppercase tracking-wider text-[var(--text-lo)]">
-                  Live Evaluation Portals
+                <div className="font-mono text-[var(--text-lo)]">
+                  Evaluation Portals
                 </div>
                 <div className="mt-1 font-mono text-[var(--pulse)]">
                   subtitledemo · subtitlestudio · metadata · srt
                 </div>
               </div>
               <div>
-                <div className="font-mono uppercase tracking-wider text-[var(--text-lo)]">
+                <div className="font-mono text-[var(--text-lo)]">
                   Hardware Division
                 </div>
                 <div className="mt-1 text-[var(--text-hi)]">
@@ -130,7 +139,7 @@ export function ContactSection({ preselectedProduct }: ContactSectionProps) {
                 <div className="flex h-full flex-col justify-center py-8">
                   <CheckCircle2 className="h-10 w-10 text-[var(--pulse)]" aria-hidden="true" />
                   <div className="mt-4 font-mono text-xs tracking-wider text-[var(--pulse)]">
-                    REFERENCE ID: {confirmation.referenceId}
+                    Reference ID: {confirmation.referenceId}
                   </div>
                   <h3 className="mt-1.5 font-display text-2xl font-bold text-[var(--text-hi)]">
                     Briefing request logged

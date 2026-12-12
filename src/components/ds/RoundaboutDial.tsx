@@ -22,6 +22,14 @@ export function nearestIndexFromRotation(rotationDeg: number, total: number): nu
   return Math.round(targetAngle / step) % total;
 }
 
+export function computeEffectiveDialSize(
+  requestedSize: number,
+  availableWidth?: number | null,
+): number {
+  if (!availableWidth || availableWidth <= 0) return requestedSize;
+  return Math.max(240, Math.min(requestedSize, Math.floor(availableWidth - 8)));
+}
+
 interface RoundaboutDialProps {
   products: SoftwareProduct[];
   selectedId: string;
@@ -40,10 +48,31 @@ export function RoundaboutDial({
   size = 380,
 }: RoundaboutDialProps) {
   const reduceMotion = useReducedMotion();
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
   const dialRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
   const startAngleRef = useRef(0);
   const startRotationRef = useRef(0);
+  const [availableWidth, setAvailableWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    const syncWidth = () => {
+      const parentWidth = wrapper.parentElement?.clientWidth || wrapper.clientWidth;
+      if (parentWidth > 0) setAvailableWidth(parentWidth);
+    };
+    syncWidth();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncWidth) : null;
+    if (ro && wrapper.parentElement) ro.observe(wrapper.parentElement);
+    window.addEventListener('resize', syncWidth);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncWidth);
+    };
+  }, []);
+
+  const effectiveSize = computeEffectiveDialSize(size, availableWidth);
 
   const selectedIndex = Math.max(
     0,
@@ -104,6 +133,7 @@ export function RoundaboutDial({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button[data-spoke="true"]')) return;
     draggingRef.current = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
     startAngleRef.current = getPointerAngleDeg(e.clientX, e.clientY);
     startRotationRef.current = activeRotation;
   };
@@ -125,19 +155,24 @@ export function RoundaboutDial({
   };
 
   const activeProduct = products[selectedIndex] ?? products[0];
-  const radius = size * 0.375;
+  const radius = effectiveSize * 0.375;
 
   return (
-    <div className="flex flex-col items-center">
+    <div ref={wrapperRef} className="flex w-full flex-col items-center">
       <div
         ref={dialRef}
         role="listbox"
         tabIndex={0}
-        aria-label="DRPulse 360 Roundabout product dial — use arrow keys or drag to rotate"
+        aria-label="DRPulse 360 Roundabout product dial. Use arrow keys or drag to rotate"
         onPointerDown={handlePointerDown}
+        onPointerUp={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        }}
         onKeyDown={handleKeyDown}
         onWheel={handleWheel}
-        style={{ width: size, height: size }}
+        style={{ width: effectiveSize, height: effectiveSize }}
         className="relative max-w-full select-none touch-pan-y rounded-full focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--pulse)]"
       >
         {/* Outer static graduated ring */}
@@ -202,8 +237,8 @@ export function RoundaboutDial({
           {products.map((product, index) => {
             const angleDeg = angleForIndex(index, products.length) - 90;
             const angleRad = (angleDeg * Math.PI) / 180;
-            const x = size / 2 + Math.cos(angleRad) * radius;
-            const y = size / 2 + Math.sin(angleRad) * radius;
+            const x = effectiveSize / 2 + Math.cos(angleRad) * radius;
+            const y = effectiveSize / 2 + Math.sin(angleRad) * radius;
             const isSelected = product.id === selectedId;
 
             return (
@@ -260,7 +295,11 @@ export function RoundaboutDial({
 
         {/* Center Core Readout */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="liquid-glass liquid-glass-2 flex h-40 w-40 flex-col items-center justify-center rounded-full border border-[var(--line-strong)] p-4 text-center">
+          <div
+            className={`liquid-glass liquid-glass-2 flex flex-col items-center justify-center rounded-full border border-[var(--line-strong)] text-center ${
+              effectiveSize < 330 ? 'h-32 w-32 p-3' : 'h-40 w-40 p-4'
+            }`}
+          >
             <span className="font-mono text-[11px] tracking-[0.16em] text-[var(--pulse)]">
               NODE {activeProduct?.index} / 0{products.length}
             </span>
@@ -280,18 +319,18 @@ export function RoundaboutDial({
           type="button"
           onClick={() => stepSelection(-1)}
           aria-label="Previous Roundabout node"
-          className="rounded-lg border border-[var(--line-strong)] px-3 py-1 font-mono text-[11px] text-[var(--text-hi)] transition-colors hover:border-[var(--pulse)]/60"
+          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line-strong)] px-3.5 font-mono text-[11px] text-[var(--text-hi)] transition-colors duration-150 hover:border-[var(--pulse)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] active:scale-[0.97]"
         >
           ← Prev
         </button>
         <span className="font-mono text-[11px] tracking-wider">
-          DRAG OR SCROLL DIAL
+          Drag or scroll dial
         </span>
         <button
           type="button"
           onClick={() => stepSelection(1)}
           aria-label="Next Roundabout node"
-          className="rounded-lg border border-[var(--line-strong)] px-3 py-1 font-mono text-[11px] text-[var(--text-hi)] transition-colors hover:border-[var(--pulse)]/60"
+          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line-strong)] px-3.5 font-mono text-[11px] text-[var(--text-hi)] transition-colors duration-150 hover:border-[var(--pulse)]/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] active:scale-[0.97]"
         >
           Next →
         </button>

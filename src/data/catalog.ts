@@ -150,7 +150,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     capabilities: [
       'Live video preview synchronized with waveform-aligned cue editing.',
       'Multi-user collaboration: multiple team members can edit and review the same file.',
-      'Built-in reading speed (CPS — Characters Per Second) checks.',
+      'Built-in reading speed (CPS: Characters Per Second) checks.',
       'Exports to SRT, VTT, EBU-STL, TTML, and PDF.',
       'Integrated review and sign-off workflow for QC teams.',
       'Zero-install browser execution.',
@@ -177,7 +177,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
       'AI video inpainting and regional monetization platform that removes existing on-screen graphics, reconstructs the underlying background, and inserts localized branding or advertising.',
     capabilities: [
       'Removes on-screen objects such as logos, L-bands, and banners.',
-      'Seamlessly reconstructs the background so the original shot appears untouched.',
+      'Cleanly reconstructs the background so the original shot appears untouched.',
       'Replaces removed elements with regional ads, astons, and promotions.',
       'Turns a single master asset into multiple localized, monetized regional versions.',
       'Centralized dashboard tracking every asset from queued to delivered.',
@@ -255,7 +255,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     status: 'LIVE',
     tagline: 'Sell the same ad break again in every city. Swap national ads for local ones at each affiliate.',
     overview:
-      '24x7 AI fingerprinting and watermarking solution paired with the EBox edge device to dynamically replace national advertisements and content with local ads at each affiliate site—without requiring SCTE-35 triggers.',
+      '24x7 AI fingerprinting and watermarking solution paired with the EBox edge device to dynamically replace national advertisements and content with local ads at each affiliate site without requiring SCTE-35 triggers.',
     capabilities: [
       'Identifies every advertisement running on the network using AI, 24x7.',
       'Fingerprints adverts and scenes as insertion opportunities.',
@@ -283,7 +283,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     category: 'Digital Media',
     status: 'LIVE',
     staticShowcase: true,
-    tagline: 'Swap national or zonal programming for local content via EBox—no SCTE-35 triggers required.',
+    tagline: 'Swap national or zonal programming for local content via EBox with no SCTE-35 triggers required.',
     overview:
       'Specialized broadcast replacement capability for feeds lacking SCTE-35 triggers, swapping national or zonal programming for local content via the EBox edge device.',
     capabilities: [
@@ -416,17 +416,19 @@ export function parsePortalRoute(pathname: string): PortalRoute {
 
 export function validateInquiryForm(input: InquiryFormInput): InquiryValidationErrors {
   const errors: InquiryValidationErrors = {};
-  if (!input.fullName.trim() || input.fullName.trim().length < 2) {
+  const fullName = input.fullName.trim();
+  if (!fullName || fullName.length < 2) {
     errors.fullName = 'Please enter your full name (at least 2 characters).';
   }
   const email = input.workEmail.trim();
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   if (!email) {
     errors.workEmail = 'Work email address is required.';
-  } else if (!emailPattern.test(email)) {
+  } else if (email.length > 160 || !emailPattern.test(email)) {
     errors.workEmail = 'Please enter a valid work email address.';
   }
-  if (!input.organization.trim()) {
+  const organization = input.organization.trim();
+  if (!organization || organization.length < 2) {
     errors.organization = 'Company or broadcast network name is required.';
   }
   return errors;

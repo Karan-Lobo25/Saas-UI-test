@@ -356,7 +356,7 @@ export function ParticleMorph3D({
   if (webglFailed) {
     return (
       <div className="flex h-full min-h-[280px] items-center justify-center rounded-2xl border border-[var(--line-strong)] bg-[#04060D] p-6 text-center text-xs text-[#8E97B5]">
-        {SHAPE_NAMES[stageIndex % 5]} — {stageTitle}
+        {SHAPE_NAMES[stageIndex % 5]} · {stageTitle}
       </div>
     );
   }

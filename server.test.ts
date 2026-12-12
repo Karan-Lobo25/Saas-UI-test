@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import test from 'node:test';
-import { createApp } from './server';
+import { createApp, createRateLimiter } from './server';
 
 async function withServer(fn: (baseUrl: string) => Promise<void>) {
   const app = createApp();
@@ -103,4 +103,42 @@ test('POST /api/demo-launch/:productId issues SSO session or returns 404', async
     });
     assert.equal(notFoundRes.status, 404);
   });
+});
+
+test('API enforces security headers, rejects malformed JSON cleanly, and returns JSON 404 on unknown routes', async () => {
+  await withServer(async (baseUrl) => {
+    const healthRes = await fetch(`${baseUrl}/api/health`);
+    assert.equal(healthRes.headers.get('x-powered-by'), null);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+
+    const badJsonRes = await fetch(`${baseUrl}/api/inquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{bad-json',
+    });
+    assert.equal(badJsonRes.status, 400);
+    const badJsonBody = await badJsonRes.json();
+    assert.equal(badJsonBody.error, 'Invalid JSON request body.');
+
+    const unknownApi = await fetch(`${baseUrl}/api/non-existent`);
+    assert.equal(unknownApi.status, 404);
+    const unknownBody = await unknownApi.json();
+    assert.equal(unknownBody.error, 'API route not found.');
+
+    assert.equal(healthRes.headers.get('cache-control'), 'no-store');
+    assert.match(healthRes.headers.get('content-security-policy') || '', /frame-ancestors \*/);
+  });
+});
+
+test('createRateLimiter permits requests within limit and blocks excess calls within window', () => {
+  let now = 1000;
+  const allow = createRateLimiter({ maxRequests: 2, windowMs: 60_000, now: () => now });
+  assert.equal(allow('10.0.0.1'), true);
+  assert.equal(allow('10.0.0.1'), true);
+  assert.equal(allow('10.0.0.1'), false);
+  assert.equal(allow('10.0.0.2'), true);
+
+  now += 61_000;
+  assert.equal(allow('10.0.0.1'), true);
 });

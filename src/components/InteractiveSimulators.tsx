@@ -85,7 +85,7 @@ function InprintingSimulator() {
             {arenaBackdrop}
             <div className="absolute inset-0 bg-black/15" />
             <div className="absolute bottom-4 left-4 right-1/3 rounded-lg border border-[var(--ember)]/40 bg-[var(--void)]/85 px-4 py-2 text-xs text-[#EEF2FF]">
-              National Feed Overlay — Fixed Sponsor Graphic
+              National Feed Overlay · Fixed Sponsor Graphic
             </div>
           </div>
         }
@@ -445,9 +445,9 @@ function CharacterMetadataSimulator() {
 function SrtFleetSimulator() {
   const [selectedRegion, setSelectedRegion] = useState<'APAC North' | 'India Metro' | 'EMEA Core'>('India Metro');
   const fleetData = {
-    'India Metro': { nodes: '842 drop-off points', rtt: '18 ms RTT', ota: 'v4.2 Synced' },
-    'APAC North': { nodes: '690 drop-off points', rtt: '24 ms RTT', ota: 'v4.2 Synced' },
-    'EMEA Core': { nodes: '510 drop-off points', rtt: '31 ms RTT', ota: 'v4.2 Synced' },
+    'India Metro': { nodes: '842 drop-off points', rtt: '18 ms RTT', ota: 'OTA Up to Date' },
+    'APAC North': { nodes: '690 drop-off points', rtt: '24 ms RTT', ota: 'OTA Up to Date' },
+    'EMEA Core': { nodes: '510 drop-off points', rtt: '31 ms RTT', ota: 'OTA Up to Date' },
   };
 
   return (

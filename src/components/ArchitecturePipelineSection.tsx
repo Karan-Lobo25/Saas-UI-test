@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Cpu } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { SOFTWARE_PRODUCTS } from '../data/catalog';
@@ -9,7 +9,10 @@ import {
 } from '../utils/api';
 import { LiquidGlass } from './ds/LiquidGlass';
 import { MagneticButton } from './ds/MagneticButton';
-import { ParticleMorph3D } from './three/ParticleMorph3D';
+
+const ParticleMorph3D = lazy(() =>
+  import('./three/ParticleMorph3D').then((mod) => ({ default: mod.ParticleMorph3D })),
+);
 
 interface ArchitecturePipelineSectionProps {
   onSelectProductById: (productId: string) => void;
@@ -47,11 +50,11 @@ export function ArchitecturePipelineSection({
       <div className="mx-auto max-w-[1280px] px-6">
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--line)] pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
-              03 · Unified Signal Workflow
+            <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
+              03 · Signal Workflow
             </p>
             <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-hi)] sm:text-4xl">
-              Particle pipeline from{' '}
+              Pipeline from{' '}
               <span className="font-editorial text-signal-spectrum font-normal">
                 intake
               </span>{' '}
@@ -59,8 +62,8 @@ export function ArchitecturePipelineSection({
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--text-lo)]">
-            Step through the five DRPulse 360 stages to morph the live 3D particle geometry and
-            inspect transport protocols and connected modules.
+            Step through the five DRPulse 360 stages to inspect transport protocols, latency
+            targets, and linked modules.
           </p>
         </div>
 
@@ -126,11 +129,17 @@ export function ArchitecturePipelineSection({
         {/* Split Stage: Left Particle Morph 3D Shader / Right Liquid Glass Telemetry */}
         <div className="mt-6 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <ParticleMorph3D
-              stageIndex={activeIndex}
-              stageTitle={activeStage.title}
-              stageProtocol={activeStage.protocol}
-            />
+            <Suspense
+              fallback={
+                <div className="min-h-[360px] h-full w-full rounded-2xl border border-[var(--line)] bg-[var(--void)]/60" />
+              }
+            >
+              <ParticleMorph3D
+                stageIndex={activeIndex}
+                stageTitle={activeStage.title}
+                stageProtocol={activeStage.protocol}
+              />
+            </Suspense>
           </div>
 
           <div className="lg:col-span-7">
@@ -147,7 +156,7 @@ export function ArchitecturePipelineSection({
                   <div>
                     <div className="flex items-center gap-2.5 font-mono text-xs text-[var(--text-lo)]">
                       <Cpu className="h-4 w-4 text-[var(--pulse)]" aria-hidden="true" />
-                      <span>STAGE {activeStage.step}</span>
+                      <span>Stage {activeStage.step}</span>
                       <span aria-hidden="true">·</span>
                       <span className="text-[var(--cobalt)]">{activeStage.protocol}</span>
                     </div>
@@ -161,7 +170,7 @@ export function ArchitecturePipelineSection({
 
                     <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div className="rounded-xl border border-[var(--line)] bg-[var(--void)]/55 px-4 py-3">
-                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-lo)]">
+                        <div className="font-mono text-[11px] text-[var(--text-lo)]">
                           Processing Cadence
                         </div>
                         <div className="mt-1 font-mono text-sm font-medium tabular-nums text-[var(--text-hi)]">
@@ -169,7 +178,7 @@ export function ArchitecturePipelineSection({
                         </div>
                       </div>
                       <div className="rounded-xl border border-[var(--line)] bg-[var(--void)]/55 px-4 py-3">
-                        <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-lo)]">
+                        <div className="font-mono text-[11px] text-[var(--text-lo)]">
                           Measured Scale
                         </div>
                         <div className="mt-1 font-mono text-sm font-medium tabular-nums text-[var(--text-hi)]">
@@ -180,7 +189,7 @@ export function ArchitecturePipelineSection({
                   </div>
 
                   <div className="border-t border-[var(--line)] pt-5">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-lo)]">
+                    <p className="font-mono text-[11px] text-[var(--text-lo)]">
                       Connected DRPulse 360 Modules
                     </p>
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -9,10 +9,12 @@ import {
 } from './catalog';
 import {
   angleForIndex,
+  computeEffectiveDialSize,
   nearestIndexFromRotation,
   normalizeDegrees,
 } from '../components/ds/RoundaboutDial';
 import { buildCommandItems, filterCommandItems } from '../components/ds/CommandPalette';
+import { nextFocusTrapIndex } from '../components/ds/focusTrap';
 
 test('catalog contains all 8 software solutions with unique ids', () => {
   assert.equal(SOFTWARE_PRODUCTS.length, 8);
@@ -97,5 +99,20 @@ test('CommandPalette builder & fuzzy filter find products, hardware, and theme t
 
   const themeMatches = filterCommandItems(items, 'light');
   assert.ok(themeMatches.some((i) => i.id === 'system:toggle-theme'));
+});
+
+test('focusTrap helper wraps Tab forward and backward across focusable bounds', () => {
+  assert.equal(nextFocusTrapIndex(0, 4, false), 1);
+  assert.equal(nextFocusTrapIndex(3, 4, false), 0);
+  assert.equal(nextFocusTrapIndex(0, 4, true), 3);
+  assert.equal(nextFocusTrapIndex(-1, 4, true), 3);
+  assert.equal(nextFocusTrapIndex(0, 0, false), -1);
+});
+
+test('computeEffectiveDialSize clamps dial size for narrow mobile viewports without overflowing', () => {
+  assert.equal(computeEffectiveDialSize(360, 312), 304);
+  assert.equal(computeEffectiveDialSize(360, 480), 360);
+  assert.equal(computeEffectiveDialSize(360, 200), 240);
+  assert.equal(computeEffectiveDialSize(360, undefined), 360);
 });
 

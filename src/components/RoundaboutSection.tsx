@@ -31,8 +31,8 @@ export function RoundaboutSection({ onSelectProduct }: RoundaboutSectionProps) {
       <div className="mx-auto max-w-[1280px] px-6">
         <div className="flex flex-col justify-between gap-4 border-b border-[var(--line)] pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
-              00 · Roundabout Selector
+            <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
+              01 · Roundabout Selector
             </p>
             <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-hi)] sm:text-4xl">
               Eight modules orbiting a{' '}
@@ -43,8 +43,8 @@ export function RoundaboutSection({ onSelectProduct }: RoundaboutSectionProps) {
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--text-lo)]">
-            Rotate the 360-degree dial or use arrow keys to snap between DRPulse 360 products
-            and inspect their live capabilities and scale telemetry.
+            Rotate the dial or use arrow keys to switch between DRPulse 360 modules and review
+            their live capabilities and scale metrics.
           </p>
         </div>
 
@@ -71,17 +71,20 @@ export function RoundaboutSection({ onSelectProduct }: RoundaboutSectionProps) {
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 font-mono text-xs text-[var(--text-lo)]">
+                    <div className="flex items-center gap-2 font-mono text-xs text-[var(--text-lo)]">
                       <span className="text-[var(--pulse)]">{activeProduct.index}</span>
                       <span aria-hidden="true">·</span>
                       <span>{activeProduct.category}</span>
+                      {activeProduct.featured && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <StatusBadge kind="featured" />
+                        </>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      {activeProduct.featured && <StatusBadge kind="featured" />}
-                      <StatusBadge
-                        kind={activeProduct.staticShowcase ? 'showcase' : 'live'}
-                      />
-                    </div>
+                    <StatusBadge
+                      kind={activeProduct.staticShowcase ? 'showcase' : 'live'}
+                    />
                   </div>
 
                   <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-[var(--text-hi)] sm:text-3xl">

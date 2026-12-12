@@ -44,13 +44,19 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
       header={
         product ? (
           <div>
-            <div className="flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-lo)]">
-              <span className="font-mono text-[var(--pulse)]">{product.index}</span>
-              <span aria-hidden="true">·</span>
-              <span>{product.category}</span>
-              <span aria-hidden="true">·</span>
+            <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-[var(--text-lo)]">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[var(--pulse)]">{product.index}</span>
+                <span aria-hidden="true">·</span>
+                <span>{product.category}</span>
+                {product.featured && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <StatusBadge kind="featured" />
+                  </>
+                )}
+              </div>
               <StatusBadge kind={product.staticShowcase ? 'showcase' : 'live'} />
-              {product.featured && <StatusBadge kind="featured" />}
             </div>
             <h2
               id="product-modal-title"
@@ -171,7 +177,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                   href={externalHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--text-hi)] transition-colors hover:border-[var(--pulse)]"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--line-strong)] px-4 py-2 text-xs font-medium text-[var(--text-hi)] transition-colors hover:border-[var(--pulse)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)]"
                 >
                   <span>Launch Live Application</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

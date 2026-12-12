@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   PortalRoute,
@@ -8,9 +8,7 @@ import {
 } from './data/catalog';
 import { ArchitecturePipelineSection } from './components/ArchitecturePipelineSection';
 import { ContactSection } from './components/ContactSection';
-import { DesignSystemPage } from './components/DesignSystemPage';
 import { ENoteSpotlightBanner } from './components/ENoteSpotlightBanner';
-import { ENoteView } from './components/ENoteView';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -19,9 +17,17 @@ import { ProductModal } from './components/ProductModal';
 import { RoundaboutSection } from './components/RoundaboutSection';
 import { SoftwareCatalogSection } from './components/SoftwareCatalogSection';
 import { CommandPalette } from './components/ds/CommandPalette';
-import { CustomCursor } from './components/ds/CustomCursor';
 import { LiquidGlassFilters } from './components/ds/LiquidGlass';
 import { PulseDivider } from './components/ds/PulseDivider';
+
+const ENoteView = lazy(() =>
+  import('./components/ENoteView').then((mod) => ({ default: mod.ENoteView })),
+);
+const DesignSystemPage = lazy(() =>
+  import('./components/DesignSystemPage').then((mod) => ({
+    default: mod.DesignSystemPage,
+  })),
+);
 
 export default function App() {
   const [route, setRoute] = useState<PortalRoute>(() =>
@@ -63,7 +69,7 @@ export default function App() {
     if (changingRoute) {
       if (!reduceMotion) {
         setIrisTransition(true);
-        window.setTimeout(() => setIrisTransition(false), 420);
+        window.setTimeout(() => setIrisTransition(false), 320);
       }
       window.history.pushState({}, '', nextRoute);
       setRoute(nextRoute);
@@ -102,19 +108,8 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[var(--void)] text-[var(--text-hi)]">
-      {/* Root SVG refraction filter defs + desktop subtle lens cursor */}
+      {/* Root SVG refraction filter defs */}
       <LiquidGlassFilters />
-      <CustomCursor />
-
-      {/* Subtle 3% filmic grain overlay */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-30 opacity-[0.03] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")",
-        }}
-      />
 
       {/* Roundabout circular iris route wipe */}
       <AnimatePresence>
@@ -124,7 +119,7 @@ export default function App() {
             initial={{ opacity: 0.55, scale: 0.25 }}
             animate={{ opacity: 0, scale: 2.2 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
             className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
           >
             <div className="h-[60vmax] w-[60vmax] rounded-full border-2 border-[var(--pulse)]/60 shadow-[0_0_90px_rgba(46,242,208,0.28)]" />
@@ -155,17 +150,41 @@ export default function App() {
             <ENoteSpotlightBanner onOpenENote={() => navigate('/e-note')} />
           </>
         ) : route === '/e-note' ? (
-          <ENoteView
-            onBackToSoftware={() => navigate('/')}
-            onRequestDemo={handleRequestDemoForProduct}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[75vh] bg-[var(--paper)] px-6 py-16">
+                <div className="mx-auto max-w-[1280px] animate-pulse space-y-4">
+                  <div className="h-6 w-48 rounded bg-[#16161A]/10" />
+                  <div className="h-12 w-2/3 rounded bg-[#16161A]/10" />
+                  <div className="h-[360px] w-full rounded-2xl bg-[#16161A]/8" />
+                </div>
+              </div>
+            }
+          >
+            <ENoteView
+              onBackToSoftware={() => navigate('/')}
+              onRequestDemo={handleRequestDemoForProduct}
+            />
+          </Suspense>
         ) : (
-          <DesignSystemPage
-            theme={theme}
-            onToggleTheme={toggleTheme}
-            onNavigate={(target) => navigate(target)}
-            onOpenCommandPalette={() => setPaletteOpen(true)}
-          />
+          <Suspense
+            fallback={
+              <div className="min-h-[75vh] bg-[var(--void)] px-6 py-16">
+                <div className="mx-auto max-w-[1280px] animate-pulse space-y-4">
+                  <div className="h-6 w-48 rounded bg-white/10" />
+                  <div className="h-12 w-2/3 rounded bg-white/10" />
+                  <div className="h-[360px] w-full rounded-2xl bg-white/5" />
+                </div>
+              </div>
+            }
+          >
+            <DesignSystemPage
+              theme={theme}
+              onToggleTheme={toggleTheme}
+              onNavigate={(target) => navigate(target)}
+              onOpenCommandPalette={() => setPaletteOpen(true)}
+            />
+          </Suspense>
         )}
 
         <ContactSection preselectedProduct={preselectedInquiryProduct} />

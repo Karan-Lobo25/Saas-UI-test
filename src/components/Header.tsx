@@ -111,21 +111,22 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
 
         {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
         <div className="flex shrink-0 items-center gap-2.5">
-          <MagneticButton
-            variant="primary"
-            size="sm"
-            onClick={(e) => handleNavClick(e, 'contact', currentRoute, 'contact')}
-            className="hidden sm:inline-flex"
-          >
-            Schedule Demo
-          </MagneticButton>
+          <div className="hidden sm:block">
+            <MagneticButton
+              variant="primary"
+              size="sm"
+              onClick={(e) => handleNavClick(e, 'contact', currentRoute, 'contact')}
+            >
+              Schedule Demo
+            </MagneticButton>
+          </div>
 
           <button
             type="button"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line-strong)] text-[var(--text-hi)] transition-colors hover:border-[var(--pulse)]/50 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line-strong)] text-[var(--text-hi)] transition-colors hover:border-[var(--pulse)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] lg:hidden"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -140,7 +141,7 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
                 key={item.id}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.id, item.route, item.sectionId)}
-                className={`rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                className={`flex min-h-11 items-center rounded-xl px-3.5 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] ${
                   activeNavId === item.id
                     ? 'bg-[var(--pulse)]/12 text-[var(--pulse)]'
                     : 'text-[var(--text-hi)] hover:bg-white/5'

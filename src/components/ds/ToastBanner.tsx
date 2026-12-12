@@ -55,9 +55,9 @@ export function ToastBanner({
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss notification"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--text-lo)] transition-colors hover:text-[var(--text-hi)]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--line)] text-[var(--text-lo)] transition-colors duration-150 hover:text-[var(--text-hi)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] active:scale-[0.97]"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
         </div>

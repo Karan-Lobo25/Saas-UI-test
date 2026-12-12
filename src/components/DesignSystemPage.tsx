@@ -53,7 +53,7 @@ export function DesignSystemPage({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--text-lo)] transition-colors hover:text-[var(--pulse)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-1 font-mono text-xs uppercase tracking-wider text-[var(--text-lo)] transition-colors hover:text-[var(--pulse)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to Portal</span>
@@ -99,7 +99,7 @@ export function DesignSystemPage({
 
         {/* 1. Color System (60-30-10) & Signature Spectrum */}
         <section aria-labelledby="ds-colors">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+          <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             01 · Colour Theory &amp; Tokens
           </p>
           <h2 id="ds-colors" className="mt-2 font-display text-2xl font-bold">
@@ -127,8 +127,8 @@ export function DesignSystemPage({
 
           <LiquidGlass depth={1} spectrumBorder className="mt-4 rounded-xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="font-mono text-xs font-semibold text-[var(--text-hi)]">
+              <div className="min-w-0">
+                <div className="break-words font-mono text-xs font-semibold text-[var(--text-hi)]">
                   --signal-spectrum: linear-gradient(120deg, #2EF2D0 0%, #4C7DFF 55%, #8A7CFF 100%)
                 </div>
                 <div className="mt-0.5 text-xs text-[var(--text-lo)]">
@@ -148,7 +148,7 @@ export function DesignSystemPage({
 
         {/* 2. Typography Hierarchy */}
         <section aria-labelledby="ds-typo">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+          <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             02 · Editorial + Technical Typography
           </p>
           <h2 id="ds-typo" className="mt-2 font-display text-2xl font-bold">
@@ -157,7 +157,7 @@ export function DesignSystemPage({
 
           <LiquidGlass depth={2} className="mt-6 space-y-6 rounded-2xl p-6 sm:p-8">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-lo)]">
+              <div className="font-mono text-[11px] text-[var(--text-lo)]">
                 Display Grotesque + Editorial Italic Accent
               </div>
               <p className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
@@ -170,7 +170,7 @@ export function DesignSystemPage({
             </div>
             <div className="grid grid-cols-1 gap-6 border-t border-[var(--line)] pt-6 sm:grid-cols-2">
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-lo)]">
+                <div className="font-mono text-[11px] text-[var(--text-lo)]">
                   UI / Body Copy (Plus Jakarta Sans)
                 </div>
                 <p className="mt-2 text-base leading-relaxed text-[var(--text-hi)]">
@@ -179,7 +179,7 @@ export function DesignSystemPage({
                 </p>
               </div>
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-lo)]">
+                <div className="font-mono text-[11px] text-[var(--text-lo)]">
                   Telemetry &amp; Timecode (JetBrains Mono · tabular-nums)
                 </div>
                 <p className="mt-2 font-mono text-lg tabular-nums text-[var(--pulse)]">
@@ -192,7 +192,7 @@ export function DesignSystemPage({
 
         {/* 3. Liquid Glass Depths & Materials */}
         <section aria-labelledby="ds-glass">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+          <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             03 · Liquid Glass Elevation Depths
           </p>
           <h2 id="ds-glass" className="mt-2 font-display text-2xl font-bold">
@@ -220,7 +220,7 @@ export function DesignSystemPage({
               <Command className="h-5 w-5 text-[var(--ion)]" aria-hidden="true" />
               <h3 className="mt-3 font-display text-base font-bold">Depth 3 · Command &amp; Modal</h3>
               <p className="mt-1.5 text-xs text-[var(--text-lo)]">
-                34px blur &amp; elevated contrast for modals and keyboard command palettes.
+                34px blur &amp; higher contrast for modals and keyboard command palettes.
               </p>
             </LiquidGlass>
 
@@ -238,7 +238,7 @@ export function DesignSystemPage({
 
         {/* 4. Interactive Button Variants & All 6 States */}
         <section aria-labelledby="ds-buttons">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+          <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             04 · Buttons, Badges &amp; Telemetry Arcs
           </p>
           <h2 id="ds-buttons" className="mt-2 font-display text-2xl font-bold">
@@ -275,7 +275,7 @@ export function DesignSystemPage({
 
         {/* 5. Form Field States & Toast Banners */}
         <section aria-labelledby="ds-forms">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+          <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             05 · Floating-Label Inputs &amp; Feedback
           </p>
           <h2 id="ds-forms" className="mt-2 font-display text-2xl font-bold">
@@ -328,7 +328,7 @@ export function DesignSystemPage({
 
         {/* 6. Roundabout Dial + Spotlight Card + Before/After Slider */}
         <section aria-labelledby="ds-complex">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+          <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
             06 · Signature Interactive Components
           </p>
           <h2 id="ds-complex" className="mt-2 font-display text-2xl font-bold">
@@ -347,7 +347,7 @@ export function DesignSystemPage({
 
             <div className="space-y-5 lg:col-span-7">
               <SpotlightCard featured className="p-6">
-                <div className="font-mono text-xs text-[var(--pulse)]">SPOTLIGHT BENTO CARD</div>
+                <div className="font-mono text-xs text-[var(--pulse)]">Spotlight Bento Card</div>
                 <h3 className="mt-2 font-display text-xl font-bold">
                   Cursor-reactive 3D tilt &amp; Liquid Glass spotlight sheen
                 </h3>

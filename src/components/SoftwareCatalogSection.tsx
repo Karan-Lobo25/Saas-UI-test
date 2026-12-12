@@ -78,7 +78,7 @@ export function SoftwareCatalogSection({
         {/* Section Heading */}
         <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--pulse)]">
+            <p className="font-mono text-xs tracking-[0.12em] text-[var(--pulse)]">
               02 · Software Solutions
             </p>
             <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[var(--text-hi)] sm:text-4xl">
@@ -86,12 +86,12 @@ export function SoftwareCatalogSection({
               <span className="font-editorial text-signal-spectrum font-normal">
                 live
               </span>{' '}
-              systems built for broadcasters and OTT teams.
+              systems built for broadcast and OTT teams.
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--text-lo)]">
-            Inspect interactive simulations right inside our featured editorial modules or launch
-            any workspace to generate demo credentials.
+            Try the interactive workflows inside our featured modules or open any product to
+            generate a demo session.
           </p>
         </div>
 
@@ -217,11 +217,10 @@ export function SoftwareCatalogSection({
                             <span className="text-[var(--pulse)]">{product.index}</span>
                             <span aria-hidden="true">·</span>
                             <span>{product.category}</span>
-                          </div>
-                          <div className="flex items-center gap-2.5">
+                            <span aria-hidden="true">·</span>
                             <StatusBadge kind="featured" />
-                            <StatusBadge kind="live" />
                           </div>
+                          <StatusBadge kind="live" />
                         </div>
 
                         <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-[var(--text-hi)] sm:text-3xl">
