@@ -26,6 +26,8 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const sectionRef = useRef<HTMLElement | null>(null);
   const dotRef = useRef<HTMLSpanElement | null>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const activeIndexRef = useRef(0);
 
   useRevealOnce(sectionRef);
 
@@ -44,22 +46,84 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
     const dot = dotRef.current;
     if (!el || !dot || prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 1024px)', () => {
+      const st = ScrollTrigger.create({
         trigger: el,
-        start: 'top 55%',
-        end: 'bottom 45%',
+        start: 'top top',
+        end: '+=2000',
+        pin: true,
+        pinSpacing: true,
+        anticipatePin: 1,
         scrub: 0.3,
+        snap: {
+          snapTo: [0, 0.25, 0.5, 0.75, 1],
+          duration: { min: 0.16, max: 0.34 },
+          delay: 0.12,
+          ease: 'power2.out',
+        },
         onUpdate: (self) => {
-          const nextIdx = Math.min(4, Math.max(0, Math.floor(self.progress * 5)));
-          setActiveIndex(nextIdx);
+          const nextIdx = Math.min(4, Math.max(0, Math.round(self.progress * 4)));
+          if (nextIdx !== activeIndexRef.current) {
+            activeIndexRef.current = nextIdx;
+            setActiveIndex(nextIdx);
+          }
           gsap.set(dot, { left: `${self.progress * 100}%` });
         },
       });
-    }, sectionRef);
+      triggerRef.current = st;
+      return () => {
+        if (triggerRef.current === st) triggerRef.current = null;
+        st.kill();
+      };
+    });
 
-    return () => ctx.revert();
+    mm.add('(max-width: 1023px)', () => {
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: 'top 65%',
+        end: 'bottom 35%',
+        scrub: 0.3,
+        onUpdate: (self) => {
+          const nextIdx = Math.min(4, Math.max(0, Math.floor(self.progress * 5)));
+          if (nextIdx !== activeIndexRef.current) {
+            activeIndexRef.current = nextIdx;
+            setActiveIndex(nextIdx);
+          }
+          gsap.set(dot, { left: `${self.progress * 100}%` });
+        },
+      });
+      triggerRef.current = st;
+      return () => {
+        if (triggerRef.current === st) triggerRef.current = null;
+        st.kill();
+      };
+    });
+
+    return () => mm.revert();
   }, []);
+
+  const handleSelectStage = (idx: number) => {
+    activeIndexRef.current = idx;
+    setActiveIndex(idx);
+    const st = triggerRef.current;
+    if (st && st.pin) {
+      const targetY = st.start + (idx / 4) * (st.end - st.start);
+      if (prefersReducedMotion()) {
+        window.scrollTo(0, targetY);
+        return;
+      }
+      const proxy = { y: window.scrollY };
+      gsap.to(proxy, {
+        y: targetY,
+        duration: 0.45,
+        ease: 'power2.out',
+        overwrite: true,
+        onUpdate: () => window.scrollTo(0, proxy.y),
+      });
+    }
+  };
 
   const activeStage = stages[activeIndex] ?? stages[0];
   const linkedProducts = SOFTWARE_PRODUCTS.filter((p) =>
@@ -70,35 +134,35 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
     <section
       id="architecture"
       ref={sectionRef}
-      className="relative overflow-hidden border-y border-[#EFECE6]/12 bg-[#141414] py-16 text-[#EFECE6] lg:py-24"
+      className="relative overflow-x-clip border-y border-[#EFECE6]/12 bg-[#141414] py-16 text-[#EFECE6] lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:py-14"
     >
       <AsciiField />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8">
         <div
           data-reveal
-          className="flex flex-col justify-between gap-6 border-b border-[#EFECE6]/12 pb-8 lg:flex-row lg:items-end"
+          className="flex flex-col justify-between gap-4 border-b border-[#EFECE6]/12 pb-6 lg:flex-row lg:items-end lg:pb-7"
         >
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
-              002 / SIGNAL PIPELINE ARCHITECTURE
+              002 / SIGNAL PIPELINE ARCHITECTURE · STAGE 0{activeIndex + 1} / 05
             </p>
             <h2
-              className="mt-4 font-medium tracking-[-0.03em] text-[#EFECE6]"
+              className="mt-3 font-medium tracking-[-0.03em] text-[#EFECE6]"
               style={{ fontSize: 'var(--text-h2)', lineHeight: 1.04 }}
             >
               Intake to edge playout in five stages.
             </h2>
           </div>
           <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#EFECE6]/70">
-            Select or scroll through each stage to trace subtitles, audio stems, OCR indexing, SRT
-            links, and EBox edge replacement.
+            Scroll or select any stage to trace subtitles, audio stems, OCR indexing, SRT links,
+            and EBox edge replacement.
           </p>
         </div>
 
         {/* Thin Horizontal 5-Step Sequence with Scroll-Linked Moving Dot */}
-        <div className="mt-10" data-reveal>
-          <div className="relative mb-6 hidden h-px w-full bg-[#EFECE6]/15 lg:block">
+        <div className="mt-7 lg:mt-8" data-reveal>
+          <div className="relative mb-5 hidden h-px w-full bg-[#EFECE6]/15 lg:block">
             <span
               ref={dotRef}
               aria-hidden="true"
@@ -120,7 +184,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => handleSelectStage(idx)}
                   className={`btn-interactive flex flex-col justify-between rounded-[2px] border p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
                     selected
                       ? 'border-[#2EF2C0] bg-[#1A1A1A] text-[#EFECE6]'
@@ -131,7 +195,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                     <span className={selected ? 'text-[#2EF2C0]' : ''}>00{idx + 1}</span>
                     <span>{selected ? 'ACTIVE' : 'STAGE'}</span>
                   </div>
-                  <div className="mt-3 text-sm font-medium leading-snug text-[#EFECE6]">
+                  <div className="mt-2.5 text-sm font-medium leading-snug text-[#EFECE6]">
                     {stage.title}
                   </div>
                 </button>
@@ -141,11 +205,11 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
         </div>
 
         {/* Split Morphing Particle Shader + Technical Stage Panel */}
-        <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+        <div className="mt-6 grid grid-cols-1 items-stretch gap-6 lg:mt-7 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Suspense
               fallback={
-                <div className="flex h-full min-h-[320px] items-center justify-center rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] font-mono text-xs uppercase text-[#EFECE6]/55">
+                <div className="flex h-full min-h-[300px] items-center justify-center rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] font-mono text-xs uppercase text-[#EFECE6]/55">
                   LOADING MORPH FIELD...
                 </div>
               }
@@ -158,7 +222,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
             </Suspense>
           </div>
 
-          <div className="flex flex-col justify-between rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] p-6 sm:p-10 lg:col-span-7">
+          <div className="flex flex-col justify-between rounded-[2px] border border-[#EFECE6]/12 bg-[#1A1A1A] p-6 sm:p-8 lg:col-span-7">
             <div key={activeStage.id} className="animate-crossfade">
               <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/65">
                 <span className="text-[#2EF2C0]">STAGE 00{activeIndex + 1}</span>
@@ -166,7 +230,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                 <span>{activeStage.protocol}</span>
               </div>
 
-              <h3 className="mt-4 text-2xl font-medium tracking-[-0.02em] text-[#EFECE6] sm:text-3xl">
+              <h3 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-[#EFECE6] sm:text-3xl">
                 {activeStage.title}
               </h3>
 
@@ -174,8 +238,8 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                 {activeStage.summary}
               </p>
 
-              <div className="mt-8 grid grid-cols-1 divide-y divide-[#EFECE6]/12 border-y border-[#EFECE6]/12 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                <div className="py-4 sm:pr-6">
+              <div className="mt-6 grid grid-cols-1 divide-y divide-[#EFECE6]/12 border-y border-[#EFECE6]/12 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                <div className="py-3.5 sm:pr-6">
                   <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                     CADENCE / LATENCY
                   </div>
@@ -183,7 +247,7 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
                     {activeStage.latency}
                   </div>
                 </div>
-                <div className="py-4 sm:pl-6">
+                <div className="py-3.5 sm:pl-6">
                   <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                     MEASURED THROUGHPUT
                   </div>
@@ -194,11 +258,11 @@ export function Pipeline({ onSelectProductById }: PipelineProps) {
               </div>
             </div>
 
-            <div className="mt-8">
+            <div className="mt-6">
               <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                 LINKED DRPULSE 360 MODULES
               </div>
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {linkedProducts.map((product) => (
                   <button
                     key={product.id}

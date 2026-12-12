@@ -113,6 +113,8 @@ export default function App() {
     };
   }, []);
 
+  const mainRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
       lenisRef.current?.resize();
@@ -120,6 +122,35 @@ export default function App() {
     });
     return () => cancelAnimationFrame(raf);
   }, [route]);
+
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || typeof ResizeObserver === 'undefined') return;
+    let rafId = 0;
+    let lastHeight = main.getBoundingClientRect().height;
+    let refreshing = false;
+    const ro = new ResizeObserver((entries) => {
+      if (refreshing) return;
+      const nextHeight = entries[0]?.contentRect.height ?? main.getBoundingClientRect().height;
+      if (Math.abs(nextHeight - lastHeight) < 8) return;
+      lastHeight = nextHeight;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        refreshing = true;
+        lenisRef.current?.resize();
+        ScrollTrigger.refresh();
+        lastHeight = main.getBoundingClientRect().height;
+        requestAnimationFrame(() => {
+          refreshing = false;
+        });
+      });
+    });
+    ro.observe(main);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, []);
 
   const navigate = (nextRoute: PortalRoute, sectionId?: string) => {
     const changingRoute = nextRoute !== route;
@@ -150,8 +181,11 @@ export default function App() {
         lenisRef.current?.resize();
         const element = document.getElementById(sectionId);
         if (element) {
+          const isPinnedTarget =
+            (sectionId === 'architecture' || sectionId === 'e-note') && window.innerWidth >= 1024;
+          const scrollOffset = isPinnedTarget ? 0 : -72;
           if (lenisRef.current) {
-            lenisRef.current.scrollTo(element, { offset: -72 });
+            lenisRef.current.scrollTo(element, { offset: scrollOffset });
           } else {
             element.scrollIntoView({
               behavior: prefersReducedMotion() ? 'auto' : 'smooth',
@@ -203,7 +237,7 @@ export default function App() {
         onScrollToTop={scrollToTop}
       />
 
-      <main>
+      <main ref={mainRef}>
         {route === '/' ? (
           <>
             <Hero
