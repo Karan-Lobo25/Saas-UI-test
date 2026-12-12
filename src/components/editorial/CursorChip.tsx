@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { prefersReducedMotion } from '../../utils/motion';
+import { isTouchDevice, prefersReducedMotion } from '../../utils/motion';
+
+const ALLOWED_LABELS = new Set(['DRAG', 'VIEW', 'HOLD']);
 
 export function CursorChip() {
   const [enabled, setEnabled] = useState(false);
@@ -12,7 +14,7 @@ export function CursorChip() {
 
   useEffect(() => {
     const finePointer = window.matchMedia('(pointer: fine)').matches;
-    if (!finePointer || prefersReducedMotion()) return;
+    if (!finePointer || isTouchDevice() || prefersReducedMotion()) return;
 
     setEnabled(true);
 
@@ -30,8 +32,8 @@ export function CursorChip() {
 
       const dx = targetX - curX;
       const dy = targetY - curY;
-      curX += dx * 0.32;
-      curY += dy * 0.32;
+      curX += dx * 0.36;
+      curY += dy * 0.36;
       setPos({ x: curX, y: curY, visible: true });
 
       if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
@@ -49,6 +51,11 @@ export function CursorChip() {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        isVisible = false;
+        setEnabled(false);
+        return;
+      }
       targetX = e.clientX;
       targetY = e.clientY;
       if (!isVisible) {
@@ -57,7 +64,8 @@ export function CursorChip() {
         isVisible = true;
       }
       const targetEl = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-cursor]');
-      const nextLabel = targetEl?.dataset.cursor || '';
+      const raw = (targetEl?.dataset.cursor || '').toUpperCase();
+      const nextLabel = ALLOWED_LABELS.has(raw) ? raw : '';
       if (nextLabel !== currentLabel) {
         currentLabel = nextLabel;
         setLabel(nextLabel);
@@ -74,12 +82,19 @@ export function CursorChip() {
       setPos((prev) => ({ ...prev, visible: false }));
     };
 
+    const onTouchStart = () => {
+      isVisible = false;
+      setEnabled(false);
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
     document.addEventListener('mouseleave', onLeave);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('touchstart', onTouchStart);
       document.removeEventListener('mouseleave', onLeave);
     };
   }, []);
@@ -95,12 +110,12 @@ export function CursorChip() {
       className="pointer-events-none fixed left-0 top-0 z-[90] -translate-x-1/2 -translate-y-1/2"
     >
       {label ? (
-        <div className="flex items-center gap-1.5 rounded-[4px] border border-[#EFECE6]/25 bg-[#141414] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#EFECE6]">
+        <div className="flex items-center gap-1.5 rounded-full border border-[#EFECE6]/25 bg-[#141414]/94 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
           <span className="h-1.5 w-1.5 rounded-full bg-[#2EF2C0]" />
           <span>{label}</span>
         </div>
       ) : (
-        <div className="h-2 w-2 rounded-full border border-[#141414]/60 bg-[#2EF2C0]" />
+        <div className="h-2 w-2 rounded-full bg-[#2EF2C0] opacity-85" />
       )}
     </div>
   );

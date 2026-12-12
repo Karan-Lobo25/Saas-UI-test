@@ -73,7 +73,7 @@ export function GlassModal({
               : { opacity: 0, transition: { duration: 0.15, ease: [0.55, 0, 1, 0.45] } }
           }
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/82 p-4 sm:p-6"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#141414]/82 p-4 sm:p-6"
         >
           <motion.div
             ref={dialogRef}

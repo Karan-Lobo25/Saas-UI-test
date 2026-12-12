@@ -1,79 +1,76 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import React, { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../../utils/motion';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface AsciiDissolveProps {
   direction: 'light-to-dark' | 'dark-to-light';
 }
 
-const NOISE_ROWS = [
-  '· 0 + : 1 · · * + : · 0 1 · : + · · * 0 : · 1 · + : 0 · · * + 1 : · 0 · + * · : 1',
-  ': + · 1 * 0 : · + 1 · : * 0 + · : 1 · + 0 : · * 1 + · : 0 * + · 1 : · + 0 * · : 1',
-  '0 * + : · 1 0 + : · * 1 : 0 + · * 1 : 0 · + * 1 : 0 · + * 1 : 0 · + * 1 : 0 · + *',
-];
+const TRANSIENT_BAND =
+  '· 0 + : 1 · * + : · 0 1 · : + · * 0 : · 1 · + : 0 · * + 1 : · 0 · + * · : 1 · 0 + : 1';
 
 export function AsciiDissolve({ direction }: AsciiDissolveProps) {
-  const bandRef = useRef<HTMLDivElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const hasMountedIntersectingRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
+  const [pulsing, setPulsing] = useState(false);
 
   useEffect(() => {
-    const el = bandRef.current;
-    if (!el || prefersReducedMotion()) return;
+    const el = sentinelRef.current;
+    if (!el || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
 
-    const rows = el.querySelectorAll<HTMLElement>('[data-dissolve-row]');
-    const ctx = gsap.context(() => {
-      rows.forEach((row, idx) => {
-        const shift = idx % 2 === 0 ? -14 : 14;
-        gsap.fromTo(
-          row,
-          { x: -shift },
-          {
-            x: shift,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.25,
-            },
-          },
-        );
-      });
-    }, bandRef);
+    const triggerPulse = () => {
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+      }
+      setPulsing(true);
+      timerRef.current = window.setTimeout(() => {
+        setPulsing(false);
+        timerRef.current = null;
+      }, 620);
+    };
 
-    return () => ctx.revert();
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        if (!hasMountedIntersectingRef.current) {
+          hasMountedIntersectingRef.current = true;
+          if (!entry.isIntersecting) return;
+        }
+        if (entry.isIntersecting) {
+          triggerPulse();
+        }
+      },
+      { rootMargin: '-35% 0px -35% 0px', threshold: 0 },
+    );
+
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (timerRef.current) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
   }, []);
 
-  const topBg = direction === 'light-to-dark' ? 'bg-[#EFECE6]' : 'bg-[#141414]';
-  const midBg = direction === 'light-to-dark' ? 'bg-[#141414]' : 'bg-[#EFECE6]';
-  const textCol = direction === 'light-to-dark' ? 'text-[#EFECE6]/40' : 'text-[#141414]/35';
+  const lineClass =
+    direction === 'light-to-dark' ? 'border-[#141414]/14' : 'border-[#EFECE6]/14';
 
   return (
     <div
-      ref={bandRef}
+      ref={sentinelRef}
       aria-hidden="true"
-      className="relative w-full select-none overflow-hidden"
+      className={`pointer-events-none relative z-20 h-px w-full border-t ${lineClass}`}
     >
-      <div className={`${topBg} border-b border-current/10 py-1.5`}>
-        <div
-          data-dissolve-row
-          className={`whitespace-nowrap font-mono text-[10px] tracking-[0.42em] ${
-            direction === 'light-to-dark' ? 'text-[#141414]/45' : 'text-[#EFECE6]/40'
-          }`}
-        >
-          {NOISE_ROWS[0]} {NOISE_ROWS[1]}
+      {pulsing && (
+        <div className="animate-boundary-dissolve absolute inset-x-0 -top-3 flex h-6 items-center overflow-hidden bg-gradient-to-r from-transparent via-[#2EF2C0]/16 to-transparent">
+          <div className="w-full whitespace-nowrap text-center font-mono text-[10px] tracking-[0.48em] text-[#2EF2C0]/85">
+            {TRANSIENT_BAND} {TRANSIENT_BAND}
+          </div>
         </div>
-      </div>
-      <div className={`${midBg} py-1.5`}>
-        <div
-          data-dissolve-row
-          className={`whitespace-nowrap font-mono text-[10px] tracking-[0.42em] ${textCol}`}
-        >
-          {NOISE_ROWS[2]} {NOISE_ROWS[0]}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -53,7 +53,7 @@ export function DesignSystemPage({
       ref={pageRef}
       className="min-h-screen bg-[var(--void)] pb-16 pt-24 text-[var(--text-hi)] lg:pb-24 lg:pt-28"
     >
-      <div className="mx-auto max-w-[1280px] space-y-16 px-6">
+      <div className="mx-auto max-w-[1440px] space-y-16 px-5 sm:px-8">
         {/* Header Bar */}
         <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 lg:flex-row lg:items-end">
           <div>
@@ -373,7 +373,7 @@ export function DesignSystemPage({
                   <div className="relative h-full w-full">
                     <img
                       src={ASSETS.inprintingArena}
-                      alt="Original broadcast frame"
+                      alt="Broadcast post-production suite showing AI video inpainting source feed"
                       className="h-full w-full object-cover"
                     />
                     <div className="absolute bottom-3 left-3 rounded bg-black/75 px-3 py-1 font-mono text-xs text-[var(--ember)]">
@@ -385,7 +385,7 @@ export function DesignSystemPage({
                   <div className="relative h-full w-full">
                     <img
                       src={ASSETS.inprintingArena}
-                      alt="Reconstructed regional frame"
+                      alt="Broadcast post-production suite showing clean reconstructed regional frame"
                       className="h-full w-full object-cover brightness-110"
                     />
                     <div className="absolute bottom-3 right-3 rounded bg-black/75 px-3 py-1 font-mono text-xs text-[var(--pulse)]">

@@ -9,14 +9,14 @@
   --indigo: #1a1a1a;
   --surface-dark: #1a1a1a;
 
-  /* Ink & Bone Text Tokens (WCAG AA+ Checked) */
+  /* Ink & Bone Text Tokens (WCAG AA 4.5:1+ Verified) */
   --ink: #141414;
-  --ink-muted: rgba(20, 20, 20, 0.72);
-  --ink-subtle: rgba(20, 20, 20, 0.56);
+  --ink-muted: rgba(20, 20, 20, 0.76);
+  --ink-subtle: rgba(20, 20, 20, 0.68);
 
   --bone: #efece6;
-  --bone-muted: rgba(239, 236, 230, 0.72);
-  --bone-subtle: rgba(239, 236, 230, 0.56);
+  --bone-muted: rgba(239, 236, 230, 0.8);
+  --bone-subtle: rgba(239, 236, 230, 0.72);
 
   /* Signature Brand & Technical Accents */
   --accent: #2ef2c0;
@@ -30,10 +30,10 @@
   --signal-spectrum: linear-gradient(120deg, #2ef2c0 0%, #4c7dff 55%, #8a7cff 100%);
 
   /* 1px Hairline Borders */
-  --hairline-light: rgba(20, 20, 20, 0.13);
+  --hairline-light: rgba(20, 20, 20, 0.14);
   --hairline-light-strong: rgba(20, 20, 20, 0.28);
-  --hairline-dark: rgba(239, 236, 230, 0.12);
-  --hairline-dark-strong: rgba(239, 236, 230, 0.28);
+  --hairline-dark: rgba(239, 236, 230, 0.14);
+  --hairline-dark-strong: rgba(239, 236, 230, 0.3);
 
   /* Type Scale */
   --text-mono: 0.75rem;
@@ -41,25 +41,25 @@
   --text-lead: 1.125rem;
   --text-h3: clamp(1.25rem, 1.8vw, 1.625rem);
   --text-h2: clamp(2rem, 3.6vw, 3.25rem);
-  --text-hero: clamp(2.75rem, 5.4vw, 4.5rem);
+  --text-hero: clamp(3rem, 6vw, 6.5rem);
 
-  /* Spacing & Grid (Unified Vertical Rhythm: 64px mobile / 96px desktop) */
+  /* Spacing & Grid (80-110px mobile / 140-200px desktop) */
   --container-max: 1440px;
   --gutter-mobile: 20px;
   --gutter-desktop: 32px;
-  --section-pad-y: clamp(64px, 7vw, 96px);
+  --section-pad-y: clamp(84px, 10vw, 152px);
 
   /* Technical Radii */
   --radius-panel: 2px;
   --radius-btn: 4px;
-  --radius-pill: 6px;
+  --radius-pill: 9999px;
 
   /* Unified Motion System */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --dur-fast: 150ms;
-  --dur-base: 250ms;
-  --dur-slow: 450ms;
+  --dur-base: 260ms;
+  --dur-slow: 680ms;
 }
 
 /* Theme Aliases for Design System Spec Route */

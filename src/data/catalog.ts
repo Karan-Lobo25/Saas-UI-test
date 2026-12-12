@@ -67,7 +67,7 @@ export interface InquiryValidationErrors {
 export const ASSETS = {
   heroBroadcast: '/src/assets/images/hero_broadcast_command_1797093444507.jpg',
   dKagazTablet: '/src/assets/images/dkagaz_enote_tablet_1797093445266.jpg',
-  inprintingArena: '/src/assets/images/inprinting_studio_frame_1797093444433.jpg',
+  inprintingArena: '/src/assets/images/inprinting_post_studio_1797115222940.jpg',
   eboxHardware: '/src/assets/images/ebox_edge_hardware_1797093447075.jpg',
 } as const;
 
@@ -88,7 +88,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     featured: true,
     tagline: 'Every title, every language, one workflow.',
     overview:
-      'End-to-end subtitling workflow from bulk catalog intake through multi-language delivery.',
+      'Enterprise workflow and delivery: bulk catalogue intake, team dispatch, and multi-tenant delivery.',
     capabilities: [
       'Manages the full subtitling lifecycle from intake to delivery.',
       'Generates subtitles across target languages in SRT, VTT, and STL.',
@@ -96,7 +96,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
       'Automated deadline alerts with role-based dashboards for managers and subtitlers.',
       'Bulk asset import via Excel or CSV.',
       'Multi-tenant isolation: dedicated client instance with isolated users and data.',
-      'Batch subtitle generation and delivery across entire catalogs.',
+      'Batch subtitle generation and delivery across entire catalogues.',
     ],
     metrics: [
       { value: '100+', label: 'Active subtitlers' },
@@ -128,7 +128,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
       'Supports batch processing across entire catalogues.',
     ],
     metrics: [
-      { value: '1-Shot', label: 'Music, vocals & speech segregation' },
+      { value: '1-Shot', label: 'Stem segregation' },
       { value: '10K+', label: 'Assets processed' },
     ],
     techStack: ['Python FastAPI', 'Demucs', 'PyTorch', 'FFmpeg', 'React 19', 'Redis Queue'],
@@ -144,9 +144,9 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     status: 'LIVE',
     tagline: 'Edit, review, and sign off subtitles in one browser tab.',
     overview:
-      'Collaborative browser subtitle editor and QC workspace pairing video playback, waveforms, and cue timing.',
+      'Browser editor and QC: synchronised video playback, waveform cue timing, CPS checks, and team sign-off.',
     capabilities: [
-      'Synchronized video playback with waveform-aligned cue editing.',
+      'Synchronised video playback with waveform-aligned cue editing.',
       'Multi-user editing and review on shared files.',
       'Built-in reading speed (CPS) validation.',
       'Exports SRT, VTT, EBU-STL, TTML, and PDF.',
@@ -154,9 +154,8 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
       'Zero-install browser execution.',
     ],
     metrics: [
-      { value: '100+', label: 'Active subtitlers' },
-      { value: '20+', label: 'Subtitle formats' },
-      { value: '50K+', label: 'Hours processed' },
+      { value: '20+', label: 'Export formats' },
+      { value: '14–16', label: 'CPS QC validation' },
     ],
     techStack: ['Next.js', 'Plyr', 'WaveSurfer.js', 'PostgreSQL', 'WebSockets', 'S3 Storage'],
     demoLabel: 'Open Web Studio',
@@ -170,20 +169,20 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     name: 'Inprinting',
     category: 'AI & Automation',
     status: 'LIVE',
-    tagline: 'Remove screen graphics, rebuild backgrounds, and sell regions.',
+    tagline: 'Remove screen graphics, rebuild backgrounds, and monetise regions.',
     overview:
-      'AI video inpainting that removes on-screen graphics, reconstructs backgrounds, and inserts regional branding.',
+      'AI video inpainting that removes on-screen graphics, reconstructs backgrounds, and inserts localised branding.',
     capabilities: [
       'Removes on-screen logos, L-bands, and banners.',
       'Reconstructs underlying backgrounds cleanly across frames.',
-      'Inserts regional ads, astons, and localized promotions.',
-      'Turns one master asset into multiple monetized regional feeds.',
-      'Centralized job queue tracking from intake to delivery.',
-      'Batch processing across full content catalogs.',
+      'Inserts regional ads, astons, and localised promotions.',
+      'Turns one master asset into multiple monetised regional feeds.',
+      'Centralised job queue tracking from intake to delivery.',
+      'Batch processing across full content catalogues.',
     ],
     metrics: [
-      { value: '20+', label: 'Distributed global servers' },
-      { value: '5,000+', label: 'Hours of content processed' },
+      { value: '20+', label: 'Global servers' },
+      { value: '5,000+', label: 'Hours processed' },
     ],
     techStack: ['Python', 'OpenCV', 'PyTorch', 'FastAPI', 'React'],
     demoLabel: 'Compare Before & After',
@@ -198,7 +197,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     status: 'LIVE',
     tagline: 'Find any character or scene in seconds.',
     overview:
-      'Computer vision and OCR video indexing that makes large archives searchable by character, scene, and on-screen text.',
+      'Computer vision and OCR video indexing that makes archives searchable by character, scene, and on-screen text.',
     capabilities: [
       'Indexes video libraries by character, scene, and on-screen text.',
       'Locates every appearance of a specific character in seconds.',
@@ -208,7 +207,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     ],
     metrics: [
       { value: '100+', label: 'Characters recognised' },
-      { value: '1,000+', label: 'Assets processed' },
+      { value: '1,000+', label: 'Assets indexed' },
     ],
     techStack: ['Python', 'Tesseract OCR', 'OpenCV', 'FastAPI', 'PostgreSQL', 'React'],
     demoLabel: 'Open Metadata App',
@@ -222,9 +221,9 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     name: 'SRT Delivery & Monitoring',
     category: 'Media & Subtitles',
     status: 'LIVE',
-    tagline: 'Deliver live channels over SRT with centralized monitoring.',
+    tagline: 'Deliver live channels over SRT with centralised monitoring.',
     overview:
-      'Live broadcast distribution and fleet monitoring for delivering channel feeds to affiliates over Secure Reliable Transport (SRT).',
+      'Live broadcast distribution and fleet monitoring for delivering channel feeds over Secure Reliable Transport (SRT).',
     capabilities: [
       'Delivers live channel feeds to affiliates over SRT.',
       'Unified console for channels, affiliates, and receiving edge devices.',
@@ -234,7 +233,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
       'Complete audit logs for every feed and user.',
     ],
     metrics: [
-      { value: '12+', label: 'Channels delivered' },
+      { value: '12+', label: 'Live channels' },
       { value: '2,000+', label: 'Drop-off points' },
       { value: '99.999%', label: 'Measured uptime' },
     ],
@@ -252,7 +251,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     status: 'LIVE',
     tagline: 'Swap national ads for local inventory at every affiliate.',
     overview:
-      '24x7 AI fingerprinting and watermarking paired with the EBox edge unit to replace national ads locally without SCTE-35 triggers.',
+      '24x7 AI fingerprinting and watermarking paired with the EBox edge unit to swap national ads locally without SCTE-35.',
     capabilities: [
       'Identifies every advertisement running on the network using AI, 24x7.',
       'Fingerprints adverts and scenes as insertion opportunities.',
@@ -260,13 +259,12 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
       "Operates without SCTE-35 triggers by using DRPL's watermarking technology.",
       '3-in-1 EBox: handles content replacement, local ad insertion, and contextual insertion in one unit.',
       'Supports watermark-based long-form replacement of national or zonal feeds.',
-      'Enables event-triggered monetization moments inside content.',
+      'Enables event-triggered monetisation moments inside content.',
       'Pay-as-you-grow pricing per station or affiliate; integrates into existing broadcast workflows with zero disruption.',
     ],
     metrics: [
-      { value: '24x7', label: 'AI ad identification' },
-      { value: '3-in-1', label: 'EBox replacement & insertion' },
-      { value: 'Per Station', label: 'Pay-as-you-grow licensing' },
+      { value: '24x7', label: 'AI identification' },
+      { value: '3-in-1', label: 'EBox edge playout' },
     ],
     techStack: ['AI Fingerprinting', 'Watermarking', 'EBox Edge Device'],
     demoLabel: 'Compare EBox Feed',
@@ -280,9 +278,9 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     category: 'Digital Media',
     status: 'LIVE',
     staticShowcase: true,
-    tagline: 'Swap national or zonal programming for local content via EBox with no SCTE-35 triggers required.',
+    tagline: 'Swap national or zonal programming for local content via EBox without SCTE-35 triggers.',
     overview:
-      'Specialized broadcast replacement capability for feeds lacking SCTE-35 triggers, swapping national or zonal programming for local content via the EBox edge device.',
+      'Specialised broadcast replacement for feeds lacking SCTE-35 triggers, swapping national blocks via the EBox unit.',
     capabilities: [
       'No SCTE-35 Required: Operates on clean feeds and rights-restricted feeds.',
       'EBox Integration: Plays out local content later or delivers it as a file.',
@@ -290,7 +288,7 @@ export const SOFTWARE_PRODUCTS: SoftwareProduct[] = [
     ],
     metrics: [
       { value: 'Zero', label: 'SCTE-35 dependency' },
-      { value: 'EBox', label: 'Automated edge playout' },
+      { value: 'EBox', label: 'Edge playout' },
     ],
     techStack: ['Embedded Watermark', 'EBox Edge Playout', 'Scheduled Triggers'],
     demoLabel: 'Explore Workflow',
@@ -423,7 +421,7 @@ export const SHOWCASE_PANELS: ShowcasePanelItem[] = [
     year: '2026',
     category: 'MEDIA & SUBTITLES',
     image: ASSETS.heroBroadcast,
-    alt: 'Digital Roundabout broadcast automation and subtitle quality control room',
+    alt: 'Digital Roundabout broadcast automation and subtitle quality control suite',
     productId: 'subtitle-management',
   },
   {
@@ -433,7 +431,7 @@ export const SHOWCASE_PANELS: ShowcasePanelItem[] = [
     year: '2026',
     category: 'AI & AUTOMATION',
     image: ASSETS.inprintingArena,
-    alt: 'AI video inpainting studio replacing regional broadcast L-band graphics',
+    alt: 'Broadcast post-production suite showing AI video inpainting masks on dual reference monitors',
     productId: 'inprinting',
   },
   {
@@ -469,7 +467,7 @@ export const TERMINAL_FILES: TerminalFileEntry[] = [
     lines: [
       'intake.importCSV({ bulkTitles: true, tenantIsolated: true });',
       'assign.dispatch({ activeSubtitlers: "100+", qcRule: "14-16 CPS" });',
-      'deliver.exportCatalog({ formats: ["SRT", "VTT", "STL"], hoursProcessed: "50K+" });',
+      'deliver.exportCatalogue({ formats: ["SRT", "VTT", "STL"], hoursProcessed: "50K+" });',
     ],
   },
   {
@@ -531,30 +529,30 @@ export const PROOF_STATEMENTS: ProofStatement[] = [
   {
     id: 'proof-01',
     index: '001',
-    quote: 'Single-pass subtitle intake, browser QC, and delivery across 20+ broadcast standards.',
+    quote: 'Single-pass subtitle intake, waveform browser QC, and multi-tenant delivery across 20+ formats.',
     context: 'SUBTITLE MANAGEMENT & STUDIO',
     metric: '100+ ACTIVE SUBTITLERS',
   },
   {
     id: 'proof-02',
     index: '002',
-    quote: 'Regional ad and block replacement at affiliate edges without SCTE-35 triggers.',
+    quote: 'Regional ad and long-form block replacement at affiliate sites without SCTE-35 markers.',
     context: 'EBOX 3-IN-1 EDGE APPLIANCE',
     metric: '2,000+ DROP-OFF POINTS',
   },
   {
     id: 'proof-03',
     index: '003',
-    quote: 'One-shot music stem separation and automated background rebuild across 20+ GPU nodes.',
-    context: 'AI AUDIO STEMS & VIDEO INPRINTING',
+    quote: 'One-shot music stem clearance and automated background reconstruction for regional feeds.',
+    context: 'AI AUDIO STEMS & INPRINTING',
     metric: '10K+ AUDIO · 5,000+ VIDEO HRS',
   },
   {
     id: 'proof-04',
     index: '004',
-    quote: 'High-availability SRT transport paired with four-week Mobius E Ink field hardware.',
-    context: 'SRT FLEET & D-KAGAZ E-NOTE',
-    metric: '4,096 PRESSURE LEVELS · <400 G',
+    quote: 'Shatter-resistant Mobius E Ink hardware paired with 4,096-level Wacom stylus endurance.',
+    context: 'D-KAGAZ 10.3" E-NOTE',
+    metric: '>4 WEEKS · <400 G',
   },
 ];
 
@@ -564,7 +562,7 @@ export const DEPLOYMENT_EDITIONS: DeploymentEdition[] = [
     tabLabel: '01 / CLOUD SAAS CLUSTER',
     code: 'EDITION 01',
     headline: 'Multi-Tenant Cloud Suite',
-    pricingModel: 'Dedicated Client Instance · Isolated Data',
+    pricingModel: 'Request pricing · Dedicated Client Instance',
     summary:
       'Run Subtitle Management, Subtitle Studio, Music Replacement, Character Metadata, and Inprinting with per-tenant isolation.',
     checklist: [
@@ -583,7 +581,7 @@ export const DEPLOYMENT_EDITIONS: DeploymentEdition[] = [
     tabLabel: '02 / EBOX EDGE + HARDWARE',
     code: 'EDITION 02',
     headline: 'Per-Station Edge & d-Kagaz Fleet',
-    pricingModel: 'Pay-As-You-Grow Per Affiliate Station',
+    pricingModel: 'Request pricing · Pay-As-You-Grow Per Station',
     summary:
       'Combine SRT Monitoring with 3-in-1 EBox edge units for local ad swap, or deploy d-Kagaz tablets for production teams.',
     checklist: [
@@ -633,7 +631,7 @@ export const PLATFORM_FAQS: FaqItem[] = [
     index: '005',
     question: 'Can we evaluate live DRPulse 360 portals before deploying EBox units on-site?',
     answer:
-      'Yes. You can generate instant demo sessions from any module in the catalog or open live portals at subtitledemo.drmonitoring.com, subtitlestudio.drmonitoring.com/studio, metadata.drmonitoring.com, and srt.drmonitoring.com.',
+      'Yes. You can generate instant demo sessions from any module in the catalogue or open live portals at subtitledemo.drmonitoring.com, subtitlestudio.drmonitoring.com/studio, metadata.drmonitoring.com, and srt.drmonitoring.com.',
   },
 ];
 
@@ -718,4 +716,3 @@ export function validateInquiryForm(input: InquiryFormInput): InquiryValidationE
   }
   return errors;
 }
-

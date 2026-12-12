@@ -1,15 +1,15 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 
 export const MOTION = {
-  EASE_OUT: [0.23, 1, 0.32, 1] as const,
+  EASE_OUT: [0.16, 1, 0.3, 1] as const,
   EASE_IN_OUT: [0.77, 0, 0.175, 1] as const,
-  EASE_OUT_CSS: 'cubic-bezier(0.23, 1, 0.32, 1)',
+  EASE_OUT_CSS: 'cubic-bezier(0.16, 1, 0.3, 1)',
   DUR_FAST_MS: 150,
-  DUR_BASE_MS: 250,
-  DUR_SLOW_MS: 450,
+  DUR_BASE_MS: 260,
+  DUR_SLOW_MS: 680,
   DUR_FAST: 0.15,
-  DUR_BASE: 0.25,
-  DUR_SLOW: 0.45,
+  DUR_BASE: 0.26,
+  DUR_SLOW: 0.68,
   STAGGER_MS: 40,
   STAGGER_CAP_MS: 300,
 } as const;
@@ -30,8 +30,8 @@ export function isTouchDevice(): boolean {
 
 /**
  * Progressive-enhancement scroll reveal: elements remain visible if JS fails
- * or if already inside the viewport on mount. Animates once (15-20% visible)
- * with transform + opacity only, cleaning up will-change on completion.
+ * or if already inside the viewport on mount. Animates once (680ms, translateY 16px,
+ * cubic-bezier(0.16, 1, 0.3, 1)), cleaning up will-change on completion.
  */
 export function useRevealOnce(
   containerRef: RefObject<HTMLElement | null>,
@@ -60,7 +60,7 @@ export function useRevealOnce(
     const pending = new Set<HTMLElement>(items);
     items.forEach((el) => {
       el.style.opacity = '0';
-      el.style.transform = 'translate3d(0, 18px, 0)';
+      el.style.transform = 'translate3d(0, 16px, 0)';
     });
 
     const revealItems = (toShow: HTMLElement[]) => {
@@ -73,7 +73,7 @@ export function useRevealOnce(
         if (typeof el.animate === 'function') {
           const anim = el.animate(
             [
-              { opacity: 0, transform: 'translate3d(0, 18px, 0)' },
+              { opacity: 0, transform: 'translate3d(0, 16px, 0)' },
               { opacity: 1, transform: 'translate3d(0, 0, 0)' },
             ],
             {
@@ -113,7 +113,7 @@ export function useRevealOnce(
           }
         }
       },
-      { threshold: 0.16 },
+      { threshold: 0.14 },
     );
 
     if (targets.length > 0) {
@@ -153,7 +153,7 @@ export function useCountUp(target: number, decimals: number, active: boolean): s
     }
 
     let rafId = 0;
-    const duration = 680;
+    const duration = MOTION.DUR_SLOW_MS;
     const start = performance.now();
 
     const step = (now: number) => {

@@ -230,7 +230,7 @@ export function CommandPalette({
               : { opacity: 0, transition: { duration: 0.13, ease: [0.55, 0, 1, 0.45] } }
           }
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-[#141414]/82 px-4 pt-[12vh]"
+          className="fixed inset-0 z-[70] flex items-start justify-center bg-[#141414]/82 px-4 pt-[12vh]"
         >
           <motion.div
             ref={panelRef}

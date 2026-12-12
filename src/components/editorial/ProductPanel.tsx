@@ -14,17 +14,18 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
 
   return (
     <section
+      id="gallery"
       ref={sectionRef}
-      className="bg-[#EFECE6] py-16 text-[#141414] lg:py-24"
+      className="relative isolate z-[1] bg-[#EFECE6] section-rhythm text-[#141414]"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
         <div
           data-reveal
-          className="flex flex-col justify-between gap-4 border-b border-[#141414]/12 pb-8 lg:flex-row lg:items-end"
+          className="flex flex-col justify-between gap-4 border-b border-[#141414]/14 pb-8 lg:flex-row lg:items-end"
         >
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/65">
-              003 / HARDWARE &amp; STUDIO PANELS
+            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/76">
+              004 / STUDIO &amp; HARDWARE
             </p>
             <h2
               className="mt-4 font-medium tracking-[-0.03em] text-[#141414]"
@@ -33,8 +34,8 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
               Software suites &amp; edge appliances.
             </h2>
           </div>
-          <p className="max-w-[42ch] text-[15px] leading-relaxed text-[#141414]/70">
-            Hover any frame to resolve optical detail and open its module.
+          <p className="max-w-[42ch] text-[15px] leading-relaxed text-[#141414]/78">
+            Hover any frame to resolve full colour detail and open its technical specification.
           </p>
         </div>
 
@@ -49,9 +50,9 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
                 if (panel.routeTarget) onNavigate(panel.routeTarget);
                 else if (panel.productId) onSelectProductById(panel.productId);
               }}
-              className="card-interactive group relative flex flex-col overflow-hidden rounded-[2px] border border-[#141414]/14 bg-[#141414] text-left hover:border-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+              className="card-interactive group relative flex flex-col overflow-hidden rounded-[4px] border border-[#141414]/20 bg-[#141414] text-left hover:border-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A7B5E]"
             >
-              <div className="halftone-surface aspect-[16/10] w-full bg-[#141414]">
+              <div className="mono-gallery-frame aspect-[16/10] w-full bg-[#141414]">
                 <img
                   src={panel.image}
                   alt={panel.alt}
@@ -62,17 +63,17 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
                 />
               </div>
 
-              <div className="flex w-full items-center justify-between gap-4 border-t border-[#EFECE6]/12 bg-[#141414] px-5 py-4 text-[#EFECE6]">
+              <div className="flex w-full items-center justify-between gap-4 border-t border-[#EFECE6]/14 bg-[#141414] px-5 py-4 text-[#EFECE6]">
                 <div className="min-w-0">
-                  <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+                  <div className="font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]">
                     {panel.index} / {panel.name}
                   </div>
-                  <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
+                  <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
                     {panel.year} · {panel.category}
                   </div>
                 </div>
                 <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[#EFECE6]/65 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2EF2C0]"
+                  className="h-4 w-4 shrink-0 text-[#EFECE6]/78 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2EF2C0]"
                   aria-hidden="true"
                 />
               </div>

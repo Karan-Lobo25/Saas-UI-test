@@ -23,7 +23,6 @@ import { Nav } from './components/editorial/Nav';
 import { Pipeline } from './components/editorial/Pipeline';
 import { PricingTicket } from './components/editorial/PricingTicket';
 import { ProductPanel } from './components/editorial/ProductPanel';
-import { Quotes } from './components/editorial/Quotes';
 import { StatsBand } from './components/editorial/StatsBand';
 import { Terminal } from './components/editorial/Terminal';
 
@@ -44,9 +43,9 @@ function RouteSkeleton({ dark = false }: { dark?: boolean }) {
   return (
     <div className={`min-h-[75vh] ${bg} px-5 py-28 sm:px-8`} role="status" aria-label="Loading page">
       <div className="mx-auto max-w-[1440px] animate-pulse space-y-5">
-        <div className={`h-4 w-44 rounded-[2px] ${block}`} />
-        <div className={`h-11 w-2/3 max-w-xl rounded-[2px] ${block}`} />
-        <div className={`h-[340px] w-full rounded-[2px] ${block}`} />
+        <div className={`h-4 w-44 rounded-[4px] ${block}`} />
+        <div className={`h-11 w-2/3 max-w-xl rounded-[4px] ${block}`} />
+        <div className={`h-[340px] w-full rounded-[4px] ${block}`} />
       </div>
     </div>
   );
@@ -115,12 +114,23 @@ export default function App() {
 
   const mainRef = useRef<HTMLElement | null>(null);
 
+  // Recalculate ScrollTrigger & Lenis after fonts, window load, and route switches
   useEffect(() => {
-    const raf = requestAnimationFrame(() => {
+    const refreshLayout = () => {
       lenisRef.current?.resize();
       ScrollTrigger.refresh();
-    });
-    return () => cancelAnimationFrame(raf);
+    };
+
+    const raf = requestAnimationFrame(refreshLayout);
+    window.addEventListener('load', refreshLayout);
+    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+      document.fonts.ready.then(refreshLayout).catch(() => {});
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('load', refreshLayout);
+    };
   }, [route]);
 
   useEffect(() => {
@@ -210,6 +220,14 @@ export default function App() {
     }
   };
 
+  const scrollToY = (targetY: number) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY);
+    } else {
+      window.scrollTo({ top: targetY, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
+  };
+
   const handleRequestDemoForProduct = (productName: string) => {
     setPreselectedInquiryProduct(productName);
     navigate(route, 'contact');
@@ -233,7 +251,6 @@ export default function App() {
       <Nav
         currentRoute={route}
         onNavigate={navigate}
-        onOpenQuickIndex={() => setPaletteOpen(true)}
         onScrollToTop={scrollToTop}
       />
 
@@ -250,7 +267,12 @@ export default function App() {
             <StatsBand />
             <AsciiDissolve direction="dark-to-light" />
             <ModuleList onSelectProduct={setSelectedProduct} />
-            <Pipeline onSelectProductById={handleSelectProductById} />
+            <AsciiDissolve direction="light-to-dark" />
+            <Pipeline
+              onSelectProductById={handleSelectProductById}
+              onScrollToY={scrollToY}
+            />
+            <AsciiDissolve direction="dark-to-light" />
             <ProductPanel
               onSelectProductById={handleSelectProductById}
               onNavigate={(target) => navigate(target)}
@@ -258,9 +280,10 @@ export default function App() {
             <ENoteSection onOpenFullENote={() => navigate('/e-note')} />
             <AsciiDissolve direction="light-to-dark" />
             <Terminal />
-            <Quotes />
+            <AsciiDissolve direction="dark-to-light" />
             <PricingTicket onScheduleEdition={handleRequestDemoForProduct} />
             <Faq />
+            <AsciiDissolve direction="light-to-dark" />
             <ContactForm preselectedProduct={preselectedInquiryProduct} />
           </>
         ) : route === '/e-note' ? (

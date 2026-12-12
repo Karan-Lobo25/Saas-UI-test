@@ -11,7 +11,6 @@
     font-family: var(--font-sans);
     background-color: var(--paper);
     color: var(--ink);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -48,6 +47,21 @@
 
 .text-balance {
   text-wrap: balance;
+}
+
+.section-rhythm {
+  padding-top: var(--section-pad-y);
+  padding-bottom: var(--section-pad-y);
+}
+
+/* Hide scrollbars cleanly for custom-controlled snap carousels */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Unified micro-interactions */
@@ -95,7 +109,7 @@
   animation: drp-crossfade var(--dur-base) var(--ease-out) both;
 }
 
-/* Subtle horizontal announcement ticker */
+/* Seamless 2-track announcement ticker */
 @keyframes drp-ticker {
   0% {
     transform: translate3d(0, 0, 0);
@@ -108,30 +122,34 @@
 .animate-drp-ticker {
   display: flex;
   width: max-content;
-  animation: drp-ticker 38s linear infinite;
+  animation: drp-ticker 36s linear infinite;
 }
 
 .animate-drp-ticker:hover {
   animation-play-state: paused;
 }
 
-/* Blinking monochrome terminal/quote caret */
-@keyframes drp-caret {
-  0%,
-  49% {
-    opacity: 1;
+/* Transient 600ms boundary dissolve pulse */
+@keyframes drp-boundary-dissolve {
+  0% {
+    opacity: 0;
+    transform: translate3d(-4%, 0, 0);
   }
-  50%,
+  28% {
+    opacity: 0.9;
+    transform: translate3d(0, 0, 0);
+  }
   100% {
     opacity: 0;
+    transform: translate3d(4%, 0, 0);
   }
 }
 
-.animate-drp-caret {
-  animation: drp-caret 1.05s steps(1, end) infinite;
+.animate-boundary-dissolve {
+  animation: drp-boundary-dissolve 600ms var(--ease-out) forwards;
 }
 
-/* Pulsing teal live telemetry dot */
+/* Pulsing teal live indicator for telemetry badges only */
 @keyframes drp-pulse-dot {
   0%,
   100% {
@@ -148,39 +166,23 @@
   animation: drp-pulse-dot 1.8s ease-in-out infinite;
 }
 
-/* Dither / halftone image treatment that resolves to full clarity on hover */
-.halftone-surface {
+/* Consistent monochrome gallery grade that resolves to natural colour on hover only */
+.mono-gallery-frame {
   position: relative;
   overflow: hidden;
 }
 
-.halftone-surface img {
-  filter: grayscale(100%) contrast(124%) brightness(92%);
+.mono-gallery-frame img {
+  filter: grayscale(100%) contrast(108%) brightness(96%);
   transition:
-    filter var(--dur-slow) var(--ease-out),
-    transform var(--dur-slow) var(--ease-out);
+    filter 450ms var(--ease-out),
+    transform 450ms var(--ease-out);
 }
 
-.halftone-surface::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(20, 20, 20, 0.42) 1px, transparent 1px);
-  background-size: 4px 4px;
-  opacity: 0.55;
-  transition: opacity var(--dur-slow) var(--ease-out);
-}
-
-.halftone-surface:hover img,
-.halftone-surface:focus-within img {
-  filter: grayscale(0%) contrast(102%) brightness(100%);
+.mono-gallery-frame:hover img,
+.mono-gallery-frame:focus-within img {
+  filter: grayscale(0%) contrast(100%) brightness(100%);
   transform: scale(1.015);
-}
-
-.halftone-surface:hover::after,
-.halftone-surface:focus-within::after {
-  opacity: 0;
 }
 
 /* Animated left-to-right underline for links */
@@ -225,9 +227,9 @@ html.lenis body {
   }
 
   .animate-drp-ticker,
-  .animate-drp-caret,
   .animate-drp-live,
-  .animate-crossfade {
+  .animate-crossfade,
+  .animate-boundary-dissolve {
     animation: none !important;
   }
 
@@ -237,8 +239,7 @@ html.lenis body {
     transform: none !important;
   }
 
-  .halftone-surface img,
-  .halftone-surface::after,
+  .mono-gallery-frame img,
   .link-editorial::after {
     transition: opacity var(--dur-fast) linear !important;
     transform: none !important;

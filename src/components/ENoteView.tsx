@@ -44,7 +44,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
     <div ref={containerRef} className="bg-[var(--paper)] text-[var(--ink)]">
       {/* Hardware Hero in calm E Ink Paper aesthetic */}
       <section className="relative border-b border-[#16161A]/12 pb-16 pt-24 lg:pb-24 lg:pt-28">
-        <div className="mx-auto max-w-[1280px] px-6">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
           <button
             type="button"
             onClick={onBackToSoftware}
@@ -191,7 +191,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
 
       {/* Interactive Kloud Note Canvas & Mask Privacy Sandbox */}
       <section data-reveal className="border-b border-[#16161A]/12 bg-[#ECE8DD] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1280px] px-6">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
           <div className="flex flex-col justify-between gap-4 pb-8 lg:flex-row lg:items-end">
             <div>
               <p className="font-mono text-xs text-[#2F5FE0]">
@@ -217,7 +217,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
 
       {/* Hardware Specifications Matrix & Kloud Note Capabilities */}
       <section className="py-16 lg:py-24">
-        <div className="mx-auto max-w-[1280px] px-6">
+        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div data-reveal className="lg:col-span-5">
               <p className="font-mono text-xs text-[#2F5FE0]">
