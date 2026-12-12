@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DEPLOYMENT_EDITIONS,
+  PLATFORM_FAQS,
+  SHOWCASE_PANELS,
   SOFTWARE_PRODUCTS,
+  TERMINAL_FILES,
+  filterByMonoTab,
   filterSoftwareProducts,
   getCategoryCounts,
   parsePortalRoute,
   validateInquiryForm,
 } from './catalog';
-import {
-  angleForIndex,
-  computeEffectiveDialSize,
-  nearestIndexFromRotation,
-  normalizeDegrees,
-} from '../components/ds/RoundaboutDial';
 import { buildCommandItems, filterCommandItems } from '../components/ds/CommandPalette';
 import { nextFocusTrapIndex } from '../components/ds/focusTrap';
 
@@ -77,16 +76,6 @@ test('validateInquiryForm catches missing or malformed fields and passes valid p
   assert.deepEqual(valid, {});
 });
 
-test('RoundaboutDial radial math maps angles and nearest indices accurately', () => {
-  assert.equal(angleForIndex(0, 8), 0);
-  assert.equal(angleForIndex(2, 8), 90);
-  assert.equal(normalizeDegrees(-45), 315);
-  assert.equal(nearestIndexFromRotation(0, 8), 0);
-  assert.equal(nearestIndexFromRotation(-90, 8), 2);
-  assert.equal(nearestIndexFromRotation(-225, 8), 5);
-  assert.equal(nearestIndexFromRotation(45, 8), 7);
-});
-
 test('CommandPalette builder & fuzzy filter find products, hardware, and theme toggle', () => {
   const items = buildCommandItems('dark');
   assert.ok(items.length >= 12);
@@ -97,7 +86,7 @@ test('CommandPalette builder & fuzzy filter find products, hardware, and theme t
   const srtMatches = filterCommandItems(items, 'Inprinting');
   assert.ok(srtMatches.some((i) => i.id === 'product:inprinting'));
 
-  const themeMatches = filterCommandItems(items, 'light');
+  const themeMatches = filterCommandItems(items, 'paper');
   assert.ok(themeMatches.some((i) => i.id === 'system:toggle-theme'));
 });
 
@@ -109,10 +98,15 @@ test('focusTrap helper wraps Tab forward and backward across focusable bounds', 
   assert.equal(nextFocusTrapIndex(0, 0, false), -1);
 });
 
-test('computeEffectiveDialSize clamps dial size for narrow mobile viewports without overflowing', () => {
-  assert.equal(computeEffectiveDialSize(360, 312), 304);
-  assert.equal(computeEffectiveDialSize(360, 480), 360);
-  assert.equal(computeEffectiveDialSize(360, 200), 240);
-  assert.equal(computeEffectiveDialSize(360, undefined), 360);
-});
+test('filterByMonoTab and editorial datasets align strictly with DRPulse 360 catalog', () => {
+  assert.equal(filterByMonoTab(SOFTWARE_PRODUCTS, 'ALL', '').length, 8);
+  assert.equal(filterByMonoTab(SOFTWARE_PRODUCTS, 'AI', '').length, 4);
+  assert.equal(filterByMonoTab(SOFTWARE_PRODUCTS, 'MEDIA', '').length, 3);
+  assert.equal(filterByMonoTab(SOFTWARE_PRODUCTS, 'DIGITAL', '').length, 1);
 
+  assert.equal(SHOWCASE_PANELS.length, 4);
+  assert.equal(TERMINAL_FILES.length, 5);
+  assert.equal(DEPLOYMENT_EDITIONS.length, 2);
+  assert.equal(PLATFORM_FAQS.length, 5);
+  assert.ok(PLATFORM_FAQS.every((faq, idx) => faq.index === `00${idx + 1}`));
+});

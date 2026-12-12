@@ -366,6 +366,294 @@ export const DKAGAZ_AVAILABILITY = {
   amazonUrl: 'https://www.amazon.sg/d-Kagaz-10-3-Notebook-Reader-touchscreen/dp/B0BVG3NWNZ',
 };
 
+export type MonoFilterTab = 'ALL' | 'AI' | 'MEDIA' | 'DIGITAL';
+
+export interface ShowcasePanelItem {
+  id: string;
+  index: string;
+  name: string;
+  year: string;
+  category: string;
+  image: string;
+  alt: string;
+  productId?: string;
+  routeTarget?: PortalRoute;
+}
+
+export interface TerminalFileEntry {
+  id: string;
+  filename: string;
+  moduleIndex: string;
+  title: string;
+  stack: string[];
+  protocol: string;
+  lines: string[];
+}
+
+export interface ProofStatement {
+  id: string;
+  index: string;
+  quote: string;
+  context: string;
+  metric: string;
+}
+
+export interface DeploymentEdition {
+  id: 'cloud' | 'edge';
+  tabLabel: string;
+  code: string;
+  headline: string;
+  pricingModel: string;
+  summary: string;
+  checklist: Array<{ index: string; text: string }>;
+  primaryCta: string;
+  secondaryCta: string;
+  secondaryHref?: string;
+}
+
+export interface FaqItem {
+  id: string;
+  index: string;
+  question: string;
+  answer: string;
+}
+
+export const SHOWCASE_PANELS: ShowcasePanelItem[] = [
+  {
+    id: 'panel-broadcast-core',
+    index: '001',
+    name: 'SUBTITLE MANAGEMENT & SRT STUDIO',
+    year: '2026',
+    category: 'MEDIA & SUBTITLES',
+    image: ASSETS.heroBroadcast,
+    alt: 'Digital Roundabout broadcast automation and subtitle quality control room',
+    productId: 'subtitle-management',
+  },
+  {
+    id: 'panel-inprinting',
+    index: '002',
+    name: 'INPRINTING REGIONAL AD RECONSTRUCTION',
+    year: '2026',
+    category: 'AI & AUTOMATION',
+    image: ASSETS.inprintingArena,
+    alt: 'AI video inpainting studio replacing regional broadcast L-band graphics',
+    productId: 'inprinting',
+  },
+  {
+    id: 'panel-ebox',
+    index: '003',
+    name: 'EBOX 3-IN-1 AFFILIATE EDGE UNIT',
+    year: '2026',
+    category: 'DIGITAL MEDIA',
+    image: ASSETS.eboxHardware,
+    alt: 'EBox 3-in-1 broadcast edge playout and watermark insertion appliance',
+    productId: 'localised-revenue',
+  },
+  {
+    id: 'panel-dkagaz',
+    index: '004',
+    name: 'D-KAGAZ 10.3" MOBIUS E-NOTE',
+    year: '2026',
+    category: 'E-INK HARDWARE',
+    image: ASSETS.dKagazTablet,
+    alt: 'd-Kagaz 10.3-inch Mobius E Ink digital paper tablet and battery-free Wacom stylus',
+    routeTarget: '/e-note',
+  },
+];
+
+export const TERMINAL_FILES: TerminalFileEntry[] = [
+  {
+    id: 'subtitles',
+    filename: '001_subtitle_mgmt.ts',
+    moduleIndex: '001',
+    title: 'Multi-Tenant Subtitle Pipeline',
+    stack: ['Next.js 16', 'Express.js', 'Prisma ORM', 'PostgreSQL', 'Tailwind CSS v4', 'TanStack Query', 'Plyr'],
+    protocol: 'SRT / VTT / EBU-STL / TTML / PDF',
+    lines: [
+      'intake.importCSV({ bulkTitles: true, tenantIsolated: true });',
+      'assign.dispatch({ activeSubtitlers: "100+", qcRule: "14-16 CPS" });',
+      'deliver.exportCatalog({ formats: ["SRT", "VTT", "STL"], hoursProcessed: "50K+" });',
+    ],
+  },
+  {
+    id: 'demucs',
+    filename: '002_music_demucs.py',
+    moduleIndex: '002',
+    title: '1-Shot Audio Stem Isolation',
+    stack: ['Python FastAPI', 'Demucs', 'PyTorch', 'FFmpeg', 'React 19', 'Redis Queue'],
+    protocol: '6-Stem Separation & Cue Sheet Export',
+    lines: [
+      'stems = demucs.separate(mix_audio, mode="1-shot-segregation")',
+      'cue_sheet.detect_rights_holders(assets_processed="10K+")',
+      'render.swap_unlicensed(target="owned_library", keep_dialogue=True)',
+    ],
+  },
+  {
+    id: 'inpaint',
+    filename: '004_video_inprint.py',
+    moduleIndex: '004',
+    title: 'Distributed Regional Video Inpainting',
+    stack: ['Python', 'OpenCV', 'PyTorch', 'FastAPI', 'React'],
+    protocol: '20+ Distributed GPU Nodes',
+    lines: [
+      'mask = opencv.detect_overlay(frame, targets=["logo", "l-band", "banner"])',
+      'clean_plate = pytorch.reconstruct_background(frame, mask, seamless=True)',
+      'cluster.render_regional_masters(nodes="20+", hours="5,000+")',
+    ],
+  },
+  {
+    id: 'srt',
+    filename: '006_srt_fleet.ts',
+    moduleIndex: '006',
+    title: 'Live SRT Affiliate Distribution & OTA',
+    stack: ['SRT', 'Express.js', 'PostgreSQL', 'React'],
+    protocol: 'Secure Reliable Transport · RBAC',
+    lines: [
+      'srtFleet.streamChannels({ channels: "12+", dropOffPoints: "2,000+" });',
+      'otaManager.pushEdgeFirmware({ scope: "all-affiliates", rbac: true });',
+      'telemetry.assertUptime({ measured: "99.999%", auditLog: "immutable" });',
+    ],
+  },
+  {
+    id: 'ebox',
+    filename: '007_ebox_edge.c',
+    moduleIndex: '007',
+    title: 'EBox Watermark & Fingerprint Replacement',
+    stack: ['AI Fingerprinting', 'Embedded Watermark', 'EBox Edge Device'],
+    protocol: 'Zero SCTE-35 Dependency · 24x7',
+    lines: [
+      'ebox_watch_stream(mode = WATERMARK_AND_FINGERPRINT_24X7);',
+      'if (match_opportunity() && !scte35_required) {',
+      '  ebox_cutin_local_inventory(swap = AD_OR_LONG_FORM);',
+      '}',
+    ],
+  },
+];
+
+export const PROOF_STATEMENTS: ProofStatement[] = [
+  {
+    id: 'proof-01',
+    index: '001',
+    quote: 'Every title, every language, one workflow—50K+ broadcast hours processed across 20+ subtitle standards.',
+    context: 'SUBTITLE MANAGEMENT & BROWSER QC STUDIO',
+    metric: '100+ ACTIVE SUBTITLERS',
+  },
+  {
+    id: 'proof-02',
+    index: '002',
+    quote: 'Sell the same ad break in every city without waiting on SCTE-35 triggers, driven by 24x7 AI watermarking.',
+    context: 'EBOX 3-IN-1 AFFILIATE EDGE APPLIANCE',
+    metric: '2,000+ DROP-OFF POINTS',
+  },
+  {
+    id: 'proof-03',
+    index: '003',
+    quote: 'Isolate music from dialogue in one pass and rebuild on-screen backgrounds cleanly across 20+ global servers.',
+    context: 'AI STEM SEPARATION & VIDEO INPRINTING',
+    metric: '10K+ AUDIO · 5,000+ VIDEO HRS',
+  },
+  {
+    id: 'proof-04',
+    index: '004',
+    quote: '99.999% SRT delivery uptime paired with glare-free Mobius E Ink hardware engineered for four-week endurance.',
+    context: 'SRT FLEET MONITORING & D-KAGAZ E-NOTE',
+    metric: '4,096 PRESSURE LEVELS · <400 G',
+  },
+];
+
+export const DEPLOYMENT_EDITIONS: DeploymentEdition[] = [
+  {
+    id: 'cloud',
+    tabLabel: '01 / CLOUD SAAS CLUSTER',
+    code: 'EDITION 01',
+    headline: 'Multi-Tenant Cloud Suite',
+    pricingModel: 'Dedicated Client Instance · Isolated Data',
+    summary:
+      'Deploy Subtitle Management, Subtitle Studio, AI Music Replacement, Character Metadata, and Inprinting clusters with per-tenant isolation.',
+    checklist: [
+      { index: '01', text: 'Dedicated multi-tenant portal per broadcaster with role-based workspaces' },
+      { index: '02', text: 'Bulk Excel/CSV catalog intake and 20+ subtitle delivery formats (SRT, VTT, STL)' },
+      { index: '03', text: '20+ distributed GPU Inprinting servers & automated Demucs stem clearing' },
+      { index: '04', text: 'Instant SSO evaluation links across subtitledemo, subtitlestudio & metadata' },
+      { index: '05', text: 'Full activity audit trails and WebSocket live browser QC synchronization' },
+    ],
+    primaryCta: 'Schedule Cloud Demo',
+    secondaryCta: 'Launch Live Subtitle Portal',
+    secondaryHref: 'https://subtitledemo.drmonitoring.com',
+  },
+  {
+    id: 'edge',
+    tabLabel: '02 / EBOX EDGE + HARDWARE',
+    code: 'EDITION 02',
+    headline: 'Per-Station Edge & d-Kagaz Fleet',
+    pricingModel: 'Pay-As-You-Grow Per Affiliate Station',
+    summary:
+      'Pair SRT Delivery & Monitoring with 3-in-1 EBox units for regional ad replacement—or equip executive and production teams with d-Kagaz tablets.',
+    checklist: [
+      { index: '01', text: 'Pay-as-you-grow licensing per station with zero existing workflow disruption' },
+      { index: '02', text: 'Zero SCTE-35 dependency via embedded DRPL watermarking and 24x7 AI matching' },
+      { index: '03', text: '3-in-1 EBox: local ad insertion, contextual cut-ins & long-form replacement' },
+      { index: '04', text: 'Over-the-air (OTA) firmware updates across 2,000+ affiliate drop-off points' },
+      { index: '05', text: 'd-Kagaz 10.3" Mobius E Ink hardware (<400 g, 4,000 mAh, >4-week battery)' },
+    ],
+    primaryCta: 'Request Station Quote',
+    secondaryCta: 'Explore Digital Media',
+    secondaryHref: 'https://digital-roundabout.com/digital-media',
+  },
+];
+
+export const PLATFORM_FAQS: FaqItem[] = [
+  {
+    id: 'faq-01',
+    index: '001',
+    question: 'Does Localised Revenue Generation require SCTE-35 triggers in the broadcast feed?',
+    answer:
+      'No. Using DRPL embedded watermarking and 24x7 AI fingerprinting paired with the EBox edge device, affiliates can swap national ads or long-form programming cleanly without SCTE-35 markers.',
+  },
+  {
+    id: 'faq-02',
+    index: '002',
+    question: 'Which subtitle formats and QC controls are built into Subtitle Management and Studio?',
+    answer:
+      'Both tools export over 20 industry formats including SRT, VTT, EBU-STL, TTML, and PDF. Subtitle Studio pairs waveform-aligned cue editing with real-time reading speed (CPS) validation and multi-user sign-off directly in the browser.',
+  },
+  {
+    id: 'faq-03',
+    index: '003',
+    question: 'How is client content isolated across Digital Roundabout cloud portals?',
+    answer:
+      'Subtitle Management and SRT Delivery run on multi-tenant architectures providing dedicated, isolated instances, role-based access control (managers, team leaders, operators, and subtitlers), and complete feed audit logs.',
+  },
+  {
+    id: 'faq-04',
+    index: '004',
+    question: 'What makes the d-Kagaz E Ink display different from glass tablets?',
+    answer:
+      'd-Kagaz uses a 10.3-inch plastic Mobius TFT E Ink panel with zero fragile glass, keeping weight under 400 g. Combined with bi-stable power draw and a 4,000 mAh battery, it runs over four weeks per charge with a battery-free 4,096-level Wacom stylus.',
+  },
+  {
+    id: 'faq-05',
+    index: '005',
+    question: 'Can we evaluate live DRPulse 360 portals before deploying EBox units on-site?',
+    answer:
+      'Yes. You can generate instant demo sessions from any module in the catalog or open live portals at subtitledemo.drmonitoring.com, subtitlestudio.drmonitoring.com/studio, metadata.drmonitoring.com, and srt.drmonitoring.com.',
+  },
+];
+
+export function filterByMonoTab(
+  products: SoftwareProduct[],
+  tab: MonoFilterTab,
+  searchQuery: string,
+): SoftwareProduct[] {
+  const categoryMap: Record<MonoFilterTab, FilterCategory> = {
+    ALL: 'All',
+    AI: 'AI & Automation',
+    MEDIA: 'Media & Subtitles',
+    DIGITAL: 'Digital Media',
+  };
+  return filterSoftwareProducts(products, categoryMap[tab], searchQuery);
+}
+
 export function filterSoftwareProducts(
   products: SoftwareProduct[],
   category: FilterCategory,
@@ -433,3 +721,4 @@ export function validateInquiryForm(input: InquiryFormInput): InquiryValidationE
   }
   return errors;
 }
+

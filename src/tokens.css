@@ -1,88 +1,73 @@
-/* DRPulse 360 — "Signal in the Dark" Design Tokens */
+/* DRPulse 360 — Minimal Editorial & Technical Instrument Design Tokens */
 
+:root {
+  /* Dual Monochrome Surfaces */
+  --paper: #efece6;
+  --paper-alt: #e4e0d8;
+  --void: #141414;
+  --surface-dark: #1a1a1a;
+
+  /* Ink & Bone Text Tokens (WCAG AA+ Checked) */
+  --ink: #141414;
+  --ink-muted: rgba(20, 20, 20, 0.72);
+  --ink-subtle: rgba(20, 20, 20, 0.56);
+
+  --bone: #efece6;
+  --bone-muted: rgba(239, 236, 230, 0.72);
+  --bone-subtle: rgba(239, 236, 230, 0.56);
+
+  /* Single Surgical Brand Accent */
+  --accent: #2ef2c0;
+  --accent-ink: #0b1915;
+  --accent-accessible-light: #0a7b5e;
+
+  /* 1px Hairline Borders (~12% opacity) */
+  --hairline-light: rgba(20, 20, 20, 0.13);
+  --hairline-light-strong: rgba(20, 20, 20, 0.28);
+  --hairline-dark: rgba(239, 236, 230, 0.12);
+  --hairline-dark-strong: rgba(239, 236, 230, 0.28);
+
+  /* Type Scale */
+  --text-mono: 0.75rem; /* 12px */
+  --text-body: 0.9375rem; /* 15px */
+  --text-lead: 1.125rem; /* 18px */
+  --text-h3: clamp(1.25rem, 1.8vw, 1.625rem);
+  --text-h2: clamp(2rem, 3.8vw, 3.375rem);
+  --text-hero: clamp(2.75rem, 5.6vw, 4.75rem);
+
+  /* Spacing & Grid */
+  --container-max: 1440px;
+  --gutter-mobile: 20px;
+  --gutter-desktop: 32px;
+  --section-pad-y: clamp(96px, 11vw, 180px);
+
+  /* Flat Technical Radii (2px - 6px max, zero shadows) */
+  --radius-panel: 2px;
+  --radius-btn: 4px;
+  --radius-pill: 6px;
+
+  /* Motion Timing */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur-reveal: 720ms;
+}
+
+/* Optional Light/Dark Compatibility Aliases for Shared Components */
 :root,
 [data-theme='dark'] {
-  /* Core Surfaces (60-30-10 Proportion) */
-  --void: #04060d;
-  --abyss: #0a0f1f;
-  --indigo: #141b34;
-  --line: rgba(180, 200, 255, 0.1);
-  --line-strong: rgba(180, 200, 255, 0.22);
-
-  /* Signal Spectrum & Complementary Accents */
-  --pulse: #2ef2d0;
-  --pulse-ink: #041310;
-  --cobalt: #4c7dff;
-  --ion: #8a7cff;
-  --ember: #ff8a3d;
-  --ember-ink: #1b0b02;
-
-  /* Text Tokens (WCAG AA Checked) */
-  --text-hi: #eef2ff;
-  --text-lo: #8e97b5;
-
-  /* Paper / Ink (d-Kagaz E-Note Mode) */
-  --paper: #f4f1ea;
-  --paper-elevated: #ece8de;
-  --ink: #16161a;
-  --ink-lo: #52525c;
-
-  /* Signature Signal Spectrum Gradient */
-  --signal-spectrum: linear-gradient(120deg, #2ef2d0 0%, #4c7dff 55%, #8a7cff 100%);
-
-  /* Liquid Glass Materials */
-  --glass-bg-1: rgba(20, 27, 52, 0.42);
-  --glass-bg-2: rgba(20, 27, 52, 0.54);
-  --glass-bg-3: rgba(14, 19, 38, 0.78);
-  --glass-blur-1: 16px;
-  --glass-blur-2: 24px;
-  --glass-blur-3: 32px;
-  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  --glass-rim: rgba(180, 200, 255, 0.18);
-
-  /* Radii & Spacing Scale */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.125rem;
-  --radius-xl: 1.5rem;
-  --radius-pill: 9999px;
-
-  /* Elevation Shadows */
-  --shadow-glass: 0 20px 48px -18px rgba(2, 4, 10, 0.72);
-  --shadow-ember: 0 10px 30px -8px rgba(255, 138, 61, 0.35);
-
-  /* Motion Physics */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
-  --ease-signal: var(--ease-out);
-  --dur-micro: 160ms;
-  --dur-section: 380ms;
+  --bg-primary: var(--void);
+  --bg-elevated: var(--surface-dark);
+  --fg-primary: var(--bone);
+  --fg-muted: var(--bone-muted);
+  --border-hairline: var(--hairline-dark);
+  --border-hairline-strong: var(--hairline-dark-strong);
 }
 
 [data-theme='light'] {
-  --void: #f5f7fc;
-  --abyss: #ebeff9;
-  --indigo: #ffffff;
-  --line: rgba(16, 26, 56, 0.12);
-  --line-strong: rgba(16, 26, 56, 0.24);
-
-  /* Darkened ~15% for AA contrast on #F5F7FC */
-  --pulse: #0fbfa3;
-  --pulse-ink: #ffffff;
-  --cobalt: #2f5fe0;
-  --ion: #6c5ce7;
-  --ember: #d96218;
-  --ember-ink: #ffffff;
-
-  --text-hi: #0f1526;
-  --text-lo: #4b5575;
-
-  --glass-bg-1: rgba(255, 255, 255, 0.62);
-  --glass-bg-2: rgba(255, 255, 255, 0.72);
-  --glass-bg-3: rgba(255, 255, 255, 0.88);
-  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-rim: rgba(47, 95, 224, 0.18);
-  --shadow-glass: 0 18px 42px -18px rgba(15, 21, 38, 0.16);
-  --shadow-ember: 0 10px 26px -8px rgba(217, 98, 24, 0.28);
+  --bg-primary: var(--paper);
+  --bg-elevated: var(--paper-alt);
+  --fg-primary: var(--ink);
+  --fg-muted: var(--ink-muted);
+  --border-hairline: var(--hairline-light);
+  --border-hairline-strong: var(--hairline-light-strong);
 }

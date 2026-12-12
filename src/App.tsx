@@ -1,24 +1,32 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import {
   PortalRoute,
   SOFTWARE_PRODUCTS,
   SoftwareProduct,
   parsePortalRoute,
 } from './data/catalog';
-import { ArchitecturePipelineSection } from './components/ArchitecturePipelineSection';
-import { ContactSection } from './components/ContactSection';
-import { ENoteSpotlightBanner } from './components/ENoteSpotlightBanner';
-import { Footer } from './components/Footer';
-import { Header } from './components/Header';
-import { HeroSection } from './components/HeroSection';
-import { BrandArchitectureStrip } from './components/Logos';
 import { ProductModal } from './components/ProductModal';
-import { RoundaboutSection } from './components/RoundaboutSection';
-import { SoftwareCatalogSection } from './components/SoftwareCatalogSection';
 import { CommandPalette } from './components/ds/CommandPalette';
-import { LiquidGlassFilters } from './components/ds/LiquidGlass';
-import { PulseDivider } from './components/ds/PulseDivider';
+import { AsciiDissolve } from './components/editorial/AsciiDissolve';
+import { ContactForm } from './components/editorial/ContactForm';
+import { CursorChip } from './components/editorial/CursorChip';
+import { ENoteSection } from './components/editorial/ENoteSection';
+import { Faq } from './components/editorial/Faq';
+import { Footer } from './components/editorial/Footer';
+import { Hero } from './components/editorial/Hero';
+import { ModuleList } from './components/editorial/ModuleList';
+import { Nav } from './components/editorial/Nav';
+import { Pipeline } from './components/editorial/Pipeline';
+import { PricingTicket } from './components/editorial/PricingTicket';
+import { ProductPanel } from './components/editorial/ProductPanel';
+import { Quotes } from './components/editorial/Quotes';
+import { StatsBand } from './components/editorial/StatsBand';
+import { Terminal } from './components/editorial/Terminal';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ENoteView = lazy(() =>
   import('./components/ENoteView').then((mod) => ({ default: mod.ENoteView })),
@@ -36,15 +44,40 @@ export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [selectedProduct, setSelectedProduct] = useState<SoftwareProduct | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [irisTransition, setIrisTransition] = useState(false);
   const [preselectedInquiryProduct, setPreselectedInquiryProduct] = useState<string>(
     'DRPulse 360 Full Platform',
   );
-  const reduceMotion = useReducedMotion();
+  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Lenis smooth scroll synced cleanly with GSAP ScrollTrigger
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on('scroll', ScrollTrigger.update);
+
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -67,10 +100,6 @@ export default function App() {
   const navigate = (nextRoute: PortalRoute, sectionId?: string) => {
     const changingRoute = nextRoute !== route;
     if (changingRoute) {
-      if (!reduceMotion) {
-        setIrisTransition(true);
-        window.setTimeout(() => setIrisTransition(false), 320);
-      }
       window.history.pushState({}, '', nextRoute);
       setRoute(nextRoute);
     }
@@ -79,9 +108,16 @@ export default function App() {
       window.setTimeout(() => {
         const element = document.getElementById(sectionId);
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(element, { offset: -24 });
+          } else {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
         }
-      }, 60);
+        ScrollTrigger.refresh();
+      }, 80);
+    } else if (lenisRef.current) {
+      lenisRef.current.scrollTo(0);
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -89,10 +125,7 @@ export default function App() {
 
   const handleRequestDemoForProduct = (productName: string) => {
     setPreselectedInquiryProduct(productName);
-    const contactEl = document.getElementById('contact');
-    if (contactEl) {
-      contactEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    navigate(route, 'contact');
   };
 
   const handleSelectProductById = (productId: string) => {
@@ -107,73 +140,69 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[var(--void)] text-[var(--text-hi)]">
-      {/* Root SVG refraction filter defs */}
-      <LiquidGlassFilters />
+    <div className="relative min-h-screen bg-[#EFECE6] text-[#141414]">
+      <CursorChip />
 
-      {/* Roundabout circular iris route wipe */}
-      <AnimatePresence>
-        {irisTransition && !reduceMotion && (
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0.55, scale: 0.25 }}
-            animate={{ opacity: 0, scale: 2.2 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.32, ease: [0.23, 1, 0.32, 1] }}
-            className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
-          >
-            <div className="h-[60vmax] w-[60vmax] rounded-full border-2 border-[var(--pulse)]/60 shadow-[0_0_90px_rgba(46,242,208,0.28)]" />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <Header currentRoute={route} onNavigate={navigate} />
+      <Nav
+        currentRoute={route}
+        onNavigate={navigate}
+        onOpenQuickIndex={() => setPaletteOpen(true)}
+      />
 
       <main>
         {route === '/' ? (
           <>
-            <HeroSection
-              onExploreSolutions={() => navigate('/', 'solutions')}
+            <Hero
+              onScheduleDemo={() => navigate('/', 'contact')}
+              onExploreSuite={() => navigate('/', 'solutions')}
+              onDiveDeeper={() => navigate('/', 'stats')}
               onNavigate={(target) => navigate(target)}
+            />
+            <AsciiDissolve direction="light-to-dark" />
+            <StatsBand />
+            <AsciiDissolve direction="dark-to-light" />
+            <ModuleList onSelectProduct={setSelectedProduct} />
+            <Pipeline onSelectProductById={handleSelectProductById} />
+            <ProductPanel
               onSelectProductById={handleSelectProductById}
+              onNavigate={(target) => navigate(target)}
             />
-            <BrandArchitectureStrip />
-            <PulseDivider />
-            <RoundaboutSection onSelectProduct={setSelectedProduct} />
-            <PulseDivider />
-            <SoftwareCatalogSection
-              onSelectProduct={setSelectedProduct}
-              onOpenCommandPalette={() => setPaletteOpen(true)}
-            />
-            <PulseDivider />
-            <ArchitecturePipelineSection onSelectProductById={handleSelectProductById} />
-            <ENoteSpotlightBanner onOpenENote={() => navigate('/e-note')} />
+            <ENoteSection onOpenFullENote={() => navigate('/e-note')} />
+            <AsciiDissolve direction="light-to-dark" />
+            <Terminal />
+            <Quotes />
+            <PricingTicket onScheduleEdition={handleRequestDemoForProduct} />
+            <Faq />
+            <ContactForm preselectedProduct={preselectedInquiryProduct} />
           </>
         ) : route === '/e-note' ? (
-          <Suspense
-            fallback={
-              <div className="min-h-[75vh] bg-[var(--paper)] px-6 py-16">
-                <div className="mx-auto max-w-[1280px] animate-pulse space-y-4">
-                  <div className="h-6 w-48 rounded bg-[#16161A]/10" />
-                  <div className="h-12 w-2/3 rounded bg-[#16161A]/10" />
-                  <div className="h-[360px] w-full rounded-2xl bg-[#16161A]/8" />
+          <>
+            <Suspense
+              fallback={
+                <div className="min-h-[75vh] bg-[#EFECE6] px-6 py-32">
+                  <div className="mx-auto max-w-[1440px] animate-pulse space-y-4">
+                    <div className="h-5 w-48 rounded-[2px] bg-[#141414]/10" />
+                    <div className="h-12 w-2/3 rounded-[2px] bg-[#141414]/10" />
+                    <div className="h-[360px] w-full rounded-[2px] bg-[#141414]/8" />
+                  </div>
                 </div>
-              </div>
-            }
-          >
-            <ENoteView
-              onBackToSoftware={() => navigate('/')}
-              onRequestDemo={handleRequestDemoForProduct}
-            />
-          </Suspense>
+              }
+            >
+              <ENoteView
+                onBackToSoftware={() => navigate('/')}
+                onRequestDemo={handleRequestDemoForProduct}
+              />
+            </Suspense>
+            <ContactForm preselectedProduct={preselectedInquiryProduct} />
+          </>
         ) : (
           <Suspense
             fallback={
-              <div className="min-h-[75vh] bg-[var(--void)] px-6 py-16">
-                <div className="mx-auto max-w-[1280px] animate-pulse space-y-4">
-                  <div className="h-6 w-48 rounded bg-white/10" />
-                  <div className="h-12 w-2/3 rounded bg-white/10" />
-                  <div className="h-[360px] w-full rounded-2xl bg-white/5" />
+              <div className="min-h-[75vh] bg-[#141414] px-6 py-32">
+                <div className="mx-auto max-w-[1440px] animate-pulse space-y-4">
+                  <div className="h-5 w-48 rounded-[2px] bg-[#EFECE6]/10" />
+                  <div className="h-12 w-2/3 rounded-[2px] bg-[#EFECE6]/10" />
+                  <div className="h-[360px] w-full rounded-[2px] bg-[#EFECE6]/6" />
                 </div>
               </div>
             }
@@ -186,8 +215,6 @@ export default function App() {
             />
           </Suspense>
         )}
-
-        <ContactSection preselectedProduct={preselectedInquiryProduct} />
       </main>
 
       <Footer onNavigate={navigate} />

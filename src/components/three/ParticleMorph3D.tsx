@@ -22,15 +22,14 @@ const MORPH_VERTEX_SHADER = /* glsl */ `
     float t = smoothstep(0.0, 1.0, uBlend);
     vec3 pos = mix(position, aTarget, t);
 
-    // Subtle organic signal drift
     pos.y += sin(uTime * 1.4 + aSeed * 12.0) * 0.03;
     pos.x += cos(uTime * 1.1 + aSeed * 9.0) * 0.015;
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
-    gl_PointSize = clamp(uPointSize * (4.0 / max(-mvPos.z, 1.0)), 1.6, 5.5);
+    gl_PointSize = clamp(uPointSize * (4.0 / max(-mvPos.z, 1.0)), 1.6, 5.2);
     vColor = aColor;
-    vAlpha = 0.7 + 0.3 * sin(uTime * 1.8 + aSeed * 16.0);
+    vAlpha = 0.65 + 0.3 * sin(uTime * 1.8 + aSeed * 16.0);
   }
 `;
 
@@ -42,7 +41,7 @@ const MORPH_FRAGMENT_SHADER = /* glsl */ `
     vec2 uv = gl_PointCoord - 0.5;
     float d = length(uv);
     if (d > 0.5) discard;
-    float glow = smoothstep(0.5, 0.05, d);
+    float glow = smoothstep(0.5, 0.08, d);
     gl_FragColor = vec4(vColor, glow * vAlpha);
   }
 `;
@@ -74,9 +73,9 @@ function buildStageGeometryPositions(count: number): Float32Array[] {
     const barIndex = i % 16;
     const barX = ((barIndex - 7.5) / 7.5) * 1.7;
     const barAmp = 0.45 + Math.abs(Math.sin(barIndex * 0.9)) * 1.15;
-    const barY = (Math.random() - 0.5) * barAmp * 2.0;
+    const barY = (((i * 37) % 100) / 100 - 0.5) * barAmp * 2.0;
     const barZ = (((i % 32) / 32) - 0.5) * 0.4;
-    shapes[2][i * 3] = barX + (Math.random() - 0.5) * 0.06;
+    shapes[2][i * 3] = barX + (((i * 13) % 10) / 10 - 0.5) * 0.06;
     shapes[2][i * 3 + 1] = barY;
     shapes[2][i * 3 + 2] = barZ;
 
@@ -98,25 +97,25 @@ function buildStageGeometryPositions(count: number): Float32Array[] {
     const edgeSeg = i % 6;
     const w = 1.35;
     const h = 1.75;
+    const frac = ((i * 29) % 100) / 100 - 0.5;
     let tx = 0;
     let ty = 0;
-    const tz = (Math.random() - 0.5) * 0.08;
+    const tz = ((((i * 17) % 100) / 100) - 0.5) * 0.08;
     if (edgeSeg === 0) {
-      tx = (Math.random() - 0.5) * w;
+      tx = frac * w;
       ty = h * 0.5;
     } else if (edgeSeg === 1) {
-      tx = (Math.random() - 0.5) * w;
+      tx = frac * w;
       ty = -h * 0.5;
     } else if (edgeSeg === 2) {
       tx = -w * 0.5;
-      ty = (Math.random() - 0.5) * h;
+      ty = frac * h;
     } else if (edgeSeg === 3) {
       tx = w * 0.5;
-      ty = (Math.random() - 0.5) * h;
+      ty = frac * h;
     } else {
-      // Interior E Ink rule lines
       const row = (i % 7) - 3;
-      tx = (Math.random() - 0.5) * (w * 0.78);
+      tx = frac * (w * 0.78);
       ty = row * 0.2;
     }
     shapes[4][i * 3] = tx;
@@ -173,7 +172,7 @@ export function ParticleMorph3D({
     }
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     const width = container.clientWidth || 420;
     const height = container.clientHeight || 300;
     renderer.setSize(width, height);
@@ -189,29 +188,29 @@ export function ParticleMorph3D({
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x04060d);
+    scene.background = new THREE.Color(0x141414);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 40);
     camera.position.set(0, 0.25, 4.4);
 
-    const count = isSoftwareGl ? 1200 : isMobile ? 1800 : 5600;
+    const count = isSoftwareGl ? 1200 : isMobile ? 1800 : 5000;
     const shapeBuffers = buildStageGeometryPositions(count);
 
     const seeds = new Float32Array(count);
     const colors = new Float32Array(count * 3);
-    const c1 = new THREE.Color(0x2ef2d0);
-    const c2 = new THREE.Color(0x4c7dff);
-    const c3 = new THREE.Color(0x8a7cff);
+    const cBone = new THREE.Color(0xefece6);
+    const cMuted = new THREE.Color(0x9a9791);
+    const cTeal = new THREE.Color(0x2ef2c0);
+
     for (let i = 0; i < count; i++) {
-      seeds[i] = Math.random();
-      const mix = new THREE.Color().lerpColors(
-        c1,
-        i % 3 === 0 ? c3 : c2,
-        (i % 100) / 100,
-      );
-      colors[i * 3] = mix.r;
-      colors[i * 3 + 1] = mix.g;
-      colors[i * 3 + 2] = mix.b;
+      seeds[i] = ((i * 73) % 1000) / 1000;
+      const isHighlight = i % 14 === 0;
+      const col = isHighlight
+        ? cTeal
+        : new THREE.Color().lerpColors(cBone, cMuted, (i % 100) / 100);
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
     }
 
     const initialIdx = stageRef.current.targetIndex;
@@ -230,7 +229,7 @@ export function ParticleMorph3D({
       uniforms: {
         uBlend: { value: 1 },
         uTime: { value: 0 },
-        uPointSize: { value: isSoftwareGl ? 3.8 : 3.2 },
+        uPointSize: { value: isSoftwareGl ? 3.5 : 3.0 },
       },
       vertexShader: MORPH_VERTEX_SHADER,
       fragmentShader: MORPH_FRAGMENT_SHADER,
@@ -247,7 +246,6 @@ export function ParticleMorph3D({
 
     stageRef.current.triggerMorph = (nextIdx: number) => {
       if (nextIdx === activeFromIdx && blend >= 0.99) return;
-      // Snap current interpolated coordinates into position attribute, then morph to new shape
       const currentPos = posAttr.array as Float32Array;
       const currentTarget = targetAttr.array as Float32Array;
       const t = blend * blend * (3 - 2 * blend);
@@ -355,7 +353,7 @@ export function ParticleMorph3D({
 
   if (webglFailed) {
     return (
-      <div className="flex h-full min-h-[280px] items-center justify-center rounded-2xl border border-[var(--line-strong)] bg-[#04060D] p-6 text-center text-xs text-[#8E97B5]">
+      <div className="flex h-full min-h-[300px] items-center justify-center rounded-[2px] border border-[#EFECE6]/15 bg-[#141414] p-6 text-center font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]/65">
         {SHAPE_NAMES[stageIndex % 5]} · {stageTitle}
       </div>
     );
@@ -364,15 +362,15 @@ export function ParticleMorph3D({
   return (
     <div
       data-testid="particle-morph-3d"
-      className="relative h-full min-h-[290px] w-full overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[#04060D]"
+      className="relative h-full min-h-[310px] w-full overflow-hidden rounded-[2px] border border-[#EFECE6]/15 bg-[#141414]"
     >
-      <div ref={mountRef} className="h-full min-h-[290px] w-full" />
+      <div ref={mountRef} className="h-full min-h-[310px] w-full" />
 
-      <div className="liquid-glass-solid pointer-events-none absolute left-3.5 top-3.5 rounded-xl px-3 py-2">
-        <div className="font-mono text-[10px] tracking-[0.14em] text-[var(--pulse)]">
-          SIGNAL MORPH · {SHAPE_NAMES[stageIndex % 5].toUpperCase()}
+      <div className="pointer-events-none absolute left-3.5 top-3.5 rounded-[2px] border border-[#EFECE6]/15 bg-[#141414]/92 px-3 py-2">
+        <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#2EF2C0]">
+          SIGNAL MORPH · {SHAPE_NAMES[stageIndex % 5]}
         </div>
-        <div className="mt-0.5 text-xs font-medium text-[#EEF2FF]">
+        <div className="mt-0.5 text-xs font-medium text-[#EFECE6]">
           {stageTitle} · {stageProtocol}
         </div>
       </div>

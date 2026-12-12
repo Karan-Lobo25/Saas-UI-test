@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PortalRoute, SOFTWARE_PRODUCTS, SoftwareProduct } from '../../data/catalog';
-import { LiquidGlass } from './LiquidGlass';
 import { trapModalKeyDown } from './focusTrap';
 
 export interface CommandItem {
@@ -31,15 +30,15 @@ export function buildCommandItems(theme: 'dark' | 'light'): CommandItem[] {
     title: `${product.index} · ${product.name}`,
     subtitle: `${product.category} · ${product.metrics[0]?.value ?? ''} ${product.metrics[0]?.label ?? ''}`,
     keywords: `${product.name} ${product.category} ${product.tagline} ${product.techStack.join(' ')}`,
-    shortcut: 'Inspect',
+    shortcut: 'OPEN',
   }));
 
   const routeItems: CommandItem[] = [
     {
       id: 'route:/',
       group: 'Workspace & Hardware',
-      title: 'DRPulse 360 Control Room',
-      subtitle: 'Software Solutions, Roundabout Dial, and Unified Architecture',
+      title: 'DRPulse 360 Overview',
+      subtitle: 'Software Solutions, 5-Stage Pipeline & Technical Specifications',
       keywords: 'home solutions broadcast srt music subtitles hero',
       shortcut: '/',
     },
@@ -54,9 +53,9 @@ export function buildCommandItems(theme: 'dark' | 'light'): CommandItem[] {
     {
       id: 'route:/design-system',
       group: 'Workspace & Hardware',
-      title: 'Signal in the Dark · Design System',
-      subtitle: 'Tokens, Liquid Glass depths, 360 Dial, and interactive component states',
-      keywords: 'design system tokens liquid glass components light dark',
+      title: 'DRPulse 360 Design Specification',
+      subtitle: 'Paper & Obsidian monochrome surfaces, Inter Tight + JetBrains Mono, #2EF2C0',
+      keywords: 'design system tokens components light dark specification',
       shortcut: '/design-system',
     },
     {
@@ -73,13 +72,13 @@ export function buildCommandItems(theme: 'dark' | 'light'): CommandItem[] {
     {
       id: 'system:toggle-theme',
       group: 'System',
-      title: theme === 'dark' ? 'Switch to Signal Light Theme' : 'Switch to Signal Dark Theme',
+      title: theme === 'dark' ? 'Switch Spec Preview to Paper Light' : 'Switch Spec Preview to Obsidian Dark',
       subtitle:
         theme === 'dark'
-          ? 'Preview daylight #F5F7FC surface contrast'
-          : 'Return to Void #04060D night-time broadcast control room',
+          ? 'Preview #EFECE6 warm off-white instrument surface'
+          : 'Return to #141414 near-black obsidian instrument surface',
       keywords: 'theme light dark contrast mode',
-      shortcut: theme === 'dark' ? 'Light' : 'Dark',
+      shortcut: theme === 'dark' ? 'PAPER' : 'OBSIDIAN',
     },
   ];
 
@@ -105,7 +104,7 @@ interface CommandPaletteProps {
 }
 
 /**
- * Global Ctrl/Cmd + K Command Palette rendered in elevation depth-3 Liquid Glass.
+ * Global Ctrl/Cmd + K Command Palette in sharp monochrome #141414 instrument styling.
  */
 export function CommandPalette({
   open,
@@ -224,41 +223,41 @@ export function CommandPalette({
           aria-modal="true"
           aria-label="DRPulse 360 Command Palette"
           initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }}
+          animate={{ opacity: 1, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }}
           exit={
             reduceMotion
               ? undefined
               : { opacity: 0, transition: { duration: 0.13, ease: [0.55, 0, 1, 0.45] } }
           }
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-start justify-center bg-[#141414]/82 px-4 pt-[12vh]"
         >
           <motion.div
             ref={panelRef}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: -6 }}
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.98, y: -6 }}
             animate={
               reduceMotion
                 ? { opacity: 1 }
-                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: [0.23, 1, 0.32, 1] } }
+                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }
             }
             exit={
               reduceMotion
                 ? undefined
                 : {
                     opacity: 0,
-                    scale: 0.96,
+                    scale: 0.98,
                     y: -6,
-                    transition: { duration: 0.135, ease: [0.55, 0, 1, 0.45] },
+                    transition: { duration: 0.13, ease: [0.55, 0, 1, 0.45] },
                   }
             }
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             className="w-full max-w-2xl"
           >
-            <LiquidGlass depth={3} spectrumBorder className="rounded-2xl shadow-2xl">
+            <div className="rounded-[4px] border border-[#EFECE6]/22 bg-[#141414] text-[#EFECE6]">
               {/* Search bar */}
-              <div className="flex items-center gap-3 border-b border-[var(--line)] px-4 py-3.5">
-                <Search className="h-4 w-4 shrink-0 text-[var(--pulse)]" aria-hidden="true" />
+              <div className="flex items-center gap-3 border-b border-[#EFECE6]/14 px-4 py-3.5">
+                <Search className="h-4 w-4 shrink-0 text-[#2EF2C0]" aria-hidden="true" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -266,9 +265,9 @@ export function CommandPalette({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Jump to module, d-Kagaz, Design System, or action..."
                   aria-label="Search commands and products"
-                  className="w-full bg-transparent text-sm text-[var(--text-hi)] placeholder:text-[var(--text-lo)] focus:outline-none"
+                  className="w-full bg-transparent text-sm text-[#EFECE6] placeholder:text-[#EFECE6]/45 focus:outline-none"
                 />
-                <kbd className="rounded border border-[var(--line-strong)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-lo)]">
+                <kbd className="rounded-[2px] border border-[#EFECE6]/20 px-2 py-0.5 font-mono text-[10px] uppercase text-[#EFECE6]/60">
                   ESC
                 </kbd>
               </div>
@@ -276,7 +275,7 @@ export function CommandPalette({
               {/* Results list */}
               <div className="max-h-[55vh] overflow-y-auto p-2">
                 {filtered.length === 0 ? (
-                  <div className="px-4 py-10 text-center text-sm text-[var(--text-lo)]">
+                  <div className="px-4 py-10 text-center font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]/55">
                     No matching modules or actions for &ldquo;{query}&rdquo;.
                   </div>
                 ) : (
@@ -292,31 +291,31 @@ export function CommandPalette({
                             aria-selected={active}
                             onMouseEnter={() => setActiveIndex(idx)}
                             onClick={() => executeItem(item)}
-                            className={`flex w-full items-center justify-between gap-4 rounded-xl px-3.5 py-2.5 text-left transition-colors ${
+                            className={`flex w-full items-center justify-between gap-4 rounded-[2px] border px-3.5 py-2.5 text-left transition-colors ${
                               active
-                                ? 'bg-[var(--pulse)]/14 text-[var(--text-hi)]'
-                                : 'text-[var(--text-hi)] hover:bg-[var(--glass-tint)]'
+                                ? 'border-[#2EF2C0]/55 bg-[#1A1A1A] text-[#EFECE6]'
+                                : 'border-transparent text-[#EFECE6]/85 hover:bg-[#1A1A1A]/60'
                             }`}
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border ${
                                   active
-                                    ? 'border-[var(--pulse)]/60 text-[var(--pulse)]'
-                                    : 'border-[var(--line)] text-[var(--text-lo)]'
+                                    ? 'border-[#2EF2C0]/60 text-[#2EF2C0]'
+                                    : 'border-[#EFECE6]/14 text-[#EFECE6]/60'
                                 }`}
                               >
                                 <Icon className="h-4 w-4" aria-hidden="true" />
                               </span>
                               <div className="min-w-0">
                                 <div className="truncate text-sm font-medium">{item.title}</div>
-                                <div className="truncate text-xs text-[var(--text-lo)]">
+                                <div className="truncate text-xs text-[#EFECE6]/58">
                                   {item.subtitle}
                                 </div>
                               </div>
                             </div>
 
-                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-[var(--text-lo)]">
+                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                               <span>{item.shortcut}</span>
                               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                             </span>
@@ -329,15 +328,15 @@ export function CommandPalette({
               </div>
 
               {/* Footer keyboard hints */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] px-4 py-2.5 font-mono text-[11px] text-[var(--text-lo)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE6]/14 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
                 <div className="flex items-center gap-4">
-                  <span>↑↓ Navigate</span>
-                  <span>↵ Execute</span>
-                  <span>Ctrl/⌘K Toggle</span>
+                  <span>↑↓ NAVIGATE</span>
+                  <span>↵ EXECUTE</span>
+                  <span>CTRL/⌘K TOGGLE</span>
                 </div>
-                <span className="text-[var(--pulse)]">DRPulse 360 Signal Index</span>
+                <span className="text-[#2EF2C0]">DRPULSE 360 INDEX</span>
               </div>
-            </LiquidGlass>
+            </div>
           </motion.div>
         </motion.div>
       )}

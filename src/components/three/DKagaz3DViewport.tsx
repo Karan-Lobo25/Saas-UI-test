@@ -12,6 +12,10 @@ import {
 
 type ScreenPage = 'blueprint' | 'cuesheet' | 'masked';
 
+interface DKagaz3DViewportProps {
+  externalExplosion?: number;
+}
+
 function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
@@ -19,12 +23,12 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    // Paper-matte warm E Ink ivory
-    ctx.fillStyle = page === 'masked' ? '#E2DFD5' : '#F3F1EA';
+    // Paper-matte warm E Ink off-white
+    ctx.fillStyle = page === 'masked' ? '#E4E0D8' : '#EFECE6';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Subtle paper grid
-    ctx.strokeStyle = 'rgba(24, 24, 27, 0.08)';
+    ctx.strokeStyle = 'rgba(20, 20, 20, 0.08)';
     ctx.lineWidth = 1;
     for (let x = 32; x < canvas.width; x += 32) {
       ctx.beginPath();
@@ -40,23 +44,24 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
     }
 
     if (page === 'masked') {
-      ctx.fillStyle = '#52525B';
-      ctx.font = '600 28px sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.font = '500 24px monospace';
       ctx.textAlign = 'center';
-      ctx.fillText('KLOUD NOTE · MASK PRIVACY ACTIVE', canvas.width / 2, canvas.height / 2 - 18);
-      ctx.font = '400 20px sans-serif';
+      ctx.fillText('KLOUD NOTE / MASK PRIVACY ACTIVE', canvas.width / 2, canvas.height / 2 - 18);
+      ctx.font = '400 18px sans-serif';
+      ctx.fillStyle = '#525252';
       ctx.fillText('Hover Wacom Stylus above display to reveal notes', canvas.width / 2, canvas.height / 2 + 24);
     } else if (page === 'blueprint') {
-      ctx.fillStyle = '#18181B';
-      ctx.font = '600 30px sans-serif';
+      ctx.fillStyle = '#141414';
+      ctx.font = '500 28px sans-serif';
       ctx.fillText('d-Kagaz · 10.3" Mobius TFT', 56, 84);
-      ctx.font = '400 20px sans-serif';
-      ctx.fillStyle = '#52525B';
-      ctx.fillText('Kloud Note Architectural Sketch · Zero Glare E Ink', 56, 122);
+      ctx.font = '400 18px monospace';
+      ctx.fillStyle = '#525252';
+      ctx.fillText('KLOUD NOTE CAD LAYER / ZERO GLARE E-INK', 56, 122);
 
       // Architectural elevation drawing
-      ctx.strokeStyle = '#18181B';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(72, 180, 624, 340);
       ctx.strokeRect(120, 230, 240, 240);
       ctx.strokeRect(410, 230, 240, 140);
@@ -66,37 +71,37 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
       ctx.lineTo(696, 180);
       ctx.stroke();
 
-      // Handwritten annotation wave
-      ctx.strokeStyle = '#2563EB';
-      ctx.lineWidth = 4;
+      // Handwritten annotation wave in accessible dark ink/teal
+      ctx.strokeStyle = '#0A7B5E';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(88, 630);
       ctx.bezierCurveTo(210, 560, 340, 720, 470, 610);
       ctx.bezierCurveTo(560, 540, 630, 670, 690, 600);
       ctx.stroke();
 
-      ctx.fillStyle = '#18181B';
-      ctx.font = '500 22px sans-serif';
-      ctx.fillText('• 4,096 pressure levels · Battery-free Wacom EMR', 72, 780);
-      ctx.fillText('• 4,000 mAh Li-Po · > 4 weeks reading endurance', 72, 824);
-    } else {
-      ctx.fillStyle = '#18181B';
-      ctx.font = '600 30px sans-serif';
-      ctx.fillText('DRPulse 360 · Broadcast Cue Review', 56, 84);
-      ctx.fillStyle = '#2563EB';
+      ctx.fillStyle = '#141414';
       ctx.font = '500 20px monospace';
-      ctx.fillText('EPISODE 14 · SRT + REGIONAL INPRINTING NOTES', 56, 124);
+      ctx.fillText('01 / 4,096 PRESSURE LEVELS · WACOM EMR', 72, 780);
+      ctx.fillText('02 / 4,000 MAH LI-PO · >4 WEEKS READING', 72, 824);
+    } else {
+      ctx.fillStyle = '#141414';
+      ctx.font = '500 28px sans-serif';
+      ctx.fillText('DRPulse 360 · Broadcast Cue Review', 56, 84);
+      ctx.fillStyle = '#0A7B5E';
+      ctx.font = '500 18px monospace';
+      ctx.fillText('EPISODE 14 / SRT + REGIONAL INPRINTING NOTES', 56, 124);
 
-      ctx.strokeStyle = '#18181B';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 1.5;
       for (let row = 0; row < 6; row++) {
         const y = 190 + row * 115;
         ctx.strokeRect(56, y, 656, 92);
-        ctx.fillStyle = '#18181B';
-        ctx.font = '600 20px monospace';
-        ctx.fillText(`00:0${row + 2}:14.00  →  QC SIGN-OFF READY`, 80, y + 36);
-        ctx.fillStyle = '#3F3F46';
-        ctx.font = '400 18px sans-serif';
+        ctx.fillStyle = '#141414';
+        ctx.font = '500 18px monospace';
+        ctx.fillText(`00:0${row + 2}:14.00  ->  QC SIGN-OFF READY`, 80, y + 36);
+        ctx.fillStyle = '#525252';
+        ctx.font = '400 17px sans-serif';
         ctx.fillText('Approved regional aston overlay & music replacement cue', 80, y + 68);
       }
     }
@@ -108,17 +113,17 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
   return texture;
 }
 
-export function DKagaz3DViewport() {
+export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = {}) {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const [explode, setExplode] = useState(0);
+  const [explode, setExplode] = useState(externalExplosion ?? 0);
   const [screenPage, setScreenPage] = useState<ScreenPage>('blueprint');
   const [stylusHover, setStylusHover] = useState(true);
   const [dockOpen, setDockOpen] = useState(true);
   const [webglFailed, setWebglFailed] = useState(false);
 
   const stateRef = useRef({
-    targetExplode: 0,
-    currentExplode: 0,
+    targetExplode: externalExplosion ?? 0,
+    currentExplode: externalExplosion ?? 0,
     targetStylusHover: 1,
     currentStylusHover: 1,
     screenPage: 'blueprint' as ScreenPage,
@@ -127,6 +132,12 @@ export function DKagaz3DViewport() {
     camAnimating: false,
     requestRender: () => {},
   });
+
+  useEffect(() => {
+    if (typeof externalExplosion === 'number') {
+      setExplode(externalExplosion);
+    }
+  }, [externalExplosion]);
 
   useEffect(() => {
     stateRef.current.targetExplode = explode;
@@ -161,7 +172,7 @@ export function DKagaz3DViewport() {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.05;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -181,8 +192,8 @@ export function DKagaz3DViewport() {
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x090c12);
-    scene.fog = new THREE.FogExp2(0x090c12, 0.05);
+    scene.background = new THREE.Color(0x141414);
+    scene.fog = new THREE.FogExp2(0x141414, 0.045);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -200,10 +211,10 @@ export function DKagaz3DViewport() {
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.target.set(0.15, -0.35, 0);
 
-    const hemi = new THREE.HemisphereLight(0xf4f1ea, 0x141b34, 1.05);
+    const hemi = new THREE.HemisphereLight(0xefece6, 0x1a1a1a, 1.05);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.15);
+    const keyLight = new THREE.DirectionalLight(0xefece6, 2.0);
     keyLight.position.set(4, 6, 3.5);
     if (!isSoftwareGl) {
       keyLight.castShadow = true;
@@ -213,7 +224,7 @@ export function DKagaz3DViewport() {
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x2ef2d0, 1.05);
+    const rimLight = new THREE.DirectionalLight(0x2ef2c0, 0.9);
     rimLight.position.set(-4, 3, -3.5);
     scene.add(rimLight);
 
@@ -224,7 +235,7 @@ export function DKagaz3DViewport() {
       new THREE.MeshBasicMaterial({
         map: shadowTex,
         transparent: true,
-        opacity: 0.55,
+        opacity: 0.5,
         depthWrite: false,
       }),
     );
@@ -238,14 +249,14 @@ export function DKagaz3DViewport() {
     scene.add(assembly);
 
     const chassisMat = new THREE.MeshPhysicalMaterial({
-      color: 0x1c2028,
+      color: 0x222222,
       metalness: 0.65,
       roughness: 0.45,
-      clearcoat: 0.15,
+      clearcoat: 0.12,
     });
 
     // 1. Rear Magnesium-Aluminum Backplate
-    const backShape = createRoundedRectShape(2.15, 2.85, 0.09);
+    const backShape = createRoundedRectShape(2.15, 2.85, 0.06);
     const backGeo = new THREE.ExtrudeGeometry(backShape, {
       depth: 0.05,
       bevelEnabled: true,
@@ -262,7 +273,7 @@ export function DKagaz3DViewport() {
     // 2. 4,000 mAh Li-Po Battery Slab (Internal Layer)
     const batteryMesh = new THREE.Mesh(
       new THREE.BoxGeometry(1.55, 0.028, 2.15),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.4 }),
+      new THREE.MeshStandardMaterial({ color: 0x353535, metalness: 0.45, roughness: 0.45 }),
     );
     batteryMesh.position.y = -0.02;
     assembly.add(batteryMesh);
@@ -270,7 +281,7 @@ export function DKagaz3DViewport() {
     // 3. Wacom Electromagnetic Sensor Substrate (Internal Layer)
     const emrMesh = new THREE.Mesh(
       new THREE.BoxGeometry(1.88, 0.016, 2.48),
-      new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.35, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0x2a3330, metalness: 0.4, roughness: 0.5 }),
     );
     emrMesh.position.y = 0.015;
     assembly.add(emrMesh);
@@ -290,7 +301,7 @@ export function DKagaz3DViewport() {
     assembly.add(screenMesh);
 
     // 5. Front Matte Bezel Frame
-    const bezelShape = createRoundedRectShape(2.16, 2.86, 0.09);
+    const bezelShape = createRoundedRectShape(2.16, 2.86, 0.06);
     const holePath = new THREE.Path();
     const hw = 0.93;
     const hh = 1.24;
@@ -311,7 +322,7 @@ export function DKagaz3DViewport() {
     bezelGeo.rotateX(-Math.PI / 2);
     const bezelMesh = new THREE.Mesh(
       bezelGeo,
-      new THREE.MeshStandardMaterial({ color: 0x111318, metalness: 0.2, roughness: 0.72 }),
+      new THREE.MeshStandardMaterial({ color: 0x181818, metalness: 0.2, roughness: 0.72 }),
     );
     bezelMesh.position.y = 0.05;
     assembly.add(bezelMesh);
@@ -319,7 +330,7 @@ export function DKagaz3DViewport() {
     // 6. USB Type-C Port Housing on bottom edge
     const usbPort = new THREE.Mesh(
       new THREE.BoxGeometry(0.18, 0.03, 0.03),
-      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0xa3a3a3, metalness: 0.9, roughness: 0.2 }),
     );
     usbPort.position.set(0, -0.04, 1.44);
     assembly.add(usbPort);
@@ -337,10 +348,10 @@ export function DKagaz3DViewport() {
     ];
     const stylusGeo = new THREE.LatheGeometry(stylusPoints, 20);
     const stylusMat = new THREE.MeshPhysicalMaterial({
-      color: 0x18181b,
+      color: 0x1c1c1c,
       metalness: 0.35,
       roughness: 0.42,
-      clearcoat: 0.25,
+      clearcoat: 0.2,
     });
     const stylusBody = new THREE.Mesh(stylusGeo, stylusMat);
     stylusBody.rotation.x = Math.PI / 2;
@@ -348,10 +359,10 @@ export function DKagaz3DViewport() {
     stylusBody.castShadow = !isSoftwareGl;
     stylusGroup.add(stylusBody);
 
-    // Pulse Aqua stylus magnetic grip ring
+    // Surgical Teal stylus magnetic grip ring
     const gripRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.053, 0.008, 12, 24),
-      new THREE.MeshStandardMaterial({ color: 0x2ef2d0, metalness: 0.7, roughness: 0.25 }),
+      new THREE.MeshStandardMaterial({ color: 0x2ef2c0, metalness: 0.6, roughness: 0.25 }),
     );
     gripRing.position.z = -0.62;
     stylusGroup.add(gripRing);
@@ -505,7 +516,7 @@ export function DKagaz3DViewport() {
 
   if (webglFailed) {
     return (
-      <div className="flex h-full min-h-[380px] items-center justify-center rounded-2xl border border-white/10 bg-[#0E121A] p-8 text-center text-sm text-slate-300">
+      <div className="flex h-full min-h-[380px] items-center justify-center rounded-[2px] border border-[#EFECE6]/14 bg-[#141414] p-8 text-center font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]/70">
         d-Kagaz 10.3&quot; Mobius E Ink Hardware Viewport
       </div>
     );
@@ -514,16 +525,16 @@ export function DKagaz3DViewport() {
   return (
     <div
       data-testid="dkagaz-3d-viewport"
-      className="relative h-full min-h-[400px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#090C12]"
+      className="relative h-full min-h-[400px] w-full overflow-hidden rounded-[2px] border border-[#EFECE6]/14 bg-[#141414]"
     >
       <div ref={mountRef} className="h-full min-h-[400px] w-full" />
 
-      {/* Top-left subtle label */}
-      <div className="pointer-events-none absolute left-4 top-4 rounded-lg border border-white/10 bg-[#090C12]/90 px-3.5 py-2">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-[#60A5FA]">
-          3D Hardware Stack
+      {/* Top-left crisp monochrome label */}
+      <div className="pointer-events-none absolute left-4 top-4 rounded-[2px] border border-[#EFECE6]/16 bg-[#141414]/92 px-3 py-2">
+        <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#2EF2C0]">
+          3D HARDWARE STACK
         </div>
-        <div className="text-xs font-medium text-white">
+        <div className="mt-0.5 text-xs font-medium text-[#EFECE6]">
           d-Kagaz 10.3&quot; Mobius TFT + Wacom EMR Stylus
         </div>
       </div>
@@ -534,31 +545,31 @@ export function DKagaz3DViewport() {
           type="button"
           onClick={() => setDockOpen((prev) => !prev)}
           aria-expanded={dockOpen}
-          className="inline-flex items-center gap-1.5 rounded-t-lg border border-b-0 border-white/15 bg-[#0E131D]/95 px-3 py-1 text-[11px] font-medium text-slate-300 hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-t-[4px] border border-b-0 border-[#EFECE6]/18 bg-[#1A1A1A] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/75 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
         >
           {dockOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
-          <span>{dockOpen ? 'Hide 3D Controls' : 'Show 3D Controls'}</span>
+          <span>{dockOpen ? 'HIDE 3D CONTROLS' : 'SHOW 3D CONTROLS'}</span>
         </button>
 
         {dockOpen && (
-          <div className="w-full rounded-xl border border-white/15 bg-[#0E131D]/95 p-3 shadow-xl">
+          <div className="w-full rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A]/96 p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1">
                 {(
                   [
-                    { id: 'blueprint', label: 'Blueprint' },
-                    { id: 'cuesheet', label: 'Cue Sheet' },
-                    { id: 'masked', label: 'Mask Veil' },
+                    { id: 'blueprint', label: 'BLUEPRINT' },
+                    { id: 'cuesheet', label: 'CUE SHEET' },
+                    { id: 'masked', label: 'MASK VEIL' },
                   ] as const
                 ).map((pg) => (
                   <button
                     key={pg.id}
                     type="button"
                     onClick={() => setScreenPage(pg.id)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    className={`rounded-[2px] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
                       screenPage === pg.id
-                        ? 'bg-[#2563EB] text-white'
-                        : 'text-slate-300 hover:bg-white/10'
+                        ? 'bg-[#EFECE6] font-medium text-[#141414]'
+                        : 'text-[#EFECE6]/70 hover:bg-[#EFECE6]/10 hover:text-[#EFECE6]'
                     }`}
                   >
                     {pg.label}
@@ -571,13 +582,13 @@ export function DKagaz3DViewport() {
                   type="button"
                   onClick={() => setStylusHover((s) => !s)}
                   aria-pressed={stylusHover}
-                  className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  className={`rounded-[2px] border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors ${
                     stylusHover
-                      ? 'border-[var(--pulse)]/60 bg-[var(--pulse)]/15 text-[var(--pulse)]'
-                      : 'border-white/15 text-slate-300 hover:bg-white/10'
+                      ? 'border-[#2EF2C0]/70 bg-[#2EF2C0]/12 text-[#2EF2C0]'
+                      : 'border-[#EFECE6]/18 text-[#EFECE6]/70 hover:text-[#EFECE6]'
                   }`}
                 >
-                  {stylusHover ? 'Hover Stylus' : 'Dock Stylus'}
+                  {stylusHover ? 'HOVER STYLUS' : 'DOCK STYLUS'}
                 </button>
 
                 <button
@@ -590,18 +601,18 @@ export function DKagaz3DViewport() {
                     stateRef.current.camAnimating = true;
                     stateRef.current.requestRender();
                   }}
-                  className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1 text-[11px] text-slate-300 hover:bg-white/10"
+                  className="inline-flex items-center gap-1 rounded-[2px] border border-[#EFECE6]/18 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/75 hover:border-[#EFECE6]/40 hover:text-[#EFECE6]"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Reset</span>
+                  <span>RESET</span>
                 </button>
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center gap-3 border-t border-white/10 pt-2">
-              <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-slate-400">
-                <Layers className="h-3 w-3 text-[#60A5FA]" />
-                Layer Stack {Math.round(explode * 100)}%
+            <div className="mt-2.5 flex items-center gap-3 border-t border-[#EFECE6]/12 pt-2">
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/65">
+                <Layers className="h-3 w-3 text-[#2EF2C0]" />
+                LAYER STACK {Math.round(explode * 100)}%
               </span>
               <input
                 aria-label="Explode d-Kagaz hardware layers"
@@ -611,7 +622,7 @@ export function DKagaz3DViewport() {
                 step={0.01}
                 value={explode}
                 onChange={(e) => setExplode(Number(e.target.value))}
-                className="h-1.5 w-full cursor-pointer accent-[#2563EB]"
+                className="h-1 w-full cursor-pointer accent-[#2EF2C0]"
               />
             </div>
           </div>
