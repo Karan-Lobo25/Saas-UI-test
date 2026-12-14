@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ChevronDown, ChevronUp, Layers, RotateCcw } from 'lucide-react';
+import { useParticleDirector } from '../../particles/ParticleDirector';
+import { PARTICLE_TOKENS, hash01, smootherstep } from '../../particles/tokens';
 import {
   createRadialShadowTexture,
   createRoundedRectShape,
@@ -23,7 +25,7 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    ctx.fillStyle = page === 'masked' ? '#E4E0D8' : '#EFECE6';
+    ctx.fillStyle = '#EFECE6';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     ctx.strokeStyle = 'rgba(20, 20, 20, 0.08)';
@@ -47,14 +49,14 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
       ctx.textAlign = 'center';
       ctx.fillText('KLOUD NOTE / MASK PRIVACY ACTIVE', canvas.width / 2, canvas.height / 2 - 18);
       ctx.font = '400 18px sans-serif';
-      ctx.fillStyle = '#404040';
+      ctx.fillStyle = 'rgba(20, 20, 20, 0.68)';
       ctx.fillText('Hover Wacom Stylus above display to reveal notes', canvas.width / 2, canvas.height / 2 + 24);
     } else if (page === 'blueprint') {
       ctx.fillStyle = '#141414';
       ctx.font = '500 28px sans-serif';
       ctx.fillText('d-Kagaz · 10.3" Mobius TFT', 56, 84);
       ctx.font = '400 18px monospace';
-      ctx.fillStyle = '#404040';
+      ctx.fillStyle = 'rgba(20, 20, 20, 0.68)';
       ctx.fillText('KLOUD NOTE CAD LAYER / ZERO GLARE E-INK', 56, 122);
 
       ctx.strokeStyle = '#141414';
@@ -68,7 +70,7 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
       ctx.lineTo(696, 180);
       ctx.stroke();
 
-      ctx.strokeStyle = '#0A7B5E';
+      ctx.strokeStyle = '#0E8F70';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.moveTo(88, 630);
@@ -84,7 +86,7 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
       ctx.fillStyle = '#141414';
       ctx.font = '500 28px sans-serif';
       ctx.fillText('DRPulse 360 · Broadcast Cue Review', 56, 84);
-      ctx.fillStyle = '#0A7B5E';
+      ctx.fillStyle = '#0E8F70';
       ctx.font = '500 18px monospace';
       ctx.fillText('EPISODE 14 / SRT + REGIONAL INPRINTING NOTES', 56, 124);
 
@@ -96,7 +98,7 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
         ctx.fillStyle = '#141414';
         ctx.font = '500 18px monospace';
         ctx.fillText(`00:0${row + 2}:14.00  ->  QC SIGN-OFF READY`, 80, y + 36);
-        ctx.fillStyle = '#404040';
+        ctx.fillStyle = 'rgba(20, 20, 20, 0.68)';
         ctx.font = '400 17px sans-serif';
         ctx.fillText('Approved regional aston overlay & music replacement cue', 80, y + 68);
       }
@@ -110,7 +112,14 @@ function drawEInkScreenTexture(page: ScreenPage, maxAnisotropy: number): THREE.C
 }
 
 export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = {}) {
+  const { effectsDisabled, degradeTier, registerFormation, unregisterFormation } =
+    useParticleDirector();
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const assemblyCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const pointerVeilRef = useRef({ x: -200, y: -200, active: false });
+  const [assemblyDone, setAssemblyDone] = useState(false);
   const [explode, setExplode] = useState(externalExplosion ?? 0);
   const [screenPage, setScreenPage] = useState<ScreenPage>('blueprint');
   const [stylusHover, setStylusHover] = useState(true);
@@ -126,8 +135,13 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
     lastAppliedPage: 'blueprint' as ScreenPage,
     desiredCamPos: new THREE.Vector3(3.45, 3.1, 4.4),
     camAnimating: false,
+    effectsDisabled,
     requestRender: () => {},
   });
+
+  useEffect(() => {
+    stateRef.current.effectsDisabled = effectsDisabled;
+  }, [effectsDisabled]);
 
   useEffect(() => {
     if (typeof externalExplosion === 'number') {
@@ -149,6 +163,196 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
     stateRef.current.screenPage = screenPage;
     stateRef.current.requestRender();
   }, [screenPage]);
+
+  // 1. Brief scroll-triggered particle outline assembly before settling to crisp 3D hardware stack
+  useEffect(() => {
+    if (effectsDisabled || assemblyDone) {
+      setAssemblyDone(true);
+      return;
+    }
+    const root = rootRef.current;
+    const canvas = assemblyCanvasRef.current;
+    if (!root || !canvas || typeof IntersectionObserver === 'undefined') {
+      setAssemblyDone(true);
+      return;
+    }
+
+    let rafId = 0;
+    let disposed = false;
+    let started = false;
+
+    const playAssembly = () => {
+      if (started || disposed) return;
+      started = true;
+      const w = root.clientWidth || 640;
+      const h = root.clientHeight || 480;
+      const dpr = Math.min(window.devicePixelRatio || 1, PARTICLE_TOKENS.budget.maxDpr);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        setAssemblyDone(true);
+        return;
+      }
+
+      const ptCount = window.innerWidth < 768 ? 140 : 280;
+      const cx = w * 0.5;
+      const cy = h * 0.46;
+      const tw = Math.min(260, w * 0.42);
+      const th = Math.min(340, h * 0.62);
+
+      const start = performance.now();
+      const duration = 640;
+      const step = (now: number) => {
+        if (disposed) return;
+        const p = Math.min(1, (now - start) / duration);
+        const t = smootherstep(p);
+        const fade = p < 0.72 ? 1 : 1 - (p - 0.72) / 0.28;
+
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < ptCount; i++) {
+          const perimT = i / ptCount;
+          let tx = cx;
+          let ty = cy;
+          if (perimT < 0.25) {
+            const u = perimT / 0.25;
+            tx = cx - tw * 0.5 + u * tw;
+            ty = cy - th * 0.5;
+          } else if (perimT < 0.5) {
+            const u = (perimT - 0.25) / 0.25;
+            tx = cx + tw * 0.5;
+            ty = cy - th * 0.5 + u * th;
+          } else if (perimT < 0.75) {
+            const u = (perimT - 0.5) / 0.25;
+            tx = cx + tw * 0.5 - u * tw;
+            ty = cy + th * 0.5;
+          } else {
+            const u = (perimT - 0.75) / 0.25;
+            tx = cx - tw * 0.5;
+            ty = cy + th * 0.5 - u * th;
+          }
+          const ox = tx + (hash01(i, 2.3) - 0.5) * 260;
+          const oy = ty + (hash01(i, 5.7) - 0.5) * 260;
+          const px = ox + (tx - ox) * t;
+          const py = oy + (ty - oy) * t;
+          ctx.globalAlpha = fade * 0.88;
+          ctx.fillStyle = i % 6 === 0 ? PARTICLE_TOKENS.colors.teal : PARTICLE_TOKENS.colors.offWhite;
+          ctx.fillRect(px - 1.25, py - 1.25, 2.5, 2.5);
+        }
+        ctx.restore();
+
+        if (p < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          setAssemblyDone(true);
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          playAssembly();
+          io.disconnect();
+        }
+      },
+      { threshold: 0.28 },
+    );
+    io.observe(root);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      io.disconnect();
+    };
+  }, [assemblyDone, effectsDisabled]);
+
+  // 2. Mask Veil localized particle mist clearing around pointer to reveal hidden notes
+  useEffect(() => {
+    if (screenPage !== 'masked' || effectsDisabled) return;
+    const root = rootRef.current;
+    const canvas = maskCanvasRef.current;
+    if (!root || !canvas) return;
+
+    let rafId = 0;
+    let disposed = false;
+    const veilCount = window.innerWidth < 768 ? 110 : 220;
+    const start = performance.now();
+
+    const draw = (now: number) => {
+      if (disposed) return;
+      const w = root.clientWidth || 640;
+      const h = root.clientHeight || 480;
+      const dpr = Math.min(window.devicePixelRatio || 1, PARTICLE_TOKENS.budget.maxDpr);
+      const pw = Math.round(w * dpr);
+      const ph = Math.round(h * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const t = (now - start) / 1000;
+      const ptr = pointerVeilRef.current;
+      const zoneW = Math.min(340, w * 0.55);
+      const zoneH = Math.min(280, h * 0.56);
+      const zx = (w - zoneW) * 0.5;
+      const zy = (h - zoneH) * 0.44;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle hidden privacy-layer note revealed when veil mist clears under cursor
+      if (ptr.active) {
+        const distCenter = Math.hypot(ptr.x - w * 0.5, ptr.y - h * 0.44);
+        const revealAlpha = Math.max(0, 1 - distCenter / 210) * 0.9;
+        if (revealAlpha > 0.02) {
+          ctx.fillStyle = `rgba(46, 242, 192, ${revealAlpha.toFixed(3)})`;
+          ctx.font = '500 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('KLOUD NOTE // HIDDEN TELEMETRY REVEALED', ptr.x, ptr.y - 26);
+        }
+      }
+
+      for (let i = 0; i < veilCount; i++) {
+        const bx = zx + hash01(i, 1.3) * zoneW + Math.sin(t * 0.9 + i) * 7;
+        const by = zy + hash01(i, 3.9) * zoneH + Math.cos(t * 0.7 + i * 1.4) * 6;
+        let alpha = 0.34;
+        let px = bx;
+        let py = by;
+        if (ptr.active) {
+          const dx = bx - ptr.x;
+          const dy = by - ptr.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 100) {
+            const push = (1 - dist / 100);
+            alpha *= Math.max(0, 1 - push * 1.15);
+            const len = Math.max(1, dist);
+            px += (dx / len) * push * 28;
+            py += (dy / len) * push * 28;
+          }
+        }
+        if (alpha <= 0.02) continue;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = i % 5 === 0 ? PARTICLE_TOKENS.colors.teal : PARTICLE_TOKENS.colors.offWhite;
+        ctx.fillRect(px - 1.25, py - 1.25, 2.5, 2.5);
+      }
+
+      ctx.restore();
+      rafId = requestAnimationFrame(draw);
+    };
+
+    rafId = requestAnimationFrame(draw);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [effectsDisabled, screenPage]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -356,6 +560,45 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
     stylusGroup.position.set(1.45, -0.03, 0.05);
     assembly.add(stylusGroup);
 
+    // 3. Layer-separation particle emitter (emits faint upward particles when exploded, reabsorbs on close)
+    const isMobile = window.innerWidth < 768;
+    const layerParticleCount = Math.round((isMobile ? 160 : 320) * (degradeTier === 1 ? 0.5 : 1));
+    registerFormation('DKagaz3DViewport:layers', layerParticleCount);
+
+    const lpPos = new Float32Array(layerParticleCount * 3);
+    const lpBaseXZ = new Float32Array(layerParticleCount * 2);
+    const lpSeeds = new Float32Array(layerParticleCount);
+    const lpCols = new Float32Array(layerParticleCount * 3);
+    for (let i = 0; i < layerParticleCount; i++) {
+      const bx = (hash01(i, 1.7) - 0.5) * 1.95;
+      const bz = (hash01(i, 3.1) - 0.5) * 2.55;
+      lpBaseXZ[i * 2] = bx;
+      lpBaseXZ[i * 2 + 1] = bz;
+      lpSeeds[i] = hash01(i, 6.9);
+      lpPos[i * 3] = bx;
+      lpPos[i * 3 + 1] = 0;
+      lpPos[i * 3 + 2] = bz;
+      const isTeal = i % 4 === 0;
+      lpCols[i * 3] = isTeal ? 0.18 : 0.94;
+      lpCols[i * 3 + 1] = isTeal ? 0.95 : 0.92;
+      lpCols[i * 3 + 2] = isTeal ? 0.75 : 0.90;
+    }
+    const lpGeo = new THREE.BufferGeometry();
+    const lpPosAttr = new THREE.BufferAttribute(lpPos, 3);
+    lpGeo.setAttribute('position', lpPosAttr);
+    lpGeo.setAttribute('color', new THREE.BufferAttribute(lpCols, 3));
+    const lpMat = new THREE.PointsMaterial({
+      size: 0.028,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const layerPoints = new THREE.Points(lpGeo, lpMat);
+    layerPoints.frustumCulled = false;
+    assembly.add(layerPoints);
+
     const onControlsStart = () => {
       stateRef.current.camAnimating = false;
     };
@@ -447,6 +690,25 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
         stylusGroup.rotation.z = sh * 0.22;
         stylusGroup.rotation.y = sh * -0.45;
 
+        // Layer particle emission when exploded, smooth reabsorption when closed
+        if (e > 0.03 && !st.effectsDisabled) {
+          const tSec = now * 0.001;
+          lpMat.opacity = Math.min(0.45, e * 0.55);
+          for (let i = 0; i < layerParticleCount; i++) {
+            const cycle = (lpSeeds[i] + tSec * 0.28) % 1;
+            const spanY = -0.35 * e + cycle * (1.02 * e);
+            lpPos[i * 3] = lpBaseXZ[i * 2] + Math.sin(tSec * 1.4 + i) * 0.025 * e;
+            lpPos[i * 3 + 1] = spanY;
+            lpPos[i * 3 + 2] = lpBaseXZ[i * 2 + 1] + Math.cos(tSec * 1.1 + i) * 0.025 * e;
+          }
+          lpPosAttr.needsUpdate = true;
+          if (!isSoftwareGl && isVisible && !document.hidden) {
+            renderDirty = true;
+          }
+        } else {
+          lpMat.opacity = 0;
+        }
+
         if (st.camAnimating) {
           camera.position.lerp(st.desiredCamPos, 1 - Math.exp(-6 * delta));
           if (camera.position.distanceTo(st.desiredCamPos) < 0.02) {
@@ -507,6 +769,7 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
       controls.removeEventListener('change', requestRender);
       controls.removeEventListener('start', onControlsStart);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      unregisterFormation('DKagaz3DViewport:layers');
       controls.dispose();
       envTex.dispose();
       currentScreenTex.dispose();
@@ -516,11 +779,11 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [degradeTier, registerFormation, unregisterFormation]);
 
   if (webglFailed) {
     return (
-      <div className="flex h-full min-h-[460px] items-center justify-center rounded-[4px] border border-[#EFECE6]/18 bg-[#141414] p-8 text-center font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]/78 lg:min-h-[520px]">
+      <div className="type-mono flex h-full min-h-[460px] items-center justify-center rounded-[var(--radius-card)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-32)] text-center text-[var(--text-on-dark-muted)] lg:min-h-[520px]">
         d-Kagaz 10.3&quot; Mobius E Ink Hardware Viewport
       </div>
     );
@@ -528,38 +791,65 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
 
   return (
     <div
+      ref={rootRef}
       data-testid="dkagaz-3d-viewport"
       data-cursor="DRAG"
-      className="relative h-full min-h-[460px] w-full overflow-hidden rounded-[4px] border border-[#EFECE6]/18 bg-[#141414] lg:min-h-[520px]"
+      onPointerMove={(e) => {
+        if (screenPage !== 'masked' || e.pointerType === 'touch') return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        pointerVeilRef.current.x = e.clientX - rect.left;
+        pointerVeilRef.current.y = e.clientY - rect.top;
+        pointerVeilRef.current.active = true;
+      }}
+      onPointerLeave={() => {
+        pointerVeilRef.current.active = false;
+      }}
+      className="relative h-full min-h-[460px] w-full overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-dark)] bg-[var(--ink)] lg:min-h-[520px]"
     >
       <div ref={mountRef} className="h-full min-h-[460px] w-full lg:min-h-[520px]" />
 
+      {!assemblyDone && !effectsDisabled && (
+        <canvas
+          ref={assemblyCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[var(--z-base)] h-full w-full"
+        />
+      )}
+
+      {screenPage === 'masked' && !effectsDisabled && (
+        <canvas
+          ref={maskCanvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[var(--z-base)] h-full w-full"
+        />
+      )}
+
       {/* Top-left crisp monochrome label */}
-      <div className="pointer-events-none absolute left-4 top-4 rounded-[4px] border border-[#EFECE6]/18 bg-[#141414]/92 px-3 py-2">
-        <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
+      <div className="pointer-events-none absolute left-[var(--space-16)] top-[var(--space-16)] w-fit max-w-[calc(100%-32px)] rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink-nav)] px-[var(--space-12)] py-[var(--space-8)]">
+        <div className="type-mono truncate text-[var(--accent)]">
           3D HARDWARE STACK
         </div>
-        <div className="mt-0.5 text-xs font-medium text-[#EFECE6]">
+        <div className="type-small mt-[var(--space-4)] truncate text-[var(--text-on-dark)]">
           d-Kagaz 10.3&quot; Mobius TFT + Wacom EMR Stylus
         </div>
       </div>
 
       {/* Collapsible Bottom Control Dock */}
-      <div className="absolute bottom-3 left-1/2 z-10 flex w-[min(94%,580px)] -translate-x-1/2 flex-col items-center">
+      <div className="absolute bottom-[var(--space-12)] left-1/2 z-[var(--z-sticky)] flex w-[calc(100%-24px)] max-w-[580px] -translate-x-1/2 flex-col items-center">
         <button
           type="button"
           onClick={() => setDockOpen((prev) => !prev)}
           aria-expanded={dockOpen}
-          className="inline-flex items-center gap-1.5 rounded-t-[4px] border border-b-0 border-[#EFECE6]/22 bg-[#1A1A1A] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/82 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+          className="type-mono inline-flex min-h-9 items-center gap-[var(--space-8)] rounded-t-[var(--radius-btn)] border border-b-0 border-[var(--line-dark-strong)] bg-[var(--ink-2)] px-[var(--space-12)] text-[var(--text-on-dark-muted)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
           {dockOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
           <span>{dockOpen ? 'HIDE 3D CONTROLS' : 'SHOW 3D CONTROLS'}</span>
         </button>
 
         {dockOpen && (
-          <div className="w-full rounded-[4px] border border-[#EFECE6]/22 bg-[#1A1A1A]/96 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1">
+          <div className="w-full rounded-[var(--radius-card)] border border-[var(--line-dark-strong)] bg-[var(--ink-2)] p-[var(--space-12)]">
+            <div className="flex flex-wrap items-center justify-between gap-[var(--space-8)]">
+              <div className="flex flex-wrap items-center gap-[var(--space-4)]">
                 {(
                   [
                     { id: 'blueprint', label: 'BLUEPRINT' },
@@ -571,10 +861,10 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
                     key={pg.id}
                     type="button"
                     onClick={() => setScreenPage(pg.id)}
-                    className={`rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                    className={`type-mono min-h-9 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       screenPage === pg.id
-                        ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                        : 'text-[#EFECE6]/80 hover:bg-[#EFECE6]/12 hover:text-[#EFECE6]'
+                        ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                        : 'text-[var(--text-on-dark-muted)] hover:bg-[var(--dark-hover)] hover:text-[var(--text-on-dark)]'
                     }`}
                   >
                     {pg.label}
@@ -582,15 +872,15 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
                 ))}
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-[var(--space-8)]">
                 <button
                   type="button"
                   onClick={() => setStylusHover((s) => !s)}
                   aria-pressed={stylusHover}
-                  className={`rounded-[4px] border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                  className={`type-mono min-h-9 rounded-[var(--radius-btn)] border px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                     stylusHover
-                      ? 'border-[#2EF2C0]/75 bg-[#2EF2C0]/14 text-[#2EF2C0]'
-                      : 'border-[#EFECE6]/22 text-[#EFECE6]/80 hover:text-[#EFECE6]'
+                      ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
+                      : 'border-[var(--line-dark-strong)] text-[var(--text-on-dark-muted)] hover:text-[var(--text-on-dark)]'
                   }`}
                 >
                   {stylusHover ? 'HOVER STYLUS' : 'DOCK STYLUS'}
@@ -606,7 +896,7 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
                     stateRef.current.camAnimating = true;
                     stateRef.current.requestRender();
                   }}
-                  className="inline-flex items-center gap-1 rounded-[4px] border border-[#EFECE6]/22 px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/82 hover:border-[#EFECE6]/45 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                  className="type-mono inline-flex min-h-9 items-center gap-[var(--space-4)] rounded-[var(--radius-btn)] border border-[var(--line-dark-strong)] px-[var(--space-12)] text-[var(--text-on-dark-muted)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>RESET</span>
@@ -614,9 +904,9 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
               </div>
             </div>
 
-            <div className="mt-2.5 flex items-center gap-3 border-t border-[#EFECE6]/14 pt-2">
-              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/78">
-                <Layers className="h-3.5 w-3.5 text-[#2EF2C0]" />
+            <div className="mt-[var(--space-12)] flex items-center gap-[var(--space-12)] border-t border-[var(--line-dark)] pt-[var(--space-8)]">
+              <span className="type-mono inline-flex shrink-0 items-center gap-[var(--space-8)] text-[var(--text-on-dark-muted)]">
+                <Layers className="h-3.5 w-3.5 text-[var(--accent)]" />
                 LAYER STACK {Math.round(explode * 100)}%
               </span>
               <input
@@ -627,7 +917,7 @@ export function DKagaz3DViewport({ externalExplosion }: DKagaz3DViewportProps = 
                 step={0.01}
                 value={explode}
                 onChange={(e) => setExplode(Number(e.target.value))}
-                className="h-1.5 w-full cursor-pointer accent-[#2EF2C0]"
+                className="h-2 w-full cursor-pointer accent-[var(--accent)]"
               />
             </div>
           </div>

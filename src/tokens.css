@@ -1,82 +1,119 @@
-/* DRPulse 360 — Design & Motion Tokens */
+/* DRPulse 360 — Single Source of Truth Design Tokens */
 
 :root {
-  /* Dual Monochrome Surfaces */
+  /* Palette: 6 Neutrals + 1 Accent (+ accessible light-surface accent) */
   --paper: #efece6;
-  --paper-alt: #e4e0d8;
-  --void: #141414;
-  --abyss: #161616;
-  --indigo: #1a1a1a;
-  --surface-dark: #1a1a1a;
-
-  /* Ink & Bone Text Tokens (WCAG AA 4.5:1+ Verified) */
   --ink: #141414;
-  --ink-muted: rgba(20, 20, 20, 0.76);
-  --ink-subtle: rgba(20, 20, 20, 0.68);
+  --ink-2: #1c1c1c;
 
-  --bone: #efece6;
-  --bone-muted: rgba(239, 236, 230, 0.8);
-  --bone-subtle: rgba(239, 236, 230, 0.72);
+  --text-on-light: #141414;
+  --text-on-light-muted: rgba(20, 20, 20, 0.68);
+  --text-on-dark: #f2efe9;
+  --text-on-dark-muted: rgba(242, 239, 233, 0.7);
 
-  /* Signature Brand & Technical Accents */
+  --line-light: rgba(20, 20, 20, 0.12);
+  --line-light-strong: rgba(20, 20, 20, 0.28);
+  --line-dark: rgba(242, 239, 233, 0.14);
+  --line-dark-strong: rgba(242, 239, 233, 0.28);
+
   --accent: #2ef2c0;
-  --accent-ink: #0b1915;
-  --accent-accessible-light: #0a7b5e;
-  --pulse: #2ef2c0;
-  --pulse-ink: #0b1915;
-  --cobalt: #4c7dff;
-  --ion: #8a7cff;
-  --ember: #ff8a3d;
-  --signal-spectrum: linear-gradient(120deg, #2ef2c0 0%, #4c7dff 55%, #8a7cff 100%);
+  --accent-light: #0e8f70;
 
-  /* 1px Hairline Borders */
-  --hairline-light: rgba(20, 20, 20, 0.14);
-  --hairline-light-strong: rgba(20, 20, 20, 0.28);
-  --hairline-dark: rgba(239, 236, 230, 0.14);
-  --hairline-dark-strong: rgba(239, 236, 230, 0.3);
+  /* Derived Surface & Overlay Alpha Tokens */
+  --ink-nav: rgba(20, 20, 20, 0.92);
+  --ink-scrim: rgba(20, 20, 20, 0.84);
+  --ink-veil: rgba(20, 20, 20, 0.64);
+  --paper-hover: rgba(20, 20, 20, 0.05);
+  --dark-hover: rgba(242, 239, 233, 0.08);
+  --accent-tint: rgba(46, 242, 192, 0.12);
+  --accent-ring: rgba(46, 242, 192, 0.48);
 
-  /* Type Scale */
+  /* Exactly Two Font Families */
+  --font-sans: "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Fluid Type Scale */
+  --text-display: clamp(3rem, 6.2vw, 6.5rem);
+  --text-h2: clamp(2.25rem, 4.2vw, 4rem);
+  --text-h3: clamp(1.5rem, 2.2vw, 2rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
   --text-mono: 0.75rem;
-  --text-body: 0.9375rem;
-  --text-lead: 1.125rem;
-  --text-h3: clamp(1.25rem, 1.8vw, 1.625rem);
-  --text-h2: clamp(2rem, 3.6vw, 3.25rem);
-  --text-hero: clamp(3rem, 6vw, 6.5rem);
 
-  /* Spacing & Grid (80-110px mobile / 140-200px desktop) */
+  --leading-display: 1;
+  --leading-h2: 1.05;
+  --leading-h3: 1.15;
+  --leading-body: 1.55;
+
+  --tracking-display: -0.035em;
+  --tracking-h2: -0.03em;
+  --tracking-h3: -0.02em;
+  --tracking-mono: 0.06em;
+
+  --measure-body: 56ch;
+
+  /* Strict 4px Spacing Scale: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160, 200 */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-128: 128px;
+  --space-160: 160px;
+  --space-200: 200px;
+
+  /* Layout & Header System Metrics */
   --container-max: 1440px;
   --gutter-mobile: 20px;
   --gutter-desktop: 32px;
-  --section-pad-y: clamp(84px, 10vw, 152px);
+  --section-pad-y: clamp(96px, 12vw, 200px);
+  --nav-height: 44px;
+  --ticker-height: 28px;
+  --scroll-pad-top: 72px;
 
-  /* Technical Radii */
-  --radius-panel: 2px;
+  /* Shape & Border Radii */
+  --radius-sm: 2px;
   --radius-btn: 4px;
-  --radius-pill: 9999px;
+  --radius-card: 6px;
+  --radius-pill: 999px;
 
-  /* Unified Motion System */
+  /* Layering Scale (Strict 5-tier system) */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-nav: 100;
+  --z-overlay: 200;
+  --z-cursor: 300;
+
+  /* Motion System (Single Curve) */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --dur-fast: 150ms;
-  --dur-base: 260ms;
-  --dur-slow: 680ms;
+  --dur-micro: 240ms;
+  --dur-reveal: 680ms;
 }
 
-/* Theme Aliases for Design System Spec Route */
+/* Route Theme Aliases (Design System & E-Note) */
 :root,
 [data-theme='dark'] {
-  --text-hi: var(--bone);
-  --text-lo: var(--bone-muted);
-  --line: var(--hairline-dark);
-  --line-strong: var(--hairline-dark-strong);
+  --surface-bg: var(--ink);
+  --surface-raised: var(--ink-2);
+  --surface-text: var(--text-on-dark);
+  --surface-muted: var(--text-on-dark-muted);
+  --surface-line: var(--line-dark);
+  --surface-line-strong: var(--line-dark-strong);
+  --surface-accent: var(--accent);
+  --surface-accent-ink: var(--ink);
 }
 
 [data-theme='light'] {
-  --void: #efece6;
-  --abyss: #e4e0d8;
-  --indigo: #faf8f3;
-  --text-hi: var(--ink);
-  --text-lo: var(--ink-muted);
-  --line: var(--hairline-light);
-  --line-strong: var(--hairline-light-strong);
+  --surface-bg: var(--paper);
+  --surface-raised: var(--paper);
+  --surface-text: var(--text-on-light);
+  --surface-muted: var(--text-on-light-muted);
+  --surface-line: var(--line-light);
+  --surface-line-strong: var(--line-light-strong);
+  --surface-accent: var(--accent-light);
+  --surface-accent-ink: var(--paper);
 }

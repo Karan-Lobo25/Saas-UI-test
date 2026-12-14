@@ -230,7 +230,7 @@ export function CommandPalette({
               : { opacity: 0, transition: { duration: 0.13, ease: [0.55, 0, 1, 0.45] } }
           }
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-start justify-center bg-[#141414]/82 px-4 pt-[12vh]"
+          className="fixed inset-0 z-[var(--z-overlay)] flex items-start justify-center bg-[var(--ink-scrim)] px-[var(--space-16)] pt-[12vh]"
         >
           <motion.div
             ref={panelRef}
@@ -238,7 +238,7 @@ export function CommandPalette({
             animate={
               reduceMotion
                 ? { opacity: 1 }
-                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] } }
+                : { opacity: 1, scale: 1, y: 0, transition: { duration: 0.24, ease: [0.16, 1, 0.3, 1] } }
             }
             exit={
               reduceMotion
@@ -247,17 +247,17 @@ export function CommandPalette({
                     opacity: 0,
                     scale: 0.98,
                     y: -6,
-                    transition: { duration: 0.13, ease: [0.55, 0, 1, 0.45] },
+                    transition: { duration: 0.18, ease: [0.16, 1, 0.3, 1] },
                   }
             }
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             className="w-full max-w-2xl"
           >
-            <div className="rounded-[4px] border border-[#EFECE6]/22 bg-[#141414] text-[#EFECE6]">
+            <div className="rounded-[var(--radius-card)] border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark)]">
               {/* Search bar */}
-              <div className="flex items-center gap-3 border-b border-[#EFECE6]/14 px-4 py-3.5">
-                <Search className="h-4 w-4 shrink-0 text-[#2EF2C0]" aria-hidden="true" />
+              <div className="flex items-center gap-[var(--space-12)] border-b border-[var(--line-dark)] px-[var(--space-16)] py-[var(--space-12)]">
+                <Search className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                 <input
                   ref={inputRef}
                   type="text"
@@ -265,21 +265,21 @@ export function CommandPalette({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Jump to module, d-Kagaz, Design System, or action..."
                   aria-label="Search commands and products"
-                  className="w-full bg-transparent text-sm text-[#EFECE6] placeholder:text-[#EFECE6]/45 focus:outline-none"
+                  className="type-small h-10 w-full bg-transparent text-[var(--text-on-dark)] placeholder:text-[var(--text-on-dark-muted)] focus:outline-none"
                 />
-                <kbd className="rounded-[2px] border border-[#EFECE6]/20 px-2 py-0.5 font-mono text-[10px] uppercase text-[#EFECE6]/60">
+                <kbd className="type-mono rounded-[var(--radius-sm)] border border-[var(--line-dark-strong)] px-[var(--space-8)] py-[var(--space-4)] text-[var(--text-on-dark-muted)]">
                   ESC
                 </kbd>
               </div>
 
               {/* Results list */}
-              <div className="max-h-[55vh] overflow-y-auto p-2">
+              <div className="max-h-[55vh] overflow-y-auto p-[var(--space-8)]">
                 {filtered.length === 0 ? (
-                  <div className="px-4 py-10 text-center font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]/55">
+                  <div className="type-mono px-[var(--space-16)] py-[var(--space-48)] text-center text-[var(--text-on-dark-muted)]">
                     No matching modules or actions for &ldquo;{query}&rdquo;.
                   </div>
                 ) : (
-                  <ul role="listbox" className="space-y-1">
+                  <ul role="listbox" className="space-y-[var(--space-4)]">
                     {filtered.map((item, idx) => {
                       const active = idx === activeIndex;
                       const Icon = getIcon(item);
@@ -291,31 +291,31 @@ export function CommandPalette({
                             aria-selected={active}
                             onMouseEnter={() => setActiveIndex(idx)}
                             onClick={() => executeItem(item)}
-                            className={`flex w-full items-center justify-between gap-4 rounded-[2px] border px-3.5 py-2.5 text-left transition-colors ${
+                            className={`flex min-h-11 w-full items-center justify-between gap-[var(--space-16)] rounded-[var(--radius-btn)] border px-[var(--space-16)] py-[var(--space-12)] text-left transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                               active
-                                ? 'border-[#2EF2C0]/55 bg-[#1A1A1A] text-[#EFECE6]'
-                                : 'border-transparent text-[#EFECE6]/85 hover:bg-[#1A1A1A]/60'
+                                ? 'border-[var(--accent)] bg-[var(--ink-2)] text-[var(--text-on-dark)]'
+                                : 'border-transparent text-[var(--text-on-dark)] hover:bg-[var(--dark-hover)]'
                             }`}
                           >
-                            <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex min-w-0 items-center gap-[var(--space-12)]">
                               <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border ${
+                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border ${
                                   active
-                                    ? 'border-[#2EF2C0]/60 text-[#2EF2C0]'
-                                    : 'border-[#EFECE6]/14 text-[#EFECE6]/60'
+                                    ? 'border-[var(--accent)] text-[var(--accent)]'
+                                    : 'border-[var(--line-dark)] text-[var(--text-on-dark-muted)]'
                                 }`}
                               >
                                 <Icon className="h-4 w-4" aria-hidden="true" />
                               </span>
                               <div className="min-w-0">
-                                <div className="truncate text-sm font-medium">{item.title}</div>
-                                <div className="truncate text-xs text-[#EFECE6]/58">
+                                <div className="type-small truncate font-medium">{item.title}</div>
+                                <div className="type-mono truncate text-[var(--text-on-dark-muted)]">
                                   {item.subtitle}
                                 </div>
                               </div>
                             </div>
 
-                            <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
+                            <span className="type-mono inline-flex shrink-0 items-center gap-[var(--space-4)] text-[var(--text-on-dark-muted)]">
                               <span>{item.shortcut}</span>
                               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                             </span>
@@ -328,13 +328,13 @@ export function CommandPalette({
               </div>
 
               {/* Footer keyboard hints */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE6]/14 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/55">
-                <div className="flex items-center gap-4">
+              <div className="type-mono flex flex-wrap items-center justify-between gap-[var(--space-8)] border-t border-[var(--line-dark)] px-[var(--space-16)] py-[var(--space-12)] text-[var(--text-on-dark-muted)]">
+                <div className="flex items-center gap-[var(--space-16)]">
                   <span>↑↓ NAVIGATE</span>
                   <span>↵ EXECUTE</span>
                   <span>CTRL/⌘K TOGGLE</span>
                 </div>
-                <span className="text-[#2EF2C0]">DRPULSE 360 INDEX</span>
+                <span className="text-[var(--accent)]">DRPULSE 360 INDEX</span>
               </div>
             </div>
           </motion.div>

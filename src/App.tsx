@@ -8,6 +8,7 @@ import {
   SoftwareProduct,
   parsePortalRoute,
 } from './data/catalog';
+import { ParticleDirectorProvider } from './particles/ParticleDirector';
 import { isTouchDevice, prefersReducedMotion } from './utils/motion';
 import { ProductModal } from './components/ProductModal';
 import { CommandPalette } from './components/ds/CommandPalette';
@@ -38,14 +39,18 @@ const DesignSystemPage = lazy(() =>
 );
 
 function RouteSkeleton({ dark = false }: { dark?: boolean }) {
-  const bg = dark ? 'bg-[#141414]' : 'bg-[#EFECE6]';
-  const block = dark ? 'bg-[#EFECE6]/10' : 'bg-[#141414]/10';
+  const bg = dark ? 'bg-[var(--ink)]' : 'bg-[var(--paper)]';
+  const block = dark ? 'bg-[var(--line-dark)]' : 'bg-[var(--line-light)]';
   return (
-    <div className={`min-h-[75vh] ${bg} px-5 py-28 sm:px-8`} role="status" aria-label="Loading page">
-      <div className="mx-auto max-w-[1440px] animate-pulse space-y-5">
-        <div className={`h-4 w-44 rounded-[4px] ${block}`} />
-        <div className={`h-11 w-2/3 max-w-xl rounded-[4px] ${block}`} />
-        <div className={`h-[340px] w-full rounded-[4px] ${block}`} />
+    <div
+      className={`min-h-[75vh] ${bg} px-[var(--gutter-mobile)] py-[var(--space-96)] sm:px-[var(--gutter-desktop)]`}
+      role="status"
+      aria-label="Loading page"
+    >
+      <div className="mx-auto max-w-[var(--container-max)] animate-pulse space-y-[var(--space-24)]">
+        <div className={`h-4 w-48 rounded-[var(--radius-sm)] ${block}`} />
+        <div className={`h-12 w-2/3 max-w-xl rounded-[var(--radius-btn)] ${block}`} />
+        <div className={`h-80 w-full rounded-[var(--radius-card)] ${block}`} />
       </div>
     </div>
   );
@@ -187,6 +192,11 @@ export default function App() {
     }
 
     if (sectionId) {
+      if (sectionId !== 'stats') {
+        window.dispatchEvent(
+          new CustomEvent('drp:skip-dive', { detail: { sectionId } }),
+        );
+      }
       window.setTimeout(() => {
         lenisRef.current?.resize();
         const element = document.getElementById(sectionId);
@@ -206,14 +216,24 @@ export default function App() {
         ScrollTrigger.refresh();
       }, 90);
     } else if (lenisRef.current) {
+      window.dispatchEvent(
+        new CustomEvent('drp:skip-dive', { detail: { sectionId: 'hero' } }),
+      );
       lenisRef.current.scrollTo(0);
     } else {
+      window.dispatchEvent(
+        new CustomEvent('drp:skip-dive', { detail: { sectionId: 'hero' } }),
+      );
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
   };
 
   const scrollToTop = () => {
+    window.dispatchEvent(
+      new CustomEvent('drp:skip-dive', { detail: { sectionId: 'hero' } }),
+    );
     if (lenisRef.current) {
+      lenisRef.current.start();
       lenisRef.current.scrollTo(0);
     } else {
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
@@ -226,6 +246,25 @@ export default function App() {
     } else {
       window.scrollTo({ top: targetY, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
+  };
+
+  const handleScrollLock = (locked: boolean) => {
+    if (!lenisRef.current) return;
+    if (locked) {
+      lenisRef.current.stop();
+    } else {
+      lenisRef.current.start();
+    }
+  };
+
+  const handleImmediateScrollTo = (targetY: number) => {
+    if (lenisRef.current) {
+      lenisRef.current.start();
+      lenisRef.current.scrollTo(targetY, { immediate: true });
+    } else {
+      window.scrollTo({ top: targetY, behavior: 'instant' as ScrollBehavior });
+    }
+    ScrollTrigger.refresh();
   };
 
   const handleRequestDemoForProduct = (productName: string) => {
@@ -245,34 +284,35 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#EFECE6] text-[#141414]">
-      <CursorChip />
+    <ParticleDirectorProvider>
+      <div className="relative min-h-screen overflow-x-clip bg-[var(--paper)] text-[var(--text-on-light)]">
+        <CursorChip />
 
-      <Nav
-        currentRoute={route}
-        onNavigate={navigate}
-        onScrollToTop={scrollToTop}
-      />
+        <Nav
+          currentRoute={route}
+          onNavigate={navigate}
+          onScrollToTop={scrollToTop}
+        />
 
-      <main ref={mainRef}>
-        {route === '/' ? (
-          <>
-            <Hero
-              onScheduleDemo={() => navigate('/', 'contact')}
-              onExploreSuite={() => navigate('/', 'solutions')}
-              onDiveDeeper={() => navigate('/', 'stats')}
-              onNavigate={(target) => navigate(target)}
-            />
-            <AsciiDissolve direction="light-to-dark" />
-            <StatsBand />
-            <AsciiDissolve direction="dark-to-light" />
-            <ModuleList onSelectProduct={setSelectedProduct} />
-            <AsciiDissolve direction="light-to-dark" />
-            <Pipeline
-              onSelectProductById={handleSelectProductById}
-              onScrollToY={scrollToY}
-            />
-            <AsciiDissolve direction="dark-to-light" />
+        <main ref={mainRef}>
+          {route === '/' ? (
+            <>
+              <Hero
+                onScheduleDemo={() => navigate('/', 'contact')}
+                onExploreSuite={() => navigate('/', 'solutions')}
+                onDiveDeeper={() => navigate('/', 'stats')}
+                onNavigate={(target) => navigate(target)}
+                onScrollLock={handleScrollLock}
+                onImmediateScrollTo={handleImmediateScrollTo}
+              />
+              <AsciiDissolve direction="light-to-dark" />
+              <StatsBand />
+              <ModuleList onSelectProduct={setSelectedProduct} />
+              <Pipeline
+                onSelectProductById={handleSelectProductById}
+                onScrollToY={scrollToY}
+              />
+              <AsciiDissolve direction="dark-to-light" />
             <ProductPanel
               onSelectProductById={handleSelectProductById}
               onNavigate={(target) => navigate(target)}
@@ -316,14 +356,15 @@ export default function App() {
         onRequestDemo={handleRequestDemoForProduct}
       />
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onNavigate={navigate}
-        onSelectProduct={setSelectedProduct}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-      />
-    </div>
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          onNavigate={navigate}
+          onSelectProduct={setSelectedProduct}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      </div>
+    </ParticleDirectorProvider>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useParticleDirector } from '../../particles/ParticleDirector';
 import { detectSoftwareWebGL, disposeObject3D } from './webglSupport';
 
 interface ParticleMorph3DProps {
@@ -24,6 +25,7 @@ const MORPH_VERTEX_SHADER = /* glsl */ `
   attribute vec3 aShape4;
   attribute vec3 aShape5;
   attribute vec4 aMeta; // x: stagger [0..0.35], y: seed [0..1], z: tint [0..1], w: scaleJitter [0.8..1.25]
+  attribute vec4 aStageAnim; // x: srtStreamFlag, y: srtEdgeT, z: eboxSignalFlag, w: eboxSignalSeed
 
   varying vec3 vColor;
   varying float vAlpha;
@@ -140,11 +142,32 @@ const MORPH_VERTEX_SHADER = /* glsl */ `
     pos.y += sin(uTime * 1.15 + aMeta.y * 12.566) * 0.012 * breath;
     pos.x += cos(uTime * 0.92 + aMeta.y * 9.424) * 0.008 * breath;
 
+    // Stage 3 (SRT Distribution): animated link packet pulses streaming along edges
+    float s3Weight = (1.0 - step(0.5, abs(uFrom - 3.0))) * (1.0 - t)
+                   + (1.0 - step(0.5, abs(uTo - 3.0))) * t;
+    float srtPulse = 0.0;
+    if (aStageAnim.x > 0.5 && s3Weight > 0.02) {
+      float wave = sin((aStageAnim.y - uTime * 0.62) * 6.2831853);
+      srtPulse = pow(max(0.0, wave), 8.0) * s3Weight * breath;
+    }
+
+    // Stage 4 (EBox Edge Playout): upward broadcast signal emission particles
+    float s4Weight = (1.0 - step(0.5, abs(uFrom - 4.0))) * (1.0 - t)
+                   + (1.0 - step(0.5, abs(uTo - 4.0))) * t;
+    float eboxRise = 0.0;
+    float eboxFade = 1.0;
+    if (aStageAnim.z > 0.5 && s4Weight > 0.02 && uReducedMotion < 0.5) {
+      eboxRise = fract(aStageAnim.w + uTime * 0.32);
+      pos.y += eboxRise * 0.65 * s4Weight;
+      pos.x += sin(eboxRise * 6.2831853 + aMeta.y * 6.283) * 0.03 * s4Weight;
+      eboxFade = 1.0 - eboxRise * 0.85 * s4Weight;
+    }
+
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
 
     // 5. Mid-morph size & brightness pulse
-    float sizePulse = 1.0 + 0.52 * mid;
+    float sizePulse = 1.0 + 0.52 * mid + srtPulse * 0.65;
     float depthScale = 4.0 / max(-mvPos.z, 1.0);
     gl_PointSize = clamp(uPointSize * aMeta.w * sizePulse * depthScale, 1.4, 6.2);
 
@@ -155,12 +178,12 @@ const MORPH_VERTEX_SHADER = /* glsl */ `
 
     vec3 primaryLch = mixOklch(pFrom, pTo, t);
     vec3 accentLch  = mixOklch(aFrom, aTo, t);
-    vec3 finalLch   = mixOklch(primaryLch, accentLch, aMeta.z);
+    vec3 finalLch   = mixOklch(primaryLch, accentLch, max(aMeta.z, srtPulse * 0.85));
     // Boost lightness smoothly during mid-morph wave
-    finalLch.x = clamp(finalLch.x + 0.07 * mid, 0.0, 1.0);
+    finalLch.x = clamp(finalLch.x + 0.07 * mid + 0.06 * srtPulse, 0.0, 1.0);
 
     vColor = oklchToSrgb(finalLch);
-    vAlpha = (0.68 + 0.24 * sin(uTime * 1.4 + aMeta.y * 16.0) * breath) + 0.22 * mid;
+    vAlpha = ((0.68 + 0.24 * sin(uTime * 1.4 + aMeta.y * 16.0) * breath) + 0.22 * mid + 0.25 * srtPulse) * eboxFade;
   }
 `;
 
@@ -205,7 +228,10 @@ function morton3D(x: number, y: number, z: number): number {
  * Reorder a Float32Array of XYZ coordinates by 3D Morton Z-order curve so neighboring
  * indices `i` sit close together in space across every formation (flowing vs scattering).
  */
-function sortPointsSpatially(raw: Float32Array, count: number): Float32Array {
+function sortPointsSpatially(
+  raw: Float32Array,
+  count: number,
+): { sorted: Float32Array; order: Int32Array } {
   const keys = new Uint32Array(count);
   const order = new Int32Array(count);
   for (let i = 0; i < count; i++) {
@@ -221,14 +247,19 @@ function sortPointsSpatially(raw: Float32Array, count: number): Float32Array {
     sorted[i * 3 + 1] = raw[src + 1];
     sorted[i * 3 + 2] = raw[src + 2];
   }
-  return sorted;
+  return { sorted, order };
 }
 
 function buildAllShapeBuffers(count: number): {
   shapes: Float32Array[];
   meta: Float32Array;
+  stageAnim: Float32Array;
 } {
   const rawShapes: Float32Array[] = Array.from({ length: 6 }, () => new Float32Array(count * 3));
+  const rawSrtStream = new Float32Array(count);
+  const rawSrtEdgeT = new Float32Array(count);
+  const rawEboxSignal = new Float32Array(count);
+  const rawEboxSeed = new Float32Array(count);
 
   // Pre-generate network hubs for Stage 3 (SRT Distribution)
   const srtNodes: Array<[number, number, number]> = [
@@ -386,6 +417,8 @@ function buildAllShapeBuffers(count: number): {
       rawShapes[3][i * 3] = a[0] + (b[0] - a[0]) * tEdge + (r2 - 0.5) * 0.025;
       rawShapes[3][i * 3 + 1] = a[1] + (b[1] - a[1]) * tEdge + arcLift + (r3 - 0.5) * 0.025;
       rawShapes[3][i * 3 + 2] = a[2] + (b[2] - a[2]) * tEdge + arcLift * 0.65;
+      rawSrtStream[i] = 1.0;
+      rawSrtEdgeT[i] = tEdge;
     }
 
     // ------------------------------------------------------------------
@@ -448,13 +481,15 @@ function buildAllShapeBuffers(count: number): {
         rawShapes[4][i * 3 + 1] = sy;
         rawShapes[4][i * 3 + 2] = 0.1 + (r3 - 0.5) * 0.06;
       } else {
-        // Right bezel telemetry indicators & hardware trigger port
+        // Right bezel telemetry indicators & upward broadcast signal emitter
         const ledIdx = i % 4;
         const lx = 0.98 + (r1 - 0.5) * 0.07;
         const ly = (1.5 - ledIdx) * 0.22 + (r2 - 0.5) * 0.05;
         rawShapes[4][i * 3] = lx;
         rawShapes[4][i * 3 + 1] = ly;
         rawShapes[4][i * 3 + 2] = 0.06 + (r3 - 0.5) * 0.08;
+        rawEboxSignal[i] = 1.0;
+        rawEboxSeed[i] = r1;
       }
     }
 
@@ -484,10 +519,14 @@ function buildAllShapeBuffers(count: number): {
   }
 
   // Sort every formation spatially by 3D Morton code so neighboring particles map consistently
-  const sortedShapes = rawShapes.map((arr) => sortPointsSpatially(arr, count));
+  const sortResults = rawShapes.map((arr) => sortPointsSpatially(arr, count));
+  const sortedShapes = sortResults.map((r) => r.sorted);
+  const order3 = sortResults[3].order;
+  const order4 = sortResults[4].order;
 
   // Build per-particle metadata AFTER spatial coherence mapping
   const meta = new Float32Array(count * 4);
+  const stageAnim = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
     // Use particle position in Shape 0 + organic wave so dissolution ripples radially outward
     const sx = sortedShapes[0][i * 3];
@@ -504,9 +543,16 @@ function buildAllShapeBuffers(count: number): {
     meta[i * 4 + 1] = seed;
     meta[i * 4 + 2] = tint;
     meta[i * 4 + 3] = scaleJitter;
+
+    const src3 = order3[i];
+    const src4 = order4[i];
+    stageAnim[i * 4] = rawSrtStream[src3];
+    stageAnim[i * 4 + 1] = rawSrtEdgeT[src3];
+    stageAnim[i * 4 + 2] = rawEboxSignal[src4];
+    stageAnim[i * 4 + 3] = rawEboxSeed[src4];
   }
 
-  return { shapes: sortedShapes, meta };
+  return { shapes: sortedShapes, meta, stageAnim };
 }
 
 const SHAPE_NAMES = [
@@ -524,6 +570,8 @@ export function ParticleMorph3D({
   stageTitle,
   stageProtocol,
 }: ParticleMorph3DProps) {
+  const { effectsDisabled, degradeTier, registerFormation, unregisterFormation } =
+    useParticleDirector();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
 
@@ -536,7 +584,7 @@ export function ParticleMorph3D({
     const isSoftwareGl = detectSoftwareWebGL();
     const isMobile = window.innerWidth < 768;
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let reducedMotion = motionQuery.matches;
+    let reducedMotion = motionQuery.matches || effectsDisabled;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -571,9 +619,11 @@ export function ParticleMorph3D({
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 40);
     camera.position.set(0, 0, 3.85);
 
-    // Build persistent GPU geometry ONCE (~14,000 desktop, ~5,000 mobile; identical regardless of software GL)
-    const count = isMobile ? 5000 : 14000;
-    const { shapes, meta } = buildAllShapeBuffers(count);
+    // Budgeted persistent GPU geometry (12,000 desktop / 3,500 mobile, halved in degradeTier 1)
+    const baseCount = isMobile ? 3500 : 12000;
+    const count = Math.round(baseCount * (degradeTier === 1 ? 0.5 : 1));
+    registerFormation('ParticleMorph3D:pipeline', count);
+    const { shapes, meta, stageAnim } = buildAllShapeBuffers(count);
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(shapes[0], 3));
@@ -583,6 +633,7 @@ export function ParticleMorph3D({
     geo.setAttribute('aShape4', new THREE.BufferAttribute(shapes[4], 3));
     geo.setAttribute('aShape5', new THREE.BufferAttribute(shapes[5], 3));
     geo.setAttribute('aMeta', new THREE.BufferAttribute(meta, 4));
+    geo.setAttribute('aStageAnim', new THREE.BufferAttribute(stageAnim, 4));
 
     const mat = new THREE.ShaderMaterial({
       uniforms: {
@@ -622,7 +673,7 @@ export function ParticleMorph3D({
     let reducedFadeTimer = 1.0;
 
     const onReducedMotionChange = (e: MediaQueryListEvent) => {
-      reducedMotion = e.matches;
+      reducedMotion = e.matches || effectsDisabled;
       mat.uniforms.uReducedMotion.value = reducedMotion ? 1.0 : 0.0;
       if (reducedMotion) {
         smoothedProgress = Math.min(5, Math.max(0, Math.round(progressRef.current)));
@@ -774,20 +825,21 @@ export function ParticleMorph3D({
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      unregisterFormation('ParticleMorph3D:pipeline');
       disposeObject3D(scene);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, [progressRef]);
+  }, [degradeTier, effectsDisabled, progressRef, registerFormation, unregisterFormation]);
 
   const displayStageNum = Math.min(5, safeStage + 1);
   const stageLabel = `STAGE ${String(displayStageNum).padStart(2, '0')} / 05`;
 
   if (webglFailed) {
     return (
-      <div className="flex h-full min-h-[340px] items-center justify-center rounded-[4px] border border-[#EFECE6]/18 bg-[#141414] p-6 text-center font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]/78">
+      <div className="type-mono flex h-full min-h-[340px] items-center justify-center rounded-[var(--radius-card)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-24)] text-center text-[var(--text-on-dark-muted)]">
         {stageLabel} · {SHAPE_NAMES[safeStage]} · {stageTitle}
       </div>
     );
@@ -796,15 +848,15 @@ export function ParticleMorph3D({
   return (
     <div
       data-testid="particle-morph-3d"
-      className="relative h-full min-h-[340px] w-full overflow-hidden rounded-[4px] border border-[#EFECE6]/18 bg-[#141414]"
+      className="relative h-full min-h-[340px] w-full overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-dark)] bg-[var(--ink)]"
     >
       <div ref={mountRef} className="h-full min-h-[340px] w-full" />
 
-      <div className="pointer-events-none absolute left-3.5 top-3.5 rounded-[4px] border border-[#EFECE6]/18 bg-[#141414]/92 px-3 py-2">
-        <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
+      <div className="pointer-events-none absolute left-[var(--space-16)] top-[var(--space-16)] w-fit max-w-[calc(100%-32px)] rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink-nav)] px-[var(--space-12)] py-[var(--space-8)]">
+        <div className="type-mono truncate text-[var(--accent)]">
           {safeStage === 5 ? 'CORE · MODULES' : stageLabel} · {SHAPE_NAMES[safeStage]}
         </div>
-        <div className="mt-0.5 text-xs font-medium text-[#EFECE6]">
+        <div className="type-small mt-[var(--space-4)] truncate text-[var(--text-on-dark)]">
           {stageTitle} · {stageProtocol}
         </div>
       </div>

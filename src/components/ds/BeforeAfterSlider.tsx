@@ -65,7 +65,7 @@ export function BeforeAfterSlider({
           e.currentTarget.releasePointerCapture(e.pointerId);
         }
       }}
-      className={`relative aspect-video w-full select-none overflow-hidden rounded-[2px] border border-[#EFECE6]/18 bg-[#141414] touch-none cursor-ew-resize ${className}`}
+      className={`relative aspect-video w-full select-none overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-dark-strong)] bg-[var(--ink)] touch-none cursor-ew-resize ${className}`}
     >
       {/* Right (underlying / reconstructed) layer */}
       <div className="absolute inset-0">{renderRight}</div>
@@ -79,23 +79,25 @@ export function BeforeAfterSlider({
         {renderLeft}
       </div>
 
-      {/* Corner captions */}
-      <div className="pointer-events-none absolute left-3 top-3 rounded-[2px] border border-[#EFECE6]/20 bg-[#141414]/92 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/85">
-        {leftLabel}
-      </div>
-      <div className="pointer-events-none absolute right-3 top-3 rounded-[2px] border border-[#2EF2C0]/45 bg-[#141414]/92 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#2EF2C0]">
-        {rightLabel}
+      {/* Non-overlapping top caption bar */}
+      <div className="pointer-events-none absolute inset-x-[var(--space-12)] top-[var(--space-12)] z-[var(--z-sticky)] flex items-start justify-between gap-[var(--space-8)]">
+        <div className="type-mono max-w-[46%] truncate rounded-[var(--radius-sm)] border border-[var(--line-dark-strong)] bg-[var(--ink-nav)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--text-on-dark)]">
+          {leftLabel}
+        </div>
+        <div className="type-mono max-w-[46%] truncate rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--ink-nav)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--accent)]">
+          {rightLabel}
+        </div>
       </div>
 
       {/* Crisp 1px divider & technical drag grip */}
       <div
         aria-hidden="true"
         style={{ left: `${pct}%` }}
-        className="pointer-events-none absolute inset-y-0 -translate-x-1/2"
+        className="pointer-events-none absolute inset-y-0 z-[var(--z-sticky)] -translate-x-1/2"
       >
-        <div className="h-full w-px bg-[#EFECE6]" />
-        <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[2px] border border-[#2EF2C0] bg-[#141414]">
-          <MoveHorizontal className="h-4 w-4 text-[#2EF2C0]" />
+        <div className="h-full w-px bg-[var(--paper)]" />
+        <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--accent)] bg-[var(--ink)]">
+          <MoveHorizontal className="h-4 w-4 text-[var(--accent)]" />
         </div>
       </div>
 

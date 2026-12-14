@@ -12,17 +12,17 @@ export function MetricArc({ value, label, progress, accent = 'pulse' }: MetricAr
   const r = 18;
   const c = 2 * Math.PI * r;
   const offset = c * (1 - clamped);
-  const strokeColor = accent === 'cobalt' ? '#4C7DFF' : '#2EF2C0';
+  const strokeColor = accent === 'cobalt' ? 'var(--text-on-dark)' : 'var(--accent)';
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-[var(--space-12)]">
       <svg width="46" height="46" viewBox="0 0 46 46" className="-rotate-90" aria-hidden="true">
         <circle
           cx="23"
           cy="23"
           r={r}
           fill="none"
-          stroke="rgba(239, 236, 230, 0.14)"
+          stroke="var(--line-dark)"
           strokeWidth="3"
         />
         <circle
@@ -38,10 +38,10 @@ export function MetricArc({ value, label, progress, accent = 'pulse' }: MetricAr
         />
       </svg>
       <div>
-        <div className="font-mono text-sm font-semibold tabular-nums text-[#EFECE6]">{value}</div>
-        <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/60">
-          {label}
+        <div className="type-small font-mono font-semibold tabular-nums text-[var(--text-on-dark)]">
+          {value}
         </div>
+        <div className="type-mono text-[var(--text-on-dark-muted)]">{label}</div>
       </div>
     </div>
   );

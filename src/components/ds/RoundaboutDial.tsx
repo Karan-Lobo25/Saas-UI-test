@@ -21,10 +21,10 @@ export function RoundaboutDial({
   return (
     <div
       style={{ width: size, height: size }}
-      className="relative flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--indigo)]"
+      className="relative flex items-center justify-center rounded-full border border-[var(--line-dark)] bg-[var(--ink-2)]"
     >
       <div
-        className="pointer-events-none absolute inset-6 rounded-full border border-dashed border-[var(--line)]"
+        className="pointer-events-none absolute inset-6 rounded-full border border-dashed border-[var(--line-dark)]"
         aria-hidden="true"
       />
 
@@ -46,10 +46,10 @@ export function RoundaboutDial({
               top: y,
               transform: 'translate(-50%, -50%)',
             }}
-            className={`absolute flex h-9 w-9 items-center justify-center rounded-full border font-mono text-[11px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse)] ${
+            className={`type-mono absolute flex h-10 w-10 items-center justify-center rounded-[var(--radius-btn)] border font-medium transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
               isSelected
-                ? 'border-[var(--pulse)] bg-[var(--pulse)] text-[var(--pulse-ink)]'
-                : 'border-[var(--line-strong)] bg-[var(--void)] text-[var(--text-lo)] hover:border-[var(--pulse)] hover:text-[var(--text-hi)]'
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--ink)]'
+                : 'border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
             }`}
           >
             {product.index}
@@ -58,11 +58,11 @@ export function RoundaboutDial({
       })}
 
       {selected && (
-        <div className="max-w-[140px] text-center">
-          <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--pulse)]">
+        <div className="max-w-[152px] text-center">
+          <div className="type-mono text-[var(--accent)]">
             {selected.index} · {selected.category}
           </div>
-          <div className="mt-1 text-xs font-semibold leading-snug text-[var(--text-hi)]">
+          <div className="type-small mt-[var(--space-4)] font-semibold leading-snug text-[var(--text-on-dark)]">
             {selected.name}
           </div>
         </div>

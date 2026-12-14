@@ -1,18 +1,17 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { PortalRoute } from '../../data/catalog';
 import { MOTION, prefersReducedMotion } from '../../utils/motion';
 import { DigitalRoundaboutMark } from '../Logos';
-
-const HeroRingsCanvas = lazy(() =>
-  import('../three/HeroRingsCanvas').then((mod) => ({ default: mod.HeroRingsCanvas })),
-);
+import { DiveTransition } from './DiveTransition';
 
 interface HeroProps {
   onScheduleDemo: () => void;
   onExploreSuite: () => void;
   onDiveDeeper: () => void;
   onNavigate: (route: PortalRoute) => void;
+  onScrollLock?: (locked: boolean) => void;
+  onImmediateScrollTo?: (y: number) => void;
 }
 
 export function Hero({
@@ -20,6 +19,8 @@ export function Hero({
   onExploreSuite,
   onDiveDeeper,
   onNavigate,
+  onScrollLock,
+  onImmediateScrollTo,
 }: HeroProps) {
   const entranceRef = useRef<HTMLDivElement | null>(null);
 
@@ -68,25 +69,23 @@ export function Hero({
   return (
     <section
       id="hero"
-      className="relative isolate border-b border-[#141414]/14 bg-[#EFECE6] text-[#141414]"
+      className="section-shell section-light border-b border-[var(--line-light)]"
     >
-      <div className="mx-auto grid max-w-[1440px] grid-cols-1 lg:min-h-[100svh] lg:grid-cols-12">
+      <div className="mx-auto grid max-w-[var(--container-max)] grid-cols-1 lg:min-h-[100svh] lg:grid-cols-12">
         {/* Left Half: Warm Off-White Editorial Panel */}
         <div
           ref={entranceRef}
-          className="flex flex-col justify-between px-5 pb-12 pt-24 sm:px-8 lg:col-span-6 lg:pb-14 lg:pt-28"
+          data-dive-away
+          className="flex flex-col justify-between px-[var(--gutter-mobile)] pb-[var(--space-48)] pt-[var(--space-96)] sm:px-[var(--gutter-desktop)] lg:col-span-6 lg:pb-[var(--space-64)] lg:pt-[var(--space-128)]"
         >
           <div>
-            <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/76">
-              <DigitalRoundaboutMark className="h-4 w-4 text-[#141414]" />
+            <div className="type-mono flex items-center gap-[var(--space-12)] text-[var(--text-on-light-muted)]">
+              <DigitalRoundaboutMark className="h-4 w-4 text-[var(--text-on-light)]" />
               <span>BROADCAST &amp; AI AUTOMATION PLATFORM</span>
             </div>
 
-            <div className="mt-8">
-              <h1
-                className="text-balance font-medium tracking-[-0.035em] text-[#141414]"
-                style={{ fontSize: 'var(--text-hero)', lineHeight: 0.98 }}
-              >
+            <div className="mt-[var(--space-32)]">
+              <h1 className="type-display text-[var(--text-on-light)]">
                 <span className="block overflow-hidden">
                   <span data-hero-line className="block">
                     Every signal,
@@ -102,18 +101,19 @@ export function Hero({
 
             <p
               data-hero-sub
-              className="mt-6 max-w-[50ch] text-[15px] leading-[1.6] text-[#141414]/78 sm:text-base"
+              className="type-body mt-[var(--space-24)] text-[var(--text-on-light-muted)]"
             >
               Eight broadcast and AI applications unified under DRPulse 360, alongside the
               d-Kagaz 10.3-inch Mobius E Ink tablet.
             </p>
 
             {/* Two Clean Actions Only: Solid Primary + Quiet Text Link */}
-            <div data-hero-cta className="mt-9 flex flex-wrap items-center gap-6">
+            <div data-hero-cta className="mt-[var(--space-32)] flex flex-wrap items-center gap-[var(--space-24)]">
               <button
                 type="button"
+                data-particle-btn
                 onClick={onScheduleDemo}
-                className="btn-interactive inline-flex h-11 items-center justify-center rounded-[4px] bg-[#141414] px-5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#EFECE6] hover:bg-[#262626] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A7B5E]"
+                className="btn-primary-light"
               >
                 Schedule demo
               </button>
@@ -122,7 +122,7 @@ export function Hero({
                 type="button"
                 data-cursor="VIEW"
                 onClick={onExploreSuite}
-                className="link-editorial inline-flex min-h-11 items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#141414] hover:text-[#0A7B5E] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A7B5E]"
+                className="link-editorial type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] font-medium text-[var(--text-on-light)] hover:text-[var(--accent-light)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-light)]"
               >
                 <span>Explore the suite</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -131,13 +131,13 @@ export function Hero({
           </div>
 
           {/* Bottom Scroll Hint */}
-          <div className="mt-12 flex items-center justify-between border-t border-[#141414]/14 pt-5">
+          <div className="mt-[var(--space-48)] flex flex-wrap items-center justify-between gap-[var(--space-16)] border-t border-[var(--line-light)] pt-[var(--space-24)]">
             <button
               type="button"
               onClick={onDiveDeeper}
-              className="group inline-flex min-h-11 items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/78 hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A7B5E]"
+              className="group type-mono inline-flex min-h-11 items-center gap-[var(--space-12)] text-[var(--text-on-light-muted)] hover:text-[var(--text-on-light)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)]"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#141414]/30 transition-transform duration-150 group-hover:translate-y-0.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-btn)] border border-[var(--line-light-strong)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-y-0.5">
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               <span>SCROLL TO DIVE IN</span>
@@ -146,7 +146,7 @@ export function Hero({
             <button
               type="button"
               onClick={() => onNavigate('/e-note')}
-              className="link-editorial font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/78 hover:text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A7B5E]"
+              className="link-editorial type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] text-[var(--text-on-light-muted)] hover:text-[var(--text-on-light)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-light)]"
             >
               <span>D-KAGAZ STUDIO</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -154,19 +154,18 @@ export function Hero({
           </div>
         </div>
 
-        {/* Right Half: Full 100svh Black Interactive Three.js Typographic Rings */}
-        <div className="h-[52svh] min-h-[380px] lg:col-span-6 lg:h-[100svh] lg:border-l lg:border-[#141414]/14">
-          <Suspense
-            fallback={
-              <div className="flex h-full w-full items-center justify-center bg-[#141414]">
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#EFECE6]/72">
-                  INITIALIZING SIGNAL RINGS...
-                </span>
-              </div>
-            }
-          >
-            <HeroRingsCanvas onHoldComplete={onDiveDeeper} />
-          </Suspense>
+        {/* Right Half: Full 100svh Black Interactive Hold-to-Dive Portal */}
+        <div className="h-[52svh] min-h-[380px] lg:col-span-6 lg:h-[100svh] lg:border-l lg:border-[var(--line-light)]">
+          <DiveTransition
+            from="hero"
+            to="stats"
+            color="#141414"
+            variant="hero-split"
+            triggerHeadlineId="stats-headline"
+            enterLabel="Enter site"
+            onScrollLock={onScrollLock}
+            onImmediateScrollTo={onImmediateScrollTo}
+          />
         </div>
       </div>
     </section>

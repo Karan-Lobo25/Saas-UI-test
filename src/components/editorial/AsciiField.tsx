@@ -75,7 +75,7 @@ export function AsciiField({ className = '' }: AsciiFieldProps) {
       if (isVisible && !document.hidden && width > 0 && height > 0) {
         frameTick += 0.025;
         ctx.clearRect(0, 0, width, height);
-        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.font = '12px "JetBrains Mono", monospace';
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'center';
 
@@ -96,9 +96,9 @@ export function AsciiField({ className = '' }: AsciiFieldProps) {
             const glyphIdx = Math.abs(Math.floor((c * 3 + r * 5 + wave * 3 + near * 4) % GLYPHS.length));
 
             if (near > 0.28) {
-              ctx.fillStyle = `rgba(46, 242, 192, ${(0.08 + near * 0.14).toFixed(3)})`;
+              ctx.fillStyle = `rgba(46, 242, 192, ${(0.06 + near * 0.08).toFixed(3)})`;
             } else {
-              ctx.fillStyle = `rgba(239, 236, 230, ${(0.045 + Math.max(0, wave) * 0.025).toFixed(3)})`;
+              ctx.fillStyle = `rgba(242, 239, 233, ${(0.04 + Math.max(0, wave) * 0.025).toFixed(3)})`;
             }
             ctx.fillText(GLYPHS[glyphIdx], x, y);
           }

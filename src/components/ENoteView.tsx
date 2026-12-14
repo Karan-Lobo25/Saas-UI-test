@@ -41,105 +41,108 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
   useRevealOnce(containerRef);
 
   return (
-    <div ref={containerRef} className="bg-[var(--paper)] text-[var(--ink)]">
+    <div ref={containerRef} className="bg-[var(--paper)] text-[var(--text-on-light)]">
       {/* Hardware Hero in calm E Ink Paper aesthetic */}
-      <section className="relative border-b border-[#16161A]/12 pb-16 pt-24 lg:pb-24 lg:pt-28">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <section className="section-shell section-light border-b border-[var(--line-light)] pb-[var(--space-64)] pt-[var(--space-96)] lg:pb-[var(--space-96)] lg:pt-[var(--space-128)]">
+        <div className="container-grid">
           <button
             type="button"
             onClick={onBackToSoftware}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#16161A]/75 transition-colors hover:text-[#16161A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5FE0]"
+            className="type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] rounded-[var(--radius-btn)] px-[var(--space-8)] text-[var(--text-on-light-muted)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:text-[var(--text-on-light)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to DRPulse 360 Control Room</span>
           </button>
 
-          <div className="mt-8 grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="mt-[var(--space-32)] grid grid-cols-1 items-stretch gap-[var(--space-32)] lg:grid-cols-12 lg:gap-[var(--space-48)]">
             <div className="flex flex-col justify-between lg:col-span-5">
               <div>
-                <div className="flex items-center gap-3 text-sm font-medium text-[#16161A]/75">
-                  <DKagazMark className="h-6 w-6 text-[#16161A]" />
+                <div className="type-mono flex flex-wrap items-center gap-[var(--space-12)] text-[var(--text-on-light-muted)]">
+                  <DKagazMark className="h-6 w-6 text-[var(--text-on-light)]" />
                   <span>Digital Roundabout Hardware</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono text-xs text-[#2F5FE0]">
+                  <span className="inline-flex items-center gap-[var(--space-8)] text-[var(--text-on-light)]">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-[var(--accent-light)]"
+                    />
                     E-Note Platform
                   </span>
                 </div>
 
-                <h1
-                  className="text-balance mt-5 font-display font-bold tracking-tight text-[#16161A]"
-                  style={{ fontSize: 'clamp(2.2rem, 3.8vw, 3.5rem)', lineHeight: 1.06 }}
-                >
-                  d-Kagaz: Digital{' '}
-                  <span className="font-editorial font-normal text-[#2F5FE0]">
-                    paper
-                  </span>{' '}
-                  that lasts over four weeks.
+                <h1 className="type-display mt-[var(--space-24)] text-[var(--text-on-light)]">
+                  d-Kagaz: Digital paper that lasts over four weeks.
                 </h1>
 
-                <p className="mt-5 max-w-xl text-base leading-relaxed text-[#16161A]/75">
+                <p className="type-body mt-[var(--space-24)] text-[var(--text-on-light-muted)]">
                   A 10.3-inch non-reflective Mobius E Ink tablet built without fragile glass,
                   paired with a battery-free Wacom 4,096 pressure-level stylus and the Kloud Note
                   software suite.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <div className="mt-[var(--space-32)] flex flex-wrap items-center gap-[var(--space-12)]">
                   <a
                     href={DKAGAZ_AVAILABILITY.amazonUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-interactive inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] bg-[#16161A] px-5 py-3 text-sm font-semibold text-[#F4F1EA] hover:bg-[#2A2A32]"
+                    className="btn-primary-light"
                   >
                     <span>Order on Amazon Singapore</span>
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
 
                   <button
                     type="button"
                     onClick={() => setWalkthroughOpen(true)}
-                    className="btn-interactive inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-[4px] border border-[#16161A]/20 bg-[#FAF8F3] px-5 py-3 text-sm font-medium text-[#16161A] hover:border-[#2F5FE0]"
+                    className="btn-secondary-light"
                   >
-                    <Play className="h-4 w-4 text-[#2F5FE0]" aria-hidden="true" />
+                    <Play className="h-3.5 w-3.5 text-[var(--accent-light)]" aria-hidden="true" />
                     <span>Watch Walkthrough</span>
                   </button>
                 </div>
               </div>
 
-              <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#16161A]/15 pt-6 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[#16161A]/15">
-                <div className="sm:pr-4">
-                  <div className="font-mono text-2xl font-semibold tabular-nums text-[#16161A]">
+              <div className="mt-[var(--space-48)] grid grid-cols-1 gap-[var(--space-16)] border-t border-[var(--line-light)] pt-[var(--space-24)] sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[var(--line-light)]">
+                <div className="sm:pr-[var(--space-16)]">
+                  <div className="type-h3 font-mono tabular-nums text-[var(--text-on-light)]">
                     10.3&quot;
                   </div>
-                  <div className="mt-1 text-xs text-[#16161A]/65">Plastic Mobius TFT</div>
+                  <div className="type-mono mt-[var(--space-4)] text-[var(--text-on-light-muted)]">
+                    Plastic Mobius TFT
+                  </div>
                 </div>
-                <div className="sm:px-4">
-                  <div className="font-mono text-2xl font-semibold tabular-nums text-[#16161A]">
+                <div className="sm:px-[var(--space-16)]">
+                  <div className="type-h3 font-mono tabular-nums text-[var(--text-on-light)]">
                     &lt;400 g
                   </div>
-                  <div className="mt-1 text-xs text-[#16161A]/65">Glass-free durability</div>
+                  <div className="type-mono mt-[var(--space-4)] text-[var(--text-on-light-muted)]">
+                    Glass-free durability
+                  </div>
                 </div>
-                <div className="sm:pl-4">
-                  <div className="font-mono text-2xl font-semibold tabular-nums text-[#16161A]">
+                <div className="sm:pl-[var(--space-16)]">
+                  <div className="type-h3 font-mono tabular-nums text-[var(--text-on-light)]">
                     4,096
                   </div>
-                  <div className="mt-1 text-xs text-[#16161A]/65">Stylus pressure levels</div>
+                  <div className="type-mono mt-[var(--space-4)] text-[var(--text-on-light-muted)]">
+                    Stylus pressure levels
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 lg:col-span-7">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#16161A]/65">
+            <div className="flex flex-col gap-[var(--space-12)] lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-[var(--space-8)]">
+                <span className="type-mono text-[var(--text-on-light-muted)]">
                   Orbit 360° · Hover Stylus &amp; Explode Mobius Stack
                 </span>
-                <div className="inline-flex shrink-0 rounded-xl border border-[#16161A]/15 bg-[#FAF8F3] p-0.5">
+                <div className="inline-flex shrink-0 rounded-[var(--radius-btn)] border border-[var(--line-light-strong)] bg-[var(--paper)] p-[var(--space-4)]">
                   <button
                     type="button"
                     onClick={() => setHeroMode('3d')}
-                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5FE0] ${
+                    className={`type-mono inline-flex min-h-11 shrink-0 items-center gap-[var(--space-8)] whitespace-nowrap rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
                       heroMode === '3d'
-                        ? 'bg-[#16161A] text-[#F4F1EA]'
-                        : 'text-[#16161A]/70 hover:text-[#16161A]'
+                        ? 'bg-[var(--ink)] text-[var(--paper)]'
+                        : 'text-[var(--text-on-light-muted)] hover:text-[var(--text-on-light)]'
                     }`}
                   >
                     <Box className="h-3.5 w-3.5" aria-hidden="true" />
@@ -148,10 +151,10 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                   <button
                     type="button"
                     onClick={() => setHeroMode('photo')}
-                    className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F5FE0] ${
+                    className={`type-mono inline-flex min-h-11 shrink-0 items-center gap-[var(--space-8)] whitespace-nowrap rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
                       heroMode === 'photo'
-                        ? 'bg-[#16161A] text-[#F4F1EA]'
-                        : 'text-[#16161A]/70 hover:text-[#16161A]'
+                        ? 'bg-[var(--ink)] text-[var(--paper)]'
+                        : 'text-[var(--text-on-light-muted)] hover:text-[var(--text-on-light)]'
                     }`}
                   >
                     <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -164,7 +167,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                 {heroMode === '3d' ? (
                   <DKagaz3DViewport />
                 ) : (
-                  <div className="h-full min-h-[400px] overflow-hidden rounded-2xl border border-[#16161A]/15 bg-[#E8E4DA]">
+                  <div className="mono-gallery-frame h-full min-h-[400px] overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-light-strong)] bg-[var(--ink)]">
                     {!imgErr ? (
                       <img
                         src={ASSETS.dKagazTablet}
@@ -176,9 +179,11 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
                         className="h-full w-full object-cover object-center"
                       />
                     ) : (
-                      <div className="flex h-full min-h-[400px] flex-col items-center justify-center text-[#16161A]/60">
+                      <div className="flex h-full min-h-[400px] flex-col items-center justify-center text-[var(--text-on-dark-muted)]">
                         <Tablet className="h-12 w-12" aria-hidden="true" />
-                        <span className="mt-3 text-sm">d-Kagaz 10.3&quot; Hardware</span>
+                        <span className="type-mono mt-[var(--space-12)]">
+                          d-Kagaz 10.3&quot; Hardware
+                        </span>
                       </div>
                     )}
                   </div>
@@ -190,22 +195,22 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
       </section>
 
       {/* Interactive Kloud Note Canvas & Mask Privacy Sandbox */}
-      <section data-reveal className="border-b border-[#16161A]/12 bg-[#ECE8DD] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-          <div className="flex flex-col justify-between gap-4 pb-8 lg:flex-row lg:items-end">
+      <section data-reveal className="section-shell section-light section-rhythm border-b border-[var(--line-light)]">
+        <div className="container-grid">
+          <div className="flex flex-col justify-between gap-[var(--space-16)] pb-[var(--space-32)] lg:flex-row lg:items-end">
             <div>
-              <p className="font-mono text-xs text-[#2F5FE0]">
-                01 · Kloud Note Studio
+              <p className="type-mono flex items-center gap-[var(--space-8)] text-[var(--text-on-light-muted)]">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-[var(--accent-light)]"
+                />
+                <span>01 · Kloud Note Studio</span>
               </p>
-              <h2 className="text-balance mt-2 font-display text-3xl font-bold tracking-tight text-[#16161A]">
-                Sketch in ink and test{' '}
-                <span className="font-editorial font-normal text-[#2F5FE0]">
-                  Mask
-                </span>{' '}
-                privacy hover reveal.
+              <h2 className="type-h2 mt-[var(--space-12)] text-[var(--text-on-light)]">
+                Sketch in ink and test Mask privacy hover reveal.
               </h2>
             </div>
-            <p className="max-w-md text-sm text-[#16161A]/75">
+            <p className="type-small max-w-md text-[var(--text-on-light-muted)]">
               Draw directly on the E Ink canvas below, switch templates, or engage Mask Mode and
               hover to reveal hidden notes.
             </p>
@@ -216,34 +221,38 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
       </section>
 
       {/* Hardware Specifications Matrix & Kloud Note Capabilities */}
-      <section className="py-16 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+      <section className="section-shell section-light section-rhythm">
+        <div className="container-grid">
+          <div className="grid grid-cols-1 gap-[var(--space-48)] lg:grid-cols-12">
             <div data-reveal className="lg:col-span-5">
-              <p className="font-mono text-xs text-[#2F5FE0]">
-                02 · Hardware Specifications
+              <p className="type-mono flex items-center gap-[var(--space-8)] text-[var(--text-on-light-muted)]">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-[var(--accent-light)]"
+                />
+                <span>02 · Hardware Specifications</span>
               </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#16161A] sm:text-3xl">
+              <h2 className="type-h3 mt-[var(--space-12)] text-[var(--text-on-light)]">
                 Engineered for zero-glare endurance.
               </h2>
 
-              <dl className="mt-6 divide-y divide-[#16161A]/12 rounded-2xl border border-[#16161A]/15 bg-[#FAF8F3]">
+              <dl className="card-surface-light mt-[var(--space-24)] divide-y divide-[var(--line-light)]">
                 {DKAGAZ_SPECS.map((spec) => (
-                  <div key={spec.label} className="px-5 py-4">
-                    <dt className="font-mono text-xs font-medium text-[#16161A]/55">
+                  <div key={spec.label} className="px-[var(--space-24)] py-[var(--space-16)]">
+                    <dt className="type-mono text-[var(--text-on-light-muted)]">
                       {spec.label}
                     </dt>
-                    <dd className="mt-1.5 text-sm leading-relaxed text-[#16161A]">
+                    <dd className="type-small mt-[var(--space-8)] text-[var(--text-on-light)]">
                       {spec.detail}
                     </dd>
                   </div>
                 ))}
               </dl>
 
-              <div className="mt-6">
+              <div className="mt-[var(--space-24)]">
                 <MagneticButton
-                  variant="ember"
-                  className="w-full bg-[#16161A] text-[#F4F1EA] shadow-none hover:bg-[#2A2A32]"
+                  variant="primary"
+                  className="btn-primary-light w-full"
                   onClick={() => onRequestDemo('d-Kagaz E-Note Enterprise Deployment')}
                 >
                   Request Bulk / Enterprise Quote
@@ -252,27 +261,31 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
             </div>
 
             <div data-reveal className="lg:col-span-7">
-              <p className="font-mono text-xs text-[#2F5FE0]">
-                03 · Kloud Note Software Suite
+              <p className="type-mono flex items-center gap-[var(--space-8)] text-[var(--text-on-light-muted)]">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-[var(--accent-light)]"
+                />
+                <span>03 · Kloud Note Software Suite</span>
               </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#16161A] sm:text-3xl">
+              <h2 className="type-h3 mt-[var(--space-12)] text-[var(--text-on-light)]">
                 Annotation, privacy masking, and instant cloud sync.
               </h2>
 
-              <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <div className="mt-[var(--space-24)] grid grid-cols-1 gap-[var(--space-24)] sm:grid-cols-2">
                 {KLOUD_NOTE_FEATURES.map((group) => (
                   <article
                     key={group.id}
-                    className="card-interactive rounded-2xl border border-[#16161A]/15 bg-[#FAF8F3] p-6 hover:border-[#2F5FE0]/50"
+                    className="card-surface-light card-interactive p-[var(--space-24)] hover:border-[var(--line-light-strong)]"
                   >
-                    <div className="font-mono text-xs text-[#2F5FE0]">{group.index}</div>
-                    <h3 className="mt-2 font-display text-lg font-bold text-[#16161A]">
+                    <div className="type-mono text-[var(--text-on-light-muted)]">{group.index}</div>
+                    <h3 className="type-h3 mt-[var(--space-8)] text-[var(--text-on-light)]">
                       {group.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#16161A]/70">
+                    <p className="type-small mt-[var(--space-8)] text-[var(--text-on-light-muted)]">
                       {group.summary}
                     </p>
-                    <ul className="mt-4 space-y-2 border-t border-[#16161A]/10 pt-4 text-sm text-[#16161A]/85">
+                    <ul className="type-small mt-[var(--space-16)] space-y-[var(--space-8)] border-t border-[var(--line-light)] pt-[var(--space-16)] text-[var(--text-on-light)]">
                       {group.points.map((pt) => (
                         <li key={pt} className="leading-snug">
                           {pt}
@@ -297,28 +310,28 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
           <div>
             <h3
               id="kagaz-walkthrough-title"
-              className="font-display text-xl font-bold text-[var(--text-hi)]"
+              className="type-h3 text-[var(--text-on-dark)]"
             >
               d-Kagaz &amp; Kloud Note Walkthrough
             </h3>
-            <p className="mt-1 font-mono text-xs text-[var(--text-lo)]">
+            <p className="type-mono mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
               Reference Video ID: {DKAGAZ_AVAILABILITY.youtubeId}
             </p>
           </div>
         }
       >
-        <div className="space-y-5">
-          <p className="text-sm leading-relaxed text-[var(--text-hi)]">
+        <div className="space-y-[var(--space-24)]">
+          <p className="type-body text-[var(--text-on-dark)]">
             Inspect the official d-Kagaz hardware walkthrough showcasing 4,096-level Wacom writing
             latency, over 30 built-in note templates, stylus-hover Mask privacy mode, QR code
             mobile syncing, and direct screen casting.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-[var(--space-12)]">
             <a
               href={DKAGAZ_AVAILABILITY.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--pulse)] px-4 py-2.5 text-xs font-semibold text-[var(--pulse-ink)] hover:brightness-110"
+              className="btn-primary-dark"
             >
               <span>Watch Walkthrough on YouTube</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -327,7 +340,7 @@ export function ENoteView({ onBackToSoftware, onRequestDemo }: ENoteViewProps) {
               href={DKAGAZ_AVAILABILITY.amazonUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--line-strong)] px-4 py-2.5 text-xs font-medium text-[var(--text-hi)] hover:border-[var(--pulse)]"
+              className="btn-secondary-dark"
             >
               <span>View Amazon Singapore Listing</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -349,7 +362,7 @@ function KloudNoteInteractivePad() {
 
   const seedSampleNotes = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = '#16161A';
+    ctx.strokeStyle = '#141414';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 2.2;
@@ -360,17 +373,17 @@ function KloudNoteInteractivePad() {
     ctx.stroke();
 
     ctx.font = '600 18px "Inter Tight", sans-serif';
-    ctx.fillStyle = '#16161A';
+    ctx.fillStyle = '#141414';
     ctx.fillText('d-Kagaz · Kloud Note Architecture Notes', 48, 56);
 
     ctx.font = '400 14px "Inter Tight", sans-serif';
-    ctx.fillStyle = '#3F3F46';
+    ctx.fillStyle = 'rgba(20, 20, 20, 0.68)';
     ctx.fillText('• 10.3" Mobius TFT with zero power draw while reading', 48, 114);
     ctx.fillText('• Toggle Mask Privacy Mode above & hover to peek', 48, 142);
 
     ctx.beginPath();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = '#2F5FE0';
+    ctx.strokeStyle = '#0E8F70';
     ctx.moveTo(48, 210);
     ctx.bezierCurveTo(140, 150, 210, 270, 320, 195);
     ctx.bezierCurveTo(400, 145, 480, 245, 580, 185);
@@ -426,7 +439,7 @@ function KloudNoteInteractivePad() {
       ctx.lineWidth = 18;
     } else {
       ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = '#16161A';
+      ctx.strokeStyle = '#141414';
       ctx.lineWidth = tool === 'calligraphy' ? 4 : 2;
     }
     ctx.lineTo(x, y);
@@ -460,28 +473,28 @@ function KloudNoteInteractivePad() {
     template === 'grid'
       ? {
           backgroundImage:
-            'linear-gradient(to right, rgba(22,22,26,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,22,26,0.08) 1px, transparent 1px)',
+            'linear-gradient(to right, var(--line-light) 1px, transparent 1px), linear-gradient(to bottom, var(--line-light) 1px, transparent 1px)',
           backgroundSize: '24px 24px',
         }
       : template === 'ruled'
         ? {
-            backgroundImage: 'linear-gradient(to bottom, rgba(22,22,26,0.11) 1px, transparent 1px)',
+            backgroundImage: 'linear-gradient(to bottom, var(--line-light) 1px, transparent 1px)',
             backgroundSize: '100% 28px',
           }
         : undefined;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#16161A]/15 bg-[#FAF8F3] shadow-lg">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#16161A]/12 px-5 py-4">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="card-surface-light overflow-hidden border-[var(--line-light-strong)]">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)] border-b border-[var(--line-light)] px-[var(--space-24)] py-[var(--space-16)]">
+        <div className="flex flex-wrap items-center gap-[var(--space-8)]">
           <button
             type="button"
             onClick={() => setTool('fineliner')}
             aria-pressed={tool === 'fineliner'}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
               tool === 'fineliner'
-                ? 'bg-[#16161A] text-[#F4F1EA]'
-                : 'border border-[#16161A]/15 text-[#16161A]/80 hover:bg-[#16161A]/5'
+                ? 'bg-[var(--ink)] text-[var(--paper)]'
+                : 'border border-[var(--line-light-strong)] text-[var(--text-on-light-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--text-on-light)]'
             }`}
           >
             <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
@@ -492,10 +505,10 @@ function KloudNoteInteractivePad() {
             type="button"
             onClick={() => setTool('calligraphy')}
             aria-pressed={tool === 'calligraphy'}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
               tool === 'calligraphy'
-                ? 'bg-[#16161A] text-[#F4F1EA]'
-                : 'border border-[#16161A]/15 text-[#16161A]/80 hover:bg-[#16161A]/5'
+                ? 'bg-[var(--ink)] text-[var(--paper)]'
+                : 'border border-[var(--line-light-strong)] text-[var(--text-on-light-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--text-on-light)]'
             }`}
           >
             <PenTool className="h-3.5 w-3.5" aria-hidden="true" />
@@ -506,27 +519,27 @@ function KloudNoteInteractivePad() {
             type="button"
             onClick={() => setTool('eraser')}
             aria-pressed={tool === 'eraser'}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
               tool === 'eraser'
-                ? 'bg-[#16161A] text-[#F4F1EA]'
-                : 'border border-[#16161A]/15 text-[#16161A]/80 hover:bg-[#16161A]/5'
+                ? 'bg-[var(--ink)] text-[var(--paper)]'
+                : 'border border-[var(--line-light-strong)] text-[var(--text-on-light-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--text-on-light)]'
             }`}
           >
             <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Eraser</span>
           </button>
 
-          <span aria-hidden="true" className="mx-1 h-4 w-px bg-[#16161A]/15" />
+          <span aria-hidden="true" className="mx-[var(--space-4)] hidden h-4 w-px bg-[var(--line-light-strong)] sm:inline-block" />
 
           {(['grid', 'ruled', 'blank'] as const).map((mode) => (
             <button
               key={mode}
               type="button"
               onClick={() => setTemplate(mode)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium capitalize transition-colors ${
+              className={`type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
                 template === mode
-                  ? 'bg-[#2F5FE0] text-white'
-                  : 'text-[#16161A]/65 hover:bg-[#16161A]/5'
+                  ? 'border border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]'
+                  : 'border border-transparent text-[var(--text-on-light-muted)] hover:bg-[var(--paper-hover)] hover:text-[var(--text-on-light)]'
               }`}
             >
               {mode}
@@ -534,19 +547,25 @@ function KloudNoteInteractivePad() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-[var(--space-8)]">
           <button
             type="button"
             onClick={() => setMasked((prev) => !prev)}
             aria-pressed={masked}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+            className={`type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] rounded-[var(--radius-btn)] px-[var(--space-16)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9 ${
               masked
-                ? 'bg-[#FF8A3D] text-[#16161A] hover:brightness-105'
-                : 'border border-[#16161A]/20 text-[#16161A] hover:bg-[#16161A]/5'
+                ? 'border border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]'
+                : 'border border-[var(--line-light-strong)] text-[var(--text-on-light)] hover:bg-[var(--paper-hover)]'
             }`}
           >
             {masked ? (
-              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              <>
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-[var(--radius-pill)] bg-[var(--accent)]"
+                />
+                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+              </>
             ) : (
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             )}
@@ -556,7 +575,7 @@ function KloudNoteInteractivePad() {
           <button
             type="button"
             onClick={handleRestoreSample}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#16161A]/15 px-3 py-1.5 text-xs font-medium text-[#16161A]/80 hover:bg-[#16161A]/5"
+            className="type-mono inline-flex min-h-11 items-center gap-[var(--space-8)] rounded-[var(--radius-btn)] border border-[var(--line-light-strong)] px-[var(--space-12)] text-[var(--text-on-light)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--paper-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset Sample</span>
@@ -565,18 +584,18 @@ function KloudNoteInteractivePad() {
           <button
             type="button"
             onClick={handleClear}
-            className="rounded-lg border border-[#16161A]/15 px-3 py-1.5 text-xs font-medium text-[#16161A]/80 hover:bg-[#16161A]/5"
+            className="type-mono min-h-11 rounded-[var(--radius-btn)] border border-[var(--line-light-strong)] px-[var(--space-12)] text-[var(--text-on-light)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] hover:bg-[var(--paper-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-light)] sm:min-h-9"
           >
             Clear Page
           </button>
         </div>
       </div>
 
-      <div className="p-4 sm:p-6">
+      <div className="p-[var(--space-16)] sm:p-[var(--space-24)]">
         <div
           style={backgroundPattern}
           onMouseLeave={() => setHoverPos(null)}
-          className="relative overflow-hidden rounded-xl border border-[#16161A]/20 bg-[#F4F1EA] shadow-inner"
+          className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-light-strong)] bg-[var(--paper)]"
         >
           <canvas
             ref={canvasRef}
@@ -597,14 +616,14 @@ function KloudNoteInteractivePad() {
               aria-label="Mask privacy veil active; hover pointer to reveal notes underneath"
               style={{
                 background: hoverPos
-                  ? `radial-gradient(circle 90px at ${hoverPos.x}px ${hoverPos.y}px, rgba(244,241,234,0) 0%, rgba(226,222,211,0.97) 75%, rgba(226,222,211,0.99) 100%)`
-                  : 'rgba(226,222,211,0.98)',
+                  ? `radial-gradient(circle 90px at ${hoverPos.x}px ${hoverPos.y}px, rgba(239,236,230,0) 0%, rgba(239,236,230,0.97) 75%, rgba(239,236,230,0.99) 100%)`
+                  : 'rgba(239,236,230,0.98)',
               }}
-              className="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-150"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center p-[var(--space-16)] transition-opacity duration-[var(--dur-micro)] ease-[var(--ease-out)]"
             >
               {!hoverPos && (
-                <div className="rounded-lg border border-[#16161A]/25 bg-[#F4F1EA]/95 px-4 py-2 text-xs font-medium text-[#16161A]">
-                  Page Masked: hover pointer above the surface to reveal hidden notes
+                <div className="type-mono rounded-[var(--radius-sm)] border border-[var(--line-light-strong)] bg-[var(--paper)] px-[var(--space-16)] py-[var(--space-8)] text-center text-[var(--text-on-light)]">
+                  Page Masked · hover pointer above the surface to reveal hidden notes
                 </div>
               )}
             </div>

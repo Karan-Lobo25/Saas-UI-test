@@ -1,11 +1,61 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { PortalRoute, SHOWCASE_PANELS } from '../../data/catalog';
 import { useRevealOnce } from '../../utils/motion';
+import { ParticleHeadline } from '../particles/ParticleHeadline';
+import { ParticleImage } from '../particles/ParticleImage';
+
+type ShowcasePanel = (typeof SHOWCASE_PANELS)[number];
 
 interface ProductPanelProps {
   onSelectProductById: (id: string) => void;
   onNavigate: (route: PortalRoute) => void;
+}
+
+function ShowcaseCard({
+  panel,
+  onSelect,
+}: {
+  panel: ShowcasePanel;
+  onSelect: () => void;
+}) {
+  const [captionVisible, setCaptionVisible] = useState(false);
+
+  return (
+    <button
+      type="button"
+      data-reveal
+      data-cursor="VIEW"
+      onClick={onSelect}
+      className="card-interactive group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-light-strong)] bg-[var(--ink)] text-left hover:border-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-light)]"
+    >
+      <ParticleImage
+        src={panel.image}
+        alt={panel.alt}
+        onSettledChange={setCaptionVisible}
+        className="aspect-[4/3] w-full"
+      />
+
+      <div
+        className={`flex w-full items-center justify-between gap-[var(--space-16)] border-t border-[var(--line-dark)] bg-[var(--ink)] px-[var(--space-24)] py-[var(--space-16)] text-[var(--text-on-dark)] transition-all duration-[var(--dur-micro)] ease-[var(--ease-out)] ${
+          captionVisible ? 'translate-y-0 opacity-100' : 'translate-y-1 opacity-0'
+        }`}
+      >
+        <div className="min-w-0">
+          <div className="type-mono truncate text-[var(--text-on-dark)]">
+            {panel.index} / {panel.name}
+          </div>
+          <div className="type-mono mt-[var(--space-4)] truncate text-[var(--text-on-dark-muted)]">
+            {panel.year} · {panel.category}
+          </div>
+        </div>
+        <ArrowUpRight
+          className="h-4 w-4 shrink-0 text-[var(--text-on-dark-muted)] transition-transform duration-[var(--dur-micro)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]"
+          aria-hidden="true"
+        />
+      </div>
+    </button>
+  );
 }
 
 export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelProps) {
@@ -16,68 +66,38 @@ export function ProductPanel({ onSelectProductById, onNavigate }: ProductPanelPr
     <section
       id="gallery"
       ref={sectionRef}
-      className="relative isolate z-[1] bg-[#EFECE6] section-rhythm text-[#141414]"
+      className="section-shell section-light section-rhythm z-[var(--z-base)]"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div className="container-grid">
         <div
           data-reveal
-          className="flex flex-col justify-between gap-4 border-b border-[#141414]/14 pb-8 lg:flex-row lg:items-end"
+          className="flex flex-col justify-between gap-[var(--space-24)] border-b border-[var(--line-light)] pb-[var(--space-32)] lg:flex-row lg:items-end"
         >
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#141414]/76">
-              004 / STUDIO &amp; HARDWARE
+            <p className="type-mono text-[var(--text-on-light-muted)]">
+              <span className="font-medium text-[var(--text-on-light)]">004</span> / STUDIO &amp; HARDWARE
             </p>
-            <h2
-              className="mt-4 font-medium tracking-[-0.03em] text-[#141414]"
-              style={{ fontSize: 'var(--text-h2)', lineHeight: 1.04 }}
-            >
-              Software suites &amp; edge appliances.
-            </h2>
+            <ParticleHeadline
+              text="Software suites & edge appliances."
+              color="#141414"
+              className="type-h2 mt-[var(--space-16)] text-[var(--text-on-light)]"
+            />
           </div>
-          <p className="max-w-[42ch] text-[15px] leading-relaxed text-[#141414]/78">
+          <p className="type-body text-[var(--text-on-light-muted)]">
             Hover any frame to resolve full colour detail and open its technical specification.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div className="mt-[var(--space-32)] grid grid-cols-1 gap-[var(--space-24)] md:grid-cols-2">
           {SHOWCASE_PANELS.map((panel) => (
-            <button
+            <ShowcaseCard
               key={panel.id}
-              type="button"
-              data-reveal
-              data-cursor="VIEW"
-              onClick={() => {
+              panel={panel}
+              onSelect={() => {
                 if (panel.routeTarget) onNavigate(panel.routeTarget);
                 else if (panel.productId) onSelectProductById(panel.productId);
               }}
-              className="card-interactive group relative flex flex-col overflow-hidden rounded-[4px] border border-[#141414]/20 bg-[#141414] text-left hover:border-[#141414] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0A7B5E]"
-            >
-              <div className="mono-gallery-frame aspect-[16/10] w-full bg-[#141414]">
-                <img
-                  src={panel.image}
-                  alt={panel.alt}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover object-center"
-                />
-              </div>
-
-              <div className="flex w-full items-center justify-between gap-4 border-t border-[#EFECE6]/14 bg-[#141414] px-5 py-4 text-[#EFECE6]">
-                <div className="min-w-0">
-                  <div className="font-mono text-xs uppercase tracking-[0.06em] text-[#EFECE6]">
-                    {panel.index} / {panel.name}
-                  </div>
-                  <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
-                    {panel.year} · {panel.category}
-                  </div>
-                </div>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[#EFECE6]/78 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#2EF2C0]"
-                  aria-hidden="true"
-                />
-              </div>
-            </button>
+            />
           ))}
         </div>
       </div>

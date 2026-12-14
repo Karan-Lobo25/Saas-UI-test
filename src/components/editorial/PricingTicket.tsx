@@ -19,37 +19,37 @@ export function PricingTicket({ onScheduleEdition }: PricingTicketProps) {
     <section
       id="pricing"
       ref={sectionRef}
-      className="relative isolate z-[1] bg-[#EFECE6] section-rhythm text-[#141414]"
+      className="section-shell section-light section-rhythm z-[var(--z-base)]"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div className="container-grid">
         {/* Ticket Card with Crisp Notched Semicircle Edge Cutouts */}
         <div
           data-reveal
-          className="relative overflow-hidden rounded-[4px] border border-[#141414] bg-[#141414] p-7 text-[#EFECE6] sm:p-12 lg:p-14"
+          className="relative overflow-hidden rounded-[var(--radius-card)] border border-[var(--ink)] bg-[var(--ink)] p-[var(--space-24)] text-[var(--text-on-dark)] sm:p-[var(--space-48)]"
         >
-          {/* Left & Right Ticket Notch Cutouts matching #EFECE6 background with crisp border ring */}
+          {/* Left & Right Ticket Notch Cutouts matching paper background */}
           <span
             aria-hidden="true"
-            className="absolute -left-4 top-1/2 hidden h-8 w-8 -translate-y-1/2 rounded-full border border-[#141414] bg-[#EFECE6] sm:block"
+            className="absolute -left-4 top-1/2 hidden h-8 w-8 -translate-y-1/2 rounded-full border border-[var(--ink)] bg-[var(--paper)] sm:block"
           />
           <span
             aria-hidden="true"
-            className="absolute -right-4 top-1/2 hidden h-8 w-8 -translate-y-1/2 rounded-full border border-[#141414] bg-[#EFECE6] sm:block"
+            className="absolute -right-4 top-1/2 hidden h-8 w-8 -translate-y-1/2 rounded-full border border-[var(--ink)] bg-[var(--paper)] sm:block"
           />
 
-          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-            {/* Left Side: Edition Title, Larger Toggle & Actions */}
+          <div className="grid grid-cols-1 items-start gap-[var(--space-48)] lg:grid-cols-12">
+            {/* Left Side: Edition Title, Toggle & Actions */}
             <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFECE6]/14 pb-6">
-                <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
-                  007 / DEPLOYMENT EDITIONS
+              <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)] border-b border-[var(--line-dark)] pb-[var(--space-24)]">
+                <span className="type-mono text-[var(--text-on-dark-muted)]">
+                  <span className="text-[var(--accent)]">007</span> / DEPLOYMENT EDITIONS
                 </span>
 
                 {/* Edition Toggle (min 44px height) */}
                 <div
                   role="tablist"
                   aria-label="Select deployment edition"
-                  className="inline-flex rounded-[4px] border border-[#EFECE6]/22 bg-[#1A1A1A] p-1"
+                  className="inline-flex rounded-[var(--radius-btn)] border border-[var(--line-dark-strong)] bg-[var(--ink-2)] p-[var(--space-4)]"
                 >
                   {DEPLOYMENT_EDITIONS.map((ed) => {
                     const selected = ed.id === editionId;
@@ -60,10 +60,10 @@ export function PricingTicket({ onScheduleEdition }: PricingTicketProps) {
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setEditionId(ed.id)}
-                        className={`min-h-[44px] rounded-[4px] px-4 font-mono text-xs uppercase tracking-[0.06em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                        className={`type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-16)] transition-colors duration-[var(--dur-micro)] ease-[var(--ease-out)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                           selected
-                            ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                            : 'text-[#EFECE6]/82 hover:text-[#EFECE6]'
+                            ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                            : 'text-[var(--text-on-dark-muted)] hover:text-[var(--text-on-dark)]'
                         }`}
                       >
                         {ed.tabLabel}
@@ -73,28 +73,27 @@ export function PricingTicket({ onScheduleEdition }: PricingTicketProps) {
                 </div>
               </div>
 
-              <div key={active.id} className="animate-crossfade mt-8">
-                <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#2EF2C0]/45 bg-[#2EF2C0]/10 px-3 py-1 font-mono text-xs uppercase tracking-[0.06em] text-[#2EF2C0]">
+              <div key={active.id} className="animate-crossfade mt-[var(--space-32)]">
+                <div className="type-mono inline-flex items-center gap-[var(--space-8)] rounded-[var(--radius-sm)] border border-[var(--line-dark-strong)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--text-on-dark)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                   <span>{active.code}</span>
                   <span>·</span>
                   <span>{active.pricingModel}</span>
                 </div>
 
-                <h2
-                  className="mt-4 font-medium tracking-[-0.03em] text-[#EFECE6]"
-                  style={{ fontSize: 'var(--text-h2)', lineHeight: 1.03 }}
-                >
+                <h2 className="type-h2 mt-[var(--space-16)] text-[var(--text-on-dark)]">
                   {active.headline}
                 </h2>
-                <p className="mt-5 max-w-[48ch] text-[15px] leading-relaxed text-[#EFECE6]/78">
+                <p className="type-body mt-[var(--space-24)] text-[var(--text-on-dark-muted)]">
                   {active.summary}
                 </p>
 
-                <div className="mt-9 flex flex-wrap items-center gap-3">
+                <div className="mt-[var(--space-32)] flex flex-wrap items-center gap-[var(--space-12)]">
                   <button
                     type="button"
+                    data-particle-btn
                     onClick={() => onScheduleEdition(active.headline)}
-                    className="btn-interactive inline-flex h-11 items-center justify-center rounded-[4px] bg-[#EFECE6] px-5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#141414] hover:bg-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                    className="btn-primary-dark"
                   >
                     {active.primaryCta}
                   </button>
@@ -104,7 +103,7 @@ export function PricingTicket({ onScheduleEdition }: PricingTicketProps) {
                       href={active.secondaryHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-interactive inline-flex h-11 items-center justify-center gap-2 rounded-[4px] border border-[#EFECE6]/28 px-4 font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                      className="btn-secondary-dark"
                     >
                       <span>{active.secondaryCta}</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -117,17 +116,17 @@ export function PricingTicket({ onScheduleEdition }: PricingTicketProps) {
             {/* Right Side: Numbered 01-05 Mono Checklist */}
             <div
               key={`${active.id}-list`}
-              className="animate-crossfade lg:col-span-6 lg:border-l lg:border-dashed lg:border-[#EFECE6]/20 lg:pl-12"
+              className="animate-crossfade lg:col-span-6 lg:border-l lg:border-dashed lg:border-[var(--line-dark-strong)] lg:pl-[var(--space-48)]"
             >
-              <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
+              <div className="type-mono text-[var(--text-on-dark-muted)]">
                 INCLUDED IN {active.code}
               </div>
 
-              <ol className="mt-6 divide-y divide-[#EFECE6]/14 border-y border-[#EFECE6]/14">
+              <ol className="mt-[var(--space-24)] divide-y divide-[var(--line-dark)] border-y border-[var(--line-dark)]">
                 {active.checklist.map((row) => (
-                  <li key={row.index} className="flex items-start gap-5 py-4">
-                    <span className="font-mono text-xs text-[#2EF2C0]">{row.index}</span>
-                    <span className="text-[15px] leading-snug text-[#EFECE6]/88">{row.text}</span>
+                  <li key={row.index} className="flex items-start gap-[var(--space-24)] py-[var(--space-16)]">
+                    <span className="type-mono pt-1 text-[var(--accent)]">{row.index}</span>
+                    <span className="type-body text-[var(--text-on-dark)]">{row.text}</span>
                   </li>
                 ))}
               </ol>

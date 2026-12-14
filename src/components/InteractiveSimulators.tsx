@@ -41,30 +41,30 @@ function InprintingSimulator() {
       className="h-full w-full object-cover"
     />
   ) : (
-    <div className="h-full w-full bg-[#1A1A1A]" />
+    <div className="h-full w-full bg-[var(--ink-2)]" />
   );
 
   return (
-    <div className="rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-4 text-[#EFECE6]">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+    <div className="card-surface-dark p-[var(--space-16)]">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-12)] pb-[var(--space-12)]">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+          <p className="type-mono text-[var(--text-on-dark)]">
             INTERACTIVE INPRINTING COMPARISON
           </p>
-          <p className="mt-0.5 text-xs text-[#EFECE6]/78">
+          <p className="type-small mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
             Drag the divider to inspect AI background rebuild &amp; regional replacement.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-[var(--space-8)]">
           {(['Mumbai Regional', 'Bengaluru Live', 'Clean Feed'] as const).map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => setRegion(item)}
-              className={`btn-interactive rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+              className={`btn-interactive type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                 region === item
-                  ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                  : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                  ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                  : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
               }`}
             >
               {item}
@@ -85,27 +85,19 @@ function InprintingSimulator() {
         renderLeft={
           <div className="relative h-full w-full">
             {studioBackdrop}
-            <div className="absolute inset-0 bg-[#141414]/25" />
-            <div className="absolute bottom-3 left-3 right-1/3 rounded-[4px] border border-[#EFECE6]/28 bg-[#141414]/92 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-[#EFECE6]">
-              National Feed Overlay · Fixed Sponsor Graphic
-            </div>
+            <div className="absolute inset-0 bg-[var(--ink-veil)] opacity-35" />
           </div>
         }
-        renderRight={
-          <div className="relative h-full w-full">
-            {studioBackdrop}
-            <div className="absolute bottom-3 right-3 rounded-[4px] border border-[#2EF2C0]/60 bg-[#141414]/92 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.05em] text-[#2EF2C0]">
-              {region === 'Clean Feed'
-                ? 'Background Reconstructed · 0 Artifacts'
-                : 'Regionalised Inventory Ready'}
-            </div>
-          </div>
-        }
+        renderRight={<div className="relative h-full w-full">{studioBackdrop}</div>}
       />
 
-      <div className="mt-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
-        <span>Drag handle or swipe frame</span>
-        <span className="tabular-nums text-[#2EF2C0]">SPLIT {revealPercent}%</span>
+      <div className="type-mono mt-[var(--space-12)] flex flex-wrap items-center justify-between gap-[var(--space-8)] text-[var(--text-on-dark-muted)]">
+        <span>
+          {region === 'Clean Feed'
+            ? 'Background Reconstructed · 0 Artifacts'
+            : `Regionalised Inventory Ready · ${region}`}
+        </span>
+        <span className="tabular-nums text-[var(--accent)]">SPLIT {revealPercent}%</span>
       </div>
     </div>
   );
@@ -125,17 +117,17 @@ function MusicSplitterSimulator() {
   };
 
   return (
-    <div className="rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-4 sm:p-5 text-[#EFECE6]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE6]/14 pb-4">
+    <div className="card-surface-dark p-[var(--space-16)] sm:p-[var(--space-24)]">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-12)] border-b border-[var(--line-dark)] pb-[var(--space-16)]">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+          <p className="type-mono text-[var(--text-on-dark)]">
             1-SHOT DEMUCS STEM ISOLATION &amp; CUE SWAP
           </p>
-          <p className="mt-0.5 text-xs text-[#EFECE6]/78">
+          <p className="type-small mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
             Isolate dialogue from third-party music and swap unlicensed tracks cleanly.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-[var(--space-8)]">
           {([
             { id: 'original', label: 'Original Mix' },
             { id: 'owned', label: 'Owned Library' },
@@ -145,10 +137,10 @@ function MusicSplitterSimulator() {
               key={mode.id}
               type="button"
               onClick={() => setReplacementMode(mode.id)}
-              className={`btn-interactive rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+              className={`btn-interactive type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                 replacementMode === mode.id
-                  ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                  : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                  ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                  : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
               }`}
             >
               {mode.label}
@@ -157,7 +149,7 @@ function MusicSplitterSimulator() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="mt-[var(--space-16)] grid grid-cols-1 gap-[var(--space-12)] sm:grid-cols-2">
         {(
           [
             { key: 'vocals', label: 'Vocals & Dialogue', level: '88%' },
@@ -173,21 +165,21 @@ function MusicSplitterSimulator() {
               type="button"
               onClick={() => toggleStem(stem.key)}
               aria-pressed={active}
-              className={`btn-interactive flex items-center justify-between rounded-[4px] border px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+              className={`btn-interactive flex min-h-11 items-center justify-between rounded-[var(--radius-btn)] border bg-[var(--ink)] px-[var(--space-16)] py-[var(--space-12)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                 active
-                  ? 'border-[#2EF2C0]/70 bg-[#141414] text-[#EFECE6]'
-                  : 'border-[#EFECE6]/22 bg-[#141414] text-[#EFECE6]/80 hover:border-[#EFECE6]/45'
+                  ? 'border-[var(--accent)] text-[var(--text-on-dark)]'
+                  : 'border-[var(--line-dark)] text-[var(--text-on-dark-muted)] hover:border-[var(--line-dark-strong)]'
               }`}
             >
               <div>
-                <div className="text-xs font-medium">{stem.label}</div>
-                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/72">
+                <div className="type-small font-medium">{stem.label}</div>
+                <div className="type-mono mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
                   {active ? 'Isolated Active' : 'Muted in Export'}
                 </div>
               </div>
               <span
-                className={`font-mono text-xs tabular-nums ${
-                  active ? 'text-[#2EF2C0]' : 'text-[#EFECE6]/72'
+                className={`type-mono tabular-nums ${
+                  active ? 'text-[var(--accent)]' : 'text-[var(--text-on-dark-muted)]'
                 }`}
               >
                 {active ? stem.level : '0%'}
@@ -199,11 +191,11 @@ function MusicSplitterSimulator() {
 
       <div
         key={replacementMode}
-        className="animate-crossfade mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] px-4 py-3 text-xs"
+        className="animate-crossfade mt-[var(--space-16)] flex flex-wrap items-center justify-between gap-[var(--space-8)] rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] px-[var(--space-16)] py-[var(--space-12)]"
       >
-        <span className="text-[#EFECE6]/80">
+        <span className="type-small text-[var(--text-on-dark-muted)]">
           Cue Sheet Clearance:{' '}
-          <strong className="font-medium text-[#EFECE6]">
+          <strong className="font-medium text-[var(--text-on-dark)]">
             {replacementMode === 'original'
               ? '2 Rights Holder Matches Flagged'
               : replacementMode === 'owned'
@@ -212,8 +204,8 @@ function MusicSplitterSimulator() {
           </strong>
         </span>
         <span
-          className={`font-mono text-[11px] uppercase tracking-[0.06em] ${
-            replacementMode === 'original' ? 'text-[#EFECE6]' : 'text-[#2EF2C0]'
+          className={`type-mono ${
+            replacementMode === 'original' ? 'text-[var(--text-on-dark)]' : 'text-[var(--accent)]'
           }`}
         >
           {replacementMode === 'original' ? 'REVIEW REQUIRED' : 'CLEAR FOR BROADCAST'}
@@ -235,29 +227,29 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
   };
 
   return (
-    <div className="rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-4 sm:p-5 text-[#EFECE6]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE6]/14 pb-4">
+    <div className="card-surface-dark p-[var(--space-16)] sm:p-[var(--space-24)]">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-12)] border-b border-[var(--line-dark)] pb-[var(--space-16)]">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+          <p className="type-mono text-[var(--text-on-dark)]">
             {isManagement
               ? 'MULTI-LANGUAGE DELIVERY & ROLE WORKFLOW'
               : 'BROWSER QC & WAVEFORM CUE PREVIEW'}
           </p>
-          <p className="mt-0.5 text-xs text-[#EFECE6]/78">
+          <p className="type-small mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
             Inspect live reading speed (CPS) and target delivery format output.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-[var(--space-8)]">
           {(['EN', 'ES', 'HI', 'JA'] as const).map((code) => (
             <button
               key={code}
               type="button"
               onClick={() => setLang(code)}
-              className={`btn-interactive rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+              className={`btn-interactive type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                 lang === code
-                  ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                  : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                  ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                  : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
               }`}
             >
               {code}
@@ -266,27 +258,27 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
         </div>
       </div>
 
-      <div className="mt-4 rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/78">
+      <div className="mt-[var(--space-16)] rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-16)]">
+        <div className="type-mono flex flex-wrap items-center justify-between gap-[var(--space-8)] text-[var(--text-on-dark-muted)]">
           <span>CUE 014 · 00:08:12.400 → 00:08:16.250</span>
-          <span className="text-[#2EF2C0]">{cueMap[lang].cps} · QC OPTIMAL</span>
+          <span className="text-[var(--accent)]">{cueMap[lang].cps} · QC OPTIMAL</span>
         </div>
         <p
           key={lang}
-          className="animate-crossfade mt-3 rounded-[4px] border border-[#EFECE6]/14 bg-[#1A1A1A] px-4 py-3 text-center text-sm font-medium text-[#EFECE6]"
+          className="animate-crossfade type-small mt-[var(--space-12)] rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink-2)] px-[var(--space-16)] py-[var(--space-12)] text-center font-medium text-[var(--text-on-dark)]"
         >
           {cueMap[lang].line}
         </p>
 
         {/* Monochrome signal waveform array with active cue region */}
-        <div aria-hidden="true" className="mt-4 flex h-10 items-end gap-1">
+        <div aria-hidden="true" className="mt-[var(--space-16)] flex h-10 items-end gap-[var(--space-4)]">
           {[32, 58, 74, 45, 86, 92, 61, 48, 79, 88, 54, 40, 72, 95, 68, 43, 66, 82, 51, 37, 64, 77, 49, 34].map(
             (height, idx) => (
               <div
                 key={idx}
                 style={{ height: `${height}%` }}
-                className={`flex-1 rounded-[1px] ${
-                  idx >= 6 && idx <= 17 ? 'bg-[#2EF2C0]' : 'bg-[#EFECE6]/28'
+                className={`flex-1 rounded-[var(--radius-sm)] ${
+                  idx >= 6 && idx <= 17 ? 'bg-[var(--accent)]' : 'bg-[var(--line-dark-strong)]'
                 }`}
               />
             ),
@@ -294,9 +286,9 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
+      <div className="mt-[var(--space-16)] flex flex-wrap items-center justify-between gap-[var(--space-12)]">
+        <div className="flex flex-wrap items-center gap-[var(--space-8)]">
+          <span className="type-mono mr-[var(--space-4)] text-[var(--text-on-dark-muted)]">
             FORMAT:
           </span>
           {(['SRT', 'VTT', 'EBU-STL', 'TTML'] as const).map((fmt) => (
@@ -304,17 +296,17 @@ function SubtitleStudioSimulator({ isManagement }: { isManagement: boolean }) {
               key={fmt}
               type="button"
               onClick={() => setFormat(fmt)}
-              className={`rounded-[4px] px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+              className={`type-mono min-h-11 rounded-[var(--radius-btn)] border px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                 format === fmt
-                  ? 'border border-[#2EF2C0]/75 bg-[#2EF2C0]/14 text-[#2EF2C0]'
-                  : 'border border-[#EFECE6]/20 bg-[#141414] text-[#EFECE6]/82 hover:text-[#EFECE6]'
+                  ? 'border-[var(--accent)] bg-[var(--ink)] text-[var(--accent)]'
+                  : 'border-[var(--line-dark)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:text-[var(--text-on-dark)]'
               }`}
             >
               {fmt}
             </button>
           ))}
         </div>
-        <span className="font-mono text-[11px] text-[#EFECE6]/78">
+        <span className="type-mono text-[var(--text-on-dark-muted)]">
           title_master_{lang.toLowerCase()}.{format.toLowerCase()}
         </span>
       </div>
@@ -327,10 +319,10 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
   const [imgErr, setImgErr] = useState(false);
 
   return (
-    <div className="rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-4 sm:p-5 text-[#EFECE6]">
-      <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-12">
+    <div className="card-surface-dark p-[var(--space-16)] sm:p-[var(--space-24)]">
+      <div className="grid grid-cols-1 items-center gap-[var(--space-24)] md:grid-cols-12">
         <div className="md:col-span-5">
-          <div className="overflow-hidden rounded-[4px] border border-[#EFECE6]/18 bg-[#141414]">
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-[var(--line-dark)] bg-[var(--ink)]">
             {!imgErr ? (
               <img
                 src={ASSETS.eboxHardware}
@@ -342,7 +334,7 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
                 className="aspect-[4/3] w-full object-cover"
               />
             ) : (
-              <div className="flex aspect-[4/3] items-center justify-center font-mono text-xs uppercase text-[#EFECE6]/76">
+              <div className="type-mono flex aspect-[4/3] items-center justify-center text-[var(--text-on-dark-muted)]">
                 EBox Edge Appliance
               </div>
             )}
@@ -350,20 +342,20 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
         </div>
 
         <div className="md:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+          <div className="flex flex-wrap items-center justify-between gap-[var(--space-8)]">
+            <p className="type-mono text-[var(--text-on-dark)]">
               {isLongForm
                 ? 'WATERMARK LONG-FORM REPLACEMENT'
                 : 'LIVE TEN 5 FEED VS. EBOX OUTPUT'}
             </p>
-            <div className="flex gap-1.5">
+            <div className="flex flex-wrap gap-[var(--space-8)]">
               <button
                 type="button"
                 onClick={() => setFeedMode('national')}
-                className={`btn-interactive rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                className={`btn-interactive type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                   feedMode === 'national'
-                    ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                    : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                    ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                    : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
                 }`}
               >
                 National Feed
@@ -371,10 +363,10 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
               <button
                 type="button"
                 onClick={() => setFeedMode('ebox')}
-                className={`btn-interactive rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                className={`btn-interactive type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                   feedMode === 'ebox'
-                    ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                    : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                    ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                    : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
                 }`}
               >
                 EBox Edge Output
@@ -384,20 +376,20 @@ function EBoxRevenueSimulator({ isLongForm }: { isLongForm: boolean }) {
 
           <div
             key={feedMode}
-            className="animate-crossfade mt-3 rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] p-4"
+            className="animate-crossfade mt-[var(--space-12)] rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-16)]"
           >
-            <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
+            <div className="type-mono flex flex-wrap items-center justify-between gap-[var(--space-8)] text-[var(--text-on-dark-muted)]">
               <span>{feedMode === 'national' ? 'UPSTREAM FEED · CLEAN' : 'EBOX WATERMARK TRIGGERED'}</span>
-              <span className="text-[#2EF2C0]">SCTE-35: NOT REQUIRED</span>
+              <span className="text-[var(--accent)]">SCTE-35: NOT REQUIRED</span>
             </div>
-            <p className="mt-3 text-sm font-medium text-[#EFECE6]">
+            <p className="type-small mt-[var(--space-12)] font-medium text-[var(--text-on-dark)]">
               {feedMode === 'national'
                 ? 'National ad break / zonal program playing straight through without localisation.'
                 : isLongForm
                   ? 'Embedded watermark detected: EBox swapped national program block with local affiliate feed.'
                   : 'AI fingerprint matched national advert: EBox dynamically masked slot with regional promo.'}
             </p>
-            <p className="mt-2 text-xs text-[#EFECE6]/78">
+            <p className="type-small mt-[var(--space-8)] text-[var(--text-on-dark-muted)]">
               3-in-1 EBox combines content replacement, local ad insertion, and contextual insertion per station.
             </p>
           </div>
@@ -416,24 +408,24 @@ function CharacterMetadataSimulator() {
   };
 
   return (
-    <div className="rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-4 sm:p-5 text-[#EFECE6]">
-      <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+    <div className="card-surface-dark p-[var(--space-16)] sm:p-[var(--space-24)]">
+      <p className="type-mono text-[var(--text-on-dark)]">
         ARCHIVE CHARACTER &amp; OCR INDEX EXPLORER
       </p>
-      <p className="mt-1 text-xs text-[#EFECE6]/78">
+      <p className="type-small mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
         Select a recognised entity to inspect indexed timecode appearances for instant promo assembly.
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-[var(--space-16)] flex flex-wrap gap-[var(--space-8)]">
         {Object.keys(characters).map((name) => (
           <button
             key={name}
             type="button"
             onClick={() => setSelectedChar(name)}
-            className={`rounded-[4px] px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+            className={`type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
               selectedChar === name
-                ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
             }`}
           >
             {name}
@@ -441,11 +433,13 @@ function CharacterMetadataSimulator() {
         ))}
       </div>
 
-      <div key={selectedChar} className="animate-crossfade mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div key={selectedChar} className="animate-crossfade mt-[var(--space-16)] grid grid-cols-2 gap-[var(--space-12)] sm:grid-cols-4">
         {characters[selectedChar].map((tc) => (
-          <div key={tc} className="rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] p-3">
-            <div className="font-mono text-sm font-medium tabular-nums text-[#2EF2C0]">{tc}</div>
-            <div className="mt-1 font-mono text-[11px] uppercase tracking-[0.05em] text-[#EFECE6]/74">
+          <div key={tc} className="rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-12)]">
+            <div className="type-small font-mono font-medium tabular-nums text-[var(--accent)]">
+              {tc}
+            </div>
+            <div className="type-mono mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
               INDEXED CLIP READY
             </div>
           </div>
@@ -464,21 +458,21 @@ function SrtFleetSimulator() {
   };
 
   return (
-    <div className="rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-4 sm:p-5 text-[#EFECE6]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
+    <div className="card-surface-dark p-[var(--space-16)] sm:p-[var(--space-24)]">
+      <div className="flex flex-wrap items-center justify-between gap-[var(--space-8)]">
+        <p className="type-mono text-[var(--text-on-dark)]">
           SRT AFFILIATE FLEET &amp; OTA MONITOR
         </p>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-[var(--space-8)]">
           {(['India Metro', 'APAC North', 'EMEA Core'] as const).map((region) => (
             <button
               key={region}
               type="button"
               onClick={() => setSelectedRegion(region)}
-              className={`btn-interactive rounded-[4px] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+              className={`btn-interactive type-mono min-h-11 rounded-[var(--radius-btn)] px-[var(--space-12)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:min-h-10 ${
                 selectedRegion === region
-                  ? 'bg-[#EFECE6] font-medium text-[#141414]'
-                  : 'border border-[#EFECE6]/25 bg-[#141414] text-[#EFECE6]/84 hover:border-[#EFECE6]/50 hover:text-[#EFECE6]'
+                  ? 'bg-[var(--paper)] font-medium text-[var(--ink)]'
+                  : 'border border-[var(--line-dark-strong)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)]'
               }`}
             >
               {region}
@@ -487,28 +481,28 @@ function SrtFleetSimulator() {
         </div>
       </div>
 
-      <div key={selectedRegion} className="animate-crossfade mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] p-3.5">
-          <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/74">
+      <div key={selectedRegion} className="animate-crossfade mt-[var(--space-16)] grid grid-cols-1 gap-[var(--space-12)] sm:grid-cols-3">
+        <div className="rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-16)]">
+          <div className="type-mono text-[var(--text-on-dark-muted)]">
             AFFILIATE COVERAGE
           </div>
-          <div className="mt-1 font-mono text-sm font-medium text-[#EFECE6]">
+          <div className="type-small mt-[var(--space-4)] font-mono font-medium text-[var(--text-on-dark)]">
             {fleetData[selectedRegion].nodes}
           </div>
         </div>
-        <div className="rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] p-3.5">
-          <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/74">
+        <div className="rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-16)]">
+          <div className="type-mono text-[var(--text-on-dark-muted)]">
             TRANSPORT LATENCY
           </div>
-          <div className="mt-1 font-mono text-sm font-medium text-[#EFECE6]">
+          <div className="type-small mt-[var(--space-4)] font-mono font-medium text-[var(--text-on-dark)]">
             {fleetData[selectedRegion].rtt}
           </div>
         </div>
-        <div className="rounded-[4px] border border-[#EFECE6]/16 bg-[#141414] p-3.5">
-          <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/74">
+        <div className="rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] p-[var(--space-16)]">
+          <div className="type-mono text-[var(--text-on-dark-muted)]">
             OTA EDGE FIRMWARE
           </div>
-          <div className="mt-1 font-mono text-sm font-medium text-[#2EF2C0]">
+          <div className="type-small mt-[var(--space-4)] font-mono font-medium text-[var(--accent)]">
             {fleetData[selectedRegion].ota}
           </div>
         </div>

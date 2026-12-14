@@ -40,31 +40,31 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
       header={
         product ? (
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/60">
-              <div className="flex items-center gap-2">
-                <span className="text-[#2EF2C0]">00{product.index.replace(/^0/, '')}</span>
+            <div className="type-mono flex flex-wrap items-center justify-between gap-[var(--space-12)] text-[var(--text-on-dark-muted)]">
+              <div className="flex items-center gap-[var(--space-8)]">
+                <span className="text-[var(--accent)]">00{product.index.replace(/^0/, '')}</span>
                 <span>/</span>
                 <span>{product.category}</span>
                 {product.featured && (
                   <>
                     <span>·</span>
-                    <span className="text-[#EFECE6]">FEATURED</span>
+                    <span className="text-[var(--text-on-dark)]">FEATURED</span>
                   </>
                 )}
               </div>
-              <span className="inline-flex items-center gap-1.5 text-[#EFECE6]">
-                <span className="animate-drp-live h-1.5 w-1.5 rounded-full bg-[#2EF2C0]" />
+              <span className="inline-flex items-center gap-[var(--space-8)] text-[var(--text-on-dark)]">
+                <span className="animate-drp-live h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                 <span>{product.staticShowcase ? 'SHOWCASE' : 'LIVE'}</span>
               </span>
             </div>
 
             <h2
               id="product-modal-title"
-              className="mt-2 text-2xl font-medium tracking-[-0.025em] text-[#EFECE6] sm:text-3xl"
+              className="type-h3 mt-[var(--space-8)] text-[var(--text-on-dark)]"
             >
               {product.name}
             </h2>
-            <p className="mt-1 font-mono text-xs uppercase tracking-[0.06em] text-[#2EF2C0]">
+            <p className="type-mono mt-[var(--space-4)] text-[var(--accent)]">
               {product.tagline}
             </p>
           </div>
@@ -72,8 +72,8 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
       }
     >
       {product && (
-        <div className="space-y-6">
-          <p className="text-[15px] leading-relaxed text-[#EFECE6]/75">{product.overview}</p>
+        <div className="space-y-[var(--space-24)]">
+          <p className="type-body text-[var(--text-on-dark-muted)]">{product.overview}</p>
 
           <ProductSimulator product={product} />
 
@@ -81,18 +81,18 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
           {sessionInfo && (
             <div
               role="status"
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[2px] border border-[#2EF2C0]/60 bg-[#1A1A1A] px-4 py-3.5"
+              className="card-surface-dark flex flex-wrap items-center justify-between gap-[var(--space-16)] border-[var(--accent)] px-[var(--space-16)] py-[var(--space-16)]"
             >
               <div>
-                <div className="font-mono text-xs uppercase tracking-[0.06em] text-[#2EF2C0]">
+                <div className="type-mono text-[var(--accent)]">
                   PORTAL SESSION PROVISIONED: {sessionInfo.sessionCode}
                 </div>
-                <div className="mt-1 text-xs text-[#EFECE6]/70">
+                <div className="type-small mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
                   Auto-sign-in lease valid for {sessionInfo.expiresInMinutes} minutes
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-[var(--space-8)]">
                 <button
                   type="button"
                   onClick={() => {
@@ -100,12 +100,12 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                     setCopiedToken(true);
                     window.setTimeout(() => setCopiedToken(false), 1800);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#EFECE6]/22 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0]"
+                  className="btn-secondary-dark !px-[var(--space-12)]"
                 >
                   {copiedToken ? (
-                    <Check className="h-3 w-3 text-[#2EF2C0]" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-3 w-3" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   <span>{copiedToken ? 'COPIED' : 'COPY TOKEN'}</span>
                 </button>
@@ -115,7 +115,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                     href={sessionInfo.launchUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0] hover:underline"
+                    className="link-editorial type-mono inline-flex min-h-11 items-center gap-[var(--space-4)] text-[var(--accent)]"
                   >
                     <span>OPEN {sessionInfo.productName}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -126,16 +126,16 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
           )}
 
           {/* Hairline Metrics Readout */}
-          <div className="grid grid-cols-1 divide-y divide-[#EFECE6]/12 border-y border-[#EFECE6]/12 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-[var(--line-dark)] border-y border-[var(--line-dark)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {product.metrics.map((metric, idx) => (
               <div
                 key={metric.label}
-                className={`py-4 ${idx > 0 ? 'sm:pl-5' : ''} ${idx < 2 ? 'sm:pr-5' : ''}`}
+                className={`py-[var(--space-16)] ${idx > 0 ? 'sm:pl-[var(--space-24)]' : ''} ${idx < 2 ? 'sm:pr-[var(--space-24)]' : ''}`}
               >
-                <div className="font-mono text-2xl font-medium tabular-nums text-[#EFECE6]">
+                <div className="type-h3 font-mono tabular-nums text-[var(--text-on-dark)]">
                   {metric.value}
                 </div>
-                <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/58">
+                <div className="type-mono mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
                   {metric.label}
                 </div>
               </div>
@@ -144,16 +144,16 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
 
           {/* Key Capabilities */}
           <div>
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/60">
+            <h3 className="type-mono text-[var(--text-on-dark-muted)]">
               KEY CAPABILITIES
             </h3>
-            <ul className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <ul className="mt-[var(--space-12)] grid grid-cols-1 gap-[var(--space-12)] sm:grid-cols-2">
               {product.capabilities.map((capability) => (
                 <li
                   key={capability}
-                  className="flex items-start gap-2.5 text-sm leading-snug text-[#EFECE6]/85"
+                  className="type-small flex items-start gap-[var(--space-12)] text-[var(--text-on-dark)]"
                 >
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2EF2C0]" aria-hidden="true" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                   <span>{capability}</span>
                 </li>
               ))}
@@ -161,20 +161,20 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
           </div>
 
           {/* Tech Stack & Actions */}
-          <div className="flex flex-col justify-between gap-4 border-t border-[#EFECE6]/14 pt-5 sm:flex-row sm:items-center">
-            <div className="font-mono text-[11px] text-[#EFECE6]/65">
-              <span className="uppercase tracking-[0.06em] text-[#EFECE6]">STACK: </span>
+          <div className="flex flex-col justify-between gap-[var(--space-16)] border-t border-[var(--line-dark)] pt-[var(--space-24)] sm:flex-row sm:items-center">
+            <div className="type-mono text-[var(--text-on-dark-muted)]">
+              <span className="text-[var(--text-on-dark)]">STACK: </span>
               <span>{product.techStack.join(' · ')}</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-[var(--space-12)]">
               <button
                 type="button"
                 disabled={provisioning}
                 onClick={handleProvisionDemo}
-                className="btn-interactive inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                className="btn-secondary-dark disabled:opacity-50"
               >
-                <KeyRound className="h-3.5 w-3.5 text-[#2EF2C0]" aria-hidden="true" />
+                <KeyRound className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 <span>{provisioning ? 'GENERATING SESSION...' : 'GENERATE DEMO SESSION'}</span>
               </button>
 
@@ -183,7 +183,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                   href={externalHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-interactive inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[#EFECE6]/25 px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#EFECE6] hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                  className="btn-secondary-dark"
                 >
                   <span>LAUNCH LIVE APP</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -196,7 +196,7 @@ export function ProductModal({ product, onClose, onRequestDemo }: ProductModalPr
                   onClose();
                   onRequestDemo(product.name);
                 }}
-                className="btn-interactive inline-flex h-10 items-center rounded-[4px] bg-[#EFECE6] px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                className="btn-primary-dark"
               >
                 REQUEST GUIDED DEMO
               </button>

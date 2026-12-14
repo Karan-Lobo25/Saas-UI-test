@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { TERMINAL_FILES } from '../../data/catalog';
 import { useRevealOnce } from '../../utils/motion';
+import { ParticleHeadline } from '../particles/ParticleHeadline';
 import { AsciiField } from './AsciiField';
 
 export function Terminal() {
@@ -34,27 +35,26 @@ export function Terminal() {
     <section
       id="terminal"
       ref={sectionRef}
-      className="relative isolate z-[1] overflow-hidden bg-[#141414] section-rhythm text-[#EFECE6]"
+      className="section-shell section-dark section-rhythm z-[var(--z-base)]"
     >
       <AsciiField />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8">
+      <div className="container-grid relative z-[var(--z-sticky)]">
         <div
           data-reveal
-          className="flex flex-col justify-between gap-4 border-b border-[#EFECE6]/14 pb-8 lg:flex-row lg:items-end"
+          className="flex flex-col justify-between gap-[var(--space-24)] border-b border-[var(--line-dark)] pb-[var(--space-32)] lg:flex-row lg:items-end"
         >
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
-              006 / RUNTIME INSPECTOR
+            <p className="type-mono text-[var(--text-on-dark-muted)]">
+              <span className="text-[var(--accent)]">006</span> / RUNTIME INSPECTOR
             </p>
-            <h2
-              className="mt-4 font-medium tracking-[-0.03em] text-[#EFECE6]"
-              style={{ fontSize: 'var(--text-h2)', lineHeight: 1.04 }}
-            >
-              Engineered for broadcast uptime.
-            </h2>
+            <ParticleHeadline
+              text="Engineered for broadcast uptime."
+              color="#F2EFE9"
+              className="type-h2 mt-[var(--space-16)] text-[var(--text-on-dark)]"
+            />
           </div>
-          <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#EFECE6]/78">
+          <p className="type-body text-[var(--text-on-dark-muted)]">
             Inspect the runtime services behind subtitling, Demucs stems, GPU inpainting, SRT
             telemetry, and EBox edge hardware.
           </p>
@@ -63,12 +63,12 @@ export function Terminal() {
         {/* Faux IDE / Terminal Window */}
         <div
           data-reveal
-          className="mt-10 overflow-hidden rounded-[4px] border border-[#EFECE6]/20 bg-[#1A1A1A]"
+          className="card-surface-dark mt-[var(--space-32)] overflow-hidden"
         >
           {/* Window Chrome Bar */}
-          <div className="flex items-center justify-between border-b border-[#EFECE6]/14 bg-[#141414] px-4 py-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/78">
-            <div className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-[#2EF2C0]" />
+          <div className="type-mono flex items-center justify-between border-b border-[var(--line-dark)] bg-[var(--ink)] px-[var(--space-16)] py-[var(--space-12)] text-[var(--text-on-dark-muted)]">
+            <div className="flex items-center gap-[var(--space-12)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
               <span>DRPULSE-360 / RUNTIME INSPECTOR</span>
             </div>
             <span className="hidden sm:inline">{activeFile.protocol}</span>
@@ -79,7 +79,7 @@ export function Terminal() {
             <div
               role="tablist"
               aria-label="DRPulse 360 architecture module files"
-              className="divide-y divide-[#EFECE6]/12 border-b border-[#EFECE6]/14 bg-[#141414] lg:col-span-4 lg:border-b-0 lg:border-r"
+              className="divide-y divide-[var(--line-dark)] border-b border-[var(--line-dark)] bg-[var(--ink)] lg:col-span-4 lg:border-b-0 lg:border-r"
             >
               {TERMINAL_FILES.map((file, idx) => {
                 const selected = file.id === activeFile.id;
@@ -95,19 +95,19 @@ export function Terminal() {
                     aria-selected={selected}
                     onClick={() => setSelectedId(file.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`flex min-h-12 w-full items-center justify-between px-4 py-3 text-left font-mono text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#2EF2C0] ${
+                    className={`type-mono flex min-h-11 w-full items-center justify-between gap-[var(--space-8)] px-[var(--space-16)] py-[var(--space-12)] text-left transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent)] ${
                       selected
-                        ? 'bg-[#1A1A1A] text-[#EFECE6]'
-                        : 'text-[#EFECE6]/76 hover:bg-[#1A1A1A]/70 hover:text-[#EFECE6]'
+                        ? 'bg-[var(--ink-2)] text-[var(--text-on-dark)]'
+                        : 'text-[var(--text-on-dark-muted)] hover:bg-[var(--dark-hover)] hover:text-[var(--text-on-dark)]'
                     }`}
                   >
-                    <span className="inline-flex items-center gap-2.5 truncate">
-                      <span className={selected ? 'text-[#2EF2C0]' : 'text-[#EFECE6]/72'}>
+                    <span className="inline-flex min-w-0 items-center gap-[var(--space-12)]">
+                      <span className={selected ? 'text-[var(--accent)]' : 'text-[var(--text-on-dark-muted)]'}>
                         {file.moduleIndex}
                       </span>
                       <span className="truncate">{file.filename}</span>
                     </span>
-                    {selected && <span className="text-[11px] text-[#2EF2C0]">ACTIVE</span>}
+                    {selected && <span className="shrink-0 text-[var(--accent)]">ACTIVE</span>}
                   </button>
                 );
               })}
@@ -116,37 +116,37 @@ export function Terminal() {
             {/* Right Terminal Spec & Code Stream */}
             <div
               key={activeFile.id}
-              className="animate-crossfade flex flex-col justify-between p-5 sm:p-8 lg:col-span-8"
+              className="animate-crossfade flex flex-col justify-between p-[var(--space-24)] sm:p-[var(--space-32)] lg:col-span-8"
             >
               <div>
-                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
+                <div className="type-mono text-[var(--text-on-dark-muted)]">
                   MODULE {activeFile.moduleIndex} — {activeFile.title}
                 </div>
 
-                <pre className="mt-5 overflow-x-auto border-l border-[#2EF2C0]/65 pl-4 font-mono text-xs leading-relaxed text-[#EFECE6] sm:text-sm">
+                <pre className="type-small mt-[var(--space-24)] overflow-x-auto border-l border-[var(--accent)] pl-[var(--space-16)] font-mono leading-relaxed text-[var(--text-on-dark)]">
                   {activeFile.lines.map((line, i) => (
-                    <div key={line} className="flex gap-4 py-0.5">
-                      <span className="select-none text-[#EFECE6]/60">0{i + 1}</span>
+                    <div key={line} className="flex gap-[var(--space-16)] py-0.5">
+                      <span className="select-none text-[var(--text-on-dark-muted)]">0{i + 1}</span>
                       <span>{line}</span>
                     </div>
                   ))}
-                  <div className="flex gap-4 py-0.5">
-                    <span className="select-none text-[#EFECE6]/60">0{activeFile.lines.length + 1}</span>
+                  <div className="flex gap-[var(--space-16)] py-0.5">
+                    <span className="select-none text-[var(--text-on-dark-muted)]">0{activeFile.lines.length + 1}</span>
                     <span>
-                      <span className="animate-drp-caret inline-block h-4 w-2 bg-[#2EF2C0] align-middle" />
+                      <span className="animate-drp-caret inline-block h-4 w-2 bg-[var(--accent)] align-middle" />
                     </span>
                   </div>
                 </pre>
               </div>
 
-              <div className="mt-8 border-t border-[#EFECE6]/14 pt-5">
-                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
+              <div className="mt-[var(--space-32)] border-t border-[var(--line-dark)] pt-[var(--space-24)]">
+                <div className="type-mono text-[var(--text-on-dark-muted)]">
                   VERIFIED TECHNOLOGY STACK
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-[#EFECE6]">
+                <div className="type-mono mt-[var(--space-12)] flex flex-wrap gap-x-[var(--space-24)] gap-y-[var(--space-8)] text-[var(--text-on-dark)]">
                   {activeFile.stack.map((tech) => (
-                    <span key={tech} className="inline-flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#2EF2C0]" />
+                    <span key={tech} className="inline-flex items-center gap-[var(--space-8)]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
                       <span>{tech}</span>
                     </span>
                   ))}

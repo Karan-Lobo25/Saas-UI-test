@@ -1,5 +1,6 @@
 import React from 'react';
 import { PortalRoute } from '../../data/catalog';
+import { useParticleDirector } from '../../particles/ParticleDirector';
 import { DigitalRoundaboutMark } from '../Logos';
 
 interface FooterProps {
@@ -7,17 +8,19 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate }: FooterProps) {
+  const { userReduceEffects, toggleReduceEffects } = useParticleDirector();
+
   return (
-    <footer className="relative z-[1] border-t border-[#EFECE6]/14 bg-[#141414] text-[#EFECE6]">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-6 px-5 pb-24 pt-8 sm:flex-row sm:items-center sm:px-8 sm:pb-10 sm:pr-24">
-        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/88">
-          <DigitalRoundaboutMark className="h-4 w-4 shrink-0 text-[#EFECE6]" />
+    <footer className="section-shell section-dark z-[var(--z-base)] border-t border-[var(--line-dark)]">
+      <div className="container-grid flex flex-col items-start justify-between gap-[var(--space-24)] pb-[var(--space-96)] pt-[var(--space-32)] sm:flex-row sm:items-center sm:pb-[var(--space-48)] sm:pr-[var(--space-96)]">
+        <div className="type-mono flex items-center gap-[var(--space-12)] text-[var(--text-on-dark)]">
+          <DigitalRoundaboutMark className="h-4 w-4 shrink-0 text-[var(--text-on-dark)]" />
           <span>DRPULSE 360 · DIGITAL ROUNDABOUT</span>
         </div>
 
         <nav
           aria-label="Footer navigation"
-          className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/78"
+          className="type-mono flex flex-wrap items-center gap-x-[var(--space-24)] gap-y-[var(--space-8)] text-[var(--text-on-dark-muted)]"
         >
           <a
             href="/#solutions"
@@ -25,7 +28,7 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/', 'solutions');
             }}
-            className="link-editorial py-1 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+            className="link-editorial inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             Solutions
           </a>
@@ -35,7 +38,7 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/', 'architecture');
             }}
-            className="link-editorial py-1 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+            className="link-editorial inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             Architecture
           </a>
@@ -45,7 +48,7 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/e-note');
             }}
-            className="link-editorial py-1 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+            className="link-editorial inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             d-Kagaz Studio
           </a>
@@ -55,7 +58,7 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/design-system');
             }}
-            className="link-editorial py-1 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+            className="link-editorial inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             Design System
           </a>
@@ -63,7 +66,7 @@ export function Footer({ onNavigate }: FooterProps) {
             href="https://digital-roundabout.com/digital-media"
             target="_blank"
             rel="noopener noreferrer"
-            className="link-editorial py-1 hover:text-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+            className="link-editorial inline-flex min-h-11 items-center hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             Digital Media
           </a>
@@ -73,10 +76,18 @@ export function Footer({ onNavigate }: FooterProps) {
               e.preventDefault();
               onNavigate('/', 'contact');
             }}
-            className="link-editorial py-1 text-[#EFECE6] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2EF2C0]"
+            className="link-editorial inline-flex min-h-11 items-center text-[var(--text-on-dark)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
           >
             Schedule Demo
           </a>
+          <button
+            type="button"
+            aria-pressed={userReduceEffects}
+            onClick={toggleReduceEffects}
+            className="type-mono inline-flex min-h-11 items-center rounded-[var(--radius-btn)] border border-[var(--line-dark-strong)] px-[var(--space-12)] text-[var(--text-on-dark-muted)] transition-colors duration-[var(--dur-micro)] hover:border-[var(--accent)] hover:text-[var(--text-on-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          >
+            Reduce effects: {userReduceEffects ? 'ON' : 'OFF'}
+          </button>
         </nav>
       </div>
     </footer>

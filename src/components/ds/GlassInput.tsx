@@ -22,10 +22,10 @@ export function GlassInput({
   type = 'text',
 }: GlassInputProps) {
   return (
-    <div className="rounded-xl border border-[#EFECE6]/14 bg-[#1A1A1A]/80 p-4">
+    <div className="card-surface-dark p-[var(--space-16)]">
       <label
         htmlFor={id}
-        className="block font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/70"
+        className="type-mono block text-[var(--text-on-dark-muted)]"
       >
         {label}
       </label>
@@ -36,18 +36,18 @@ export function GlassInput({
         onChange={onChange}
         disabled={disabled}
         aria-invalid={Boolean(error)}
-        className={`mt-2 w-full border-b bg-transparent py-2 text-sm text-[#EFECE6] placeholder:text-[#EFECE6]/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 ${
+        className={`mt-[var(--space-8)] h-12 w-full border-b-2 bg-transparent text-[length:var(--text-body)] text-[var(--text-on-dark)] placeholder:text-[var(--text-on-dark-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-55 ${
           error
-            ? 'border-[#FF8A3D] focus:border-[#FF8A3D]'
-            : 'border-[#EFECE6]/25 focus:border-[#2EF2C0]'
+            ? 'border-[var(--accent)] focus:border-[var(--accent)]'
+            : 'border-[var(--line-dark-strong)] focus:border-[var(--accent)]'
         }`}
       />
       {error ? (
-        <p role="alert" className="mt-2 font-mono text-[11px] text-[#FF8A3D]">
+        <p role="alert" className="type-mono mt-[var(--space-8)] text-[var(--accent)]">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-2 text-xs text-[#EFECE6]/55">{hint}</p>
+        <p className="type-small mt-[var(--space-8)] text-[var(--text-on-dark-muted)]">{hint}</p>
       ) : null}
     </div>
   );

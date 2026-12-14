@@ -32,7 +32,7 @@ export function DigitalRoundaboutMark({ className = 'h-7 w-7' }: LogoProps) {
         strokeLinecap="round"
       />
       <circle cx="20" cy="20" r="7.5" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.5" />
-      <circle cx="20" cy="20" r="2.75" fill="#2EF2C0" />
+      <circle cx="20" cy="20" r="2.75" fill="var(--accent)" />
       <path d="M29.5 10.5L33 7" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
       <path d="M7 33L10.5 29.5" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1.75" strokeLinecap="round" />
     </svg>
@@ -77,7 +77,7 @@ export function DrPulse360Mark({ className = 'h-7 w-7' }: LogoProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="31.5" cy="20" r="2" fill="#2EF2C0" />
+      <circle cx="31.5" cy="20" r="2" fill="var(--accent)" />
     </svg>
   );
 }
@@ -102,7 +102,7 @@ export function DKagazMark({ className = 'h-7 w-7' }: LogoProps) {
       <path d="M24.5 4.5V11.5H31.5" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
       <path
         d="M14.5 26.5L24 17L26.5 19.5L17 29H14.5V26.5Z"
-        stroke="#2EF2C0"
+        stroke="var(--surface-accent, var(--accent-light))"
         strokeWidth="1.75"
         strokeLinejoin="round"
       />

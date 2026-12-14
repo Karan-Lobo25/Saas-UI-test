@@ -58,13 +58,13 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
         progressBarRef.current.style.transform = `scaleX(${progress})`;
       }
 
-      // 28px top ticker sits in normal flow; header tracks cleanly below it at y=0 and glides to 12px once scrolled
-      setHeaderTopPx(Math.max(12, 36 - y));
+      // 28px top ticker sits in normal flow; header tracks cleanly below it (28 + 12 = 40px) and glides to 12px once scrolled
+      setHeaderTopPx(Math.max(12, 40 - y));
 
       // Show back-to-top strictly after scrolling past the hero (or 1 viewport on sub-routes)
       const heroEl = document.getElementById('hero');
       const pastHero = heroEl
-        ? heroEl.getBoundingClientRect().bottom <= 64
+        ? heroEl.getBoundingClientRect().bottom <= 72
         : y > window.innerHeight * 0.85;
       setShowBackToTop(pastHero);
 
@@ -162,25 +162,30 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
         ref={progressBarRef}
         aria-hidden="true"
         style={{ transform: 'scaleX(0)' }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-[#2EF2C0]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[var(--z-nav)] h-[2px] origin-left bg-[var(--accent)]"
       />
 
       {/* Slim 28px static announcement ticker at the very top of the page (never overlaps nav) */}
       <div
         aria-label="Platform highlights"
-        className="relative z-40 flex h-7 w-full items-center overflow-hidden border-b border-[#EFECE6]/12 bg-[#141414] text-[#EFECE6]"
+        className="relative z-[var(--z-nav)] flex h-[var(--ticker-height)] w-full items-center overflow-hidden border-b border-[var(--line-dark)] bg-[var(--ink)] text-[var(--text-on-dark)]"
       >
-        <div className="animate-drp-ticker font-mono text-[11px] uppercase tracking-[0.08em] text-[#EFECE6]/78">
-          {[0, 1].map((trackIdx) => (
-            <div key={trackIdx} className="flex shrink-0 items-center" aria-hidden={trackIdx === 1}>
-              {TICKER_ITEMS.map((item) => (
-                <span key={`${trackIdx}-${item}`} className="mx-4 inline-flex items-center gap-2.5 whitespace-nowrap">
-                  <span className="h-1 w-1 rounded-full bg-[#2EF2C0]" aria-hidden="true" />
-                  <span>{item}</span>
-                </span>
-              ))}
-            </div>
-          ))}
+        <div className="ticker-fade-mask w-full overflow-hidden">
+          <div className="animate-drp-ticker type-mono text-[var(--text-on-dark-muted)]">
+            {[0, 1].map((trackIdx) => (
+              <div key={trackIdx} className="flex shrink-0 items-center" aria-hidden={trackIdx === 1}>
+                {TICKER_ITEMS.map((item) => (
+                  <span
+                    key={`${trackIdx}-${item}`}
+                    className="mx-[var(--space-16)] inline-flex items-center gap-[var(--space-8)] whitespace-nowrap"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                    <span>{item}</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -192,28 +197,26 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
             : `translate3d(0, ${headerTopPx}px, 0)`,
           transition: prefersReducedMotion()
             ? 'none'
-            : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
+            : 'transform var(--dur-micro) var(--ease-out)',
         }}
         onFocus={() => setHeaderHidden(false)}
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 px-5 sm:px-8"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[var(--z-nav)] px-[var(--gutter-mobile)] sm:px-[var(--gutter-desktop)]"
       >
-        <div className="pointer-events-auto mx-auto flex h-12 max-w-[1440px] items-center justify-between gap-4 rounded-full border border-[#EFECE6]/16 bg-[#141414]/92 px-3.5 text-[#EFECE6] backdrop-blur-md">
+        <div className="pointer-events-auto mx-auto flex h-[var(--nav-height)] max-w-[var(--container-max)] items-center justify-between gap-[var(--space-16)] rounded-[var(--radius-pill)] border border-[var(--line-dark)] bg-[var(--ink-nav)] px-[var(--space-16)] text-[var(--text-on-dark)] backdrop-blur-md">
           {/* Far Left: Brand Wordmark */}
           <a
             href="/"
             onClick={(e) => handleLink(e, 'roundabout', '/')}
-            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-2 py-1 text-[#EFECE6] transition-colors hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+            className="inline-flex min-h-9 shrink-0 items-center gap-[var(--space-8)] whitespace-nowrap rounded-[var(--radius-btn)] px-[var(--space-8)] text-[var(--text-on-dark)] transition-colors duration-[var(--dur-micro)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <DrPulse360Mark className="h-4 w-4 shrink-0 text-[#EFECE6]" />
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.06em]">
-              DRPULSE 360
-            </span>
+            <DrPulse360Mark className="h-4 w-4 shrink-0 text-[var(--text-on-dark)]" />
+            <span className="type-mono font-medium">DRPULSE 360</span>
           </a>
 
           {/* Center: Single Pill Nav Links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden min-w-0 items-center justify-center gap-1 lg:flex"
+            className="hidden min-w-0 items-center justify-center gap-[var(--space-4)] lg:flex"
           >
             {SECTION_LINKS.map((item) => {
               const isActive = activeId === item.id;
@@ -223,10 +226,10 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
                   href={item.sectionId ? `/#${item.sectionId}` : item.route}
                   aria-current={isActive ? 'true' : undefined}
                   onClick={(e) => handleLink(e, item.id, item.route, item.sectionId)}
-                  className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                  className={`type-mono inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-[var(--radius-pill)] px-[var(--space-12)] transition-colors duration-[var(--dur-micro)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                     isActive
-                      ? 'bg-[#EFECE6]/14 text-[#2EF2C0]'
-                      : 'text-[#EFECE6]/76 hover:text-[#EFECE6]'
+                      ? 'bg-[var(--dark-hover)] text-[var(--accent)]'
+                      : 'text-[var(--text-on-dark-muted)] hover:text-[var(--text-on-dark)]'
                   }`}
                 >
                   {item.label}
@@ -236,11 +239,11 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
           </nav>
 
           {/* Far Right: Primary Action + Mobile Drawer Toggle */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-[var(--space-8)]">
             <button
               type="button"
               onClick={(e) => handleLink(e, 'deployment', currentRoute, 'contact')}
-              className="btn-interactive hidden h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#EFECE6] px-4 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#141414] hover:bg-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] sm:inline-flex"
+              className="btn-primary-dark hidden !h-8 !min-h-8 !px-[var(--space-16)] sm:inline-flex"
             >
               Schedule Demo
             </button>
@@ -250,7 +253,7 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EFECE6]/18 text-[#EFECE6] transition-colors hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-btn)] border border-[var(--line-dark)] text-[var(--text-on-dark)] transition-colors duration-[var(--dur-micro)] hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] lg:hidden"
             >
               {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -259,8 +262,8 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
 
         {/* Mobile Compact Menu Drawer */}
         {mobileOpen && (
-          <div className="animate-crossfade pointer-events-auto mx-auto mt-2 max-w-[1440px] rounded-[6px] border border-[#EFECE6]/16 bg-[#141414]/96 p-4 backdrop-blur-md lg:hidden">
-            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[#EFECE6]/12">
+          <div className="animate-crossfade pointer-events-auto mx-auto mt-[var(--space-8)] max-w-[var(--container-max)] rounded-[var(--radius-card)] border border-[var(--line-dark)] bg-[var(--ink-nav)] p-[var(--space-16)] backdrop-blur-md lg:hidden">
+            <nav aria-label="Mobile navigation" className="flex flex-col divide-y divide-[var(--line-dark)]">
               {SECTION_LINKS.map((item) => {
                 const isActive = activeId === item.id;
                 return (
@@ -269,8 +272,8 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
                     href={item.sectionId ? `/#${item.sectionId}` : item.route}
                     aria-current={isActive ? 'true' : undefined}
                     onClick={(e) => handleLink(e, item.id, item.route, item.sectionId)}
-                    className={`flex min-h-11 items-center justify-between font-mono text-xs uppercase tracking-[0.06em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
-                      isActive ? 'text-[#2EF2C0]' : 'text-[#EFECE6]'
+                    className={`type-mono flex min-h-11 items-center justify-between focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      isActive ? 'text-[var(--accent)]' : 'text-[var(--text-on-dark)]'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -278,11 +281,11 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
                 );
               })}
             </nav>
-            <div className="mt-3 pt-2">
+            <div className="mt-[var(--space-12)] pt-[var(--space-8)]">
               <button
                 type="button"
                 onClick={(e) => handleLink(e, 'deployment', currentRoute, 'contact')}
-                className="btn-interactive flex h-11 w-full items-center justify-center rounded-[4px] bg-[#EFECE6] font-mono text-xs font-medium uppercase tracking-[0.06em] text-[#141414]"
+                className="btn-primary-dark w-full"
               >
                 Schedule Demo
               </button>
@@ -297,7 +300,7 @@ export function Nav({ currentRoute, onNavigate, onScrollToTop }: NavProps) {
           type="button"
           aria-label="Back to top"
           onClick={onScrollToTop}
-          className="animate-crossfade btn-interactive fixed bottom-6 right-6 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#EFECE6]/24 bg-[#141414]/92 text-[#EFECE6] backdrop-blur-md hover:border-[#2EF2C0] hover:text-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+          className="animate-crossfade btn-interactive fixed bottom-[var(--space-24)] right-[var(--space-24)] z-[var(--z-nav)] inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-btn)] border border-[var(--line-dark-strong)] bg-[var(--ink-nav)] text-[var(--text-on-dark)] backdrop-blur-md hover:border-[var(--accent)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:h-10 sm:w-10"
         >
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
         </button>

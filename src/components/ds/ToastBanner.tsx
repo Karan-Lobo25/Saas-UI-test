@@ -1,31 +1,31 @@
 import React from 'react';
 
 interface ToastBannerProps {
-  tone: 'signal' | 'ember';
+  tone: 'signal' | 'neutral' | 'ember';
   title: string;
   description: string;
   action?: React.ReactNode;
 }
 
 export function ToastBanner({ tone, title, description, action }: ToastBannerProps) {
-  const isEmber = tone === 'ember';
+  const isNeutral = tone === 'ember' || tone === 'neutral';
   return (
     <div
-      className={`flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center ${
-        isEmber
-          ? 'border-[#FF8A3D]/45 bg-[#1A1A1A]'
-          : 'border-[#2EF2C0]/45 bg-[#1A1A1A]'
+      className={`card-surface-dark flex flex-col justify-between gap-[var(--space-16)] p-[var(--space-16)] sm:flex-row sm:items-center ${
+        isNeutral ? 'border-[var(--line-dark-strong)]' : 'border-[var(--accent)]'
       }`}
     >
       <div className="min-w-0">
         <div
-          className={`font-mono text-xs font-semibold uppercase tracking-[0.06em] ${
-            isEmber ? 'text-[#FF8A3D]' : 'text-[#2EF2C0]'
+          className={`type-mono font-medium ${
+            isNeutral ? 'text-[var(--text-on-dark)]' : 'text-[var(--accent)]'
           }`}
         >
           {title}
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-[#EFECE6]/75">{description}</p>
+        <p className="type-small mt-[var(--space-4)] text-[var(--text-on-dark-muted)]">
+          {description}
+        </p>
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

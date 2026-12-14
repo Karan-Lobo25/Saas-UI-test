@@ -9,6 +9,8 @@ import {
   fetchArchitecturePipeline,
 } from '../../utils/api';
 import { prefersReducedMotion, useRevealOnce } from '../../utils/motion';
+import { useParticleDirector } from '../../particles/ParticleDirector';
+import { ParticleHeadline } from '../particles/ParticleHeadline';
 import { AsciiField } from './AsciiField';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -26,11 +28,14 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
   const [stages, setStages] = useState<PipelineStage[]>(FALLBACK_PIPELINE_STAGES);
   const [displayStage, setDisplayStage] = useState(0);
   const [shapeIndex, setShapeIndex] = useState(0);
+  const { effectsDisabled } = useParticleDirector();
   const sectionRef = useRef<HTMLElement | null>(null);
   const dotRef = useRef<HTMLSpanElement | null>(null);
+  const packetRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const progressRef = useRef(0);
+  const scrollVelocityRef = useRef(0);
   const displayStageRef = useRef(0);
   const shapeIndexRef = useRef(0);
 
@@ -55,6 +60,8 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
 
     const syncFromProgress = (rawProgress01: number) => {
       const continuous = Math.min(5, Math.max(0, rawProgress01 * 5));
+      const delta = Math.abs(continuous - progressRef.current);
+      scrollVelocityRef.current = Math.min(4, scrollVelocityRef.current * 0.65 + delta * 32);
       progressRef.current = continuous;
 
       if (dotRef.current) {
@@ -110,6 +117,42 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
     return () => mm.revert();
   }, []);
 
+  // Animate packet particles streaming along the 1px sequence track at scroll-reactive speed
+  useEffect(() => {
+    if (effectsDisabled) return;
+    let rafId = 0;
+    let disposed = false;
+    let phase = 0;
+    let lastNow = performance.now();
+
+    const tick = (now: number) => {
+      if (disposed) return;
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0.001), 0.05);
+      lastNow = now;
+
+      scrollVelocityRef.current *= Math.exp(-dt * 4.5);
+      const speed = 0.22 + scrollVelocityRef.current * 0.45;
+      phase = (phase + dt * speed) % 1;
+
+      const maxPct = Math.max(12, Math.min(100, (progressRef.current / 4) * 100));
+      const count = 4;
+      for (let i = 0; i < count; i++) {
+        const el = packetRefs.current[i];
+        if (!el) continue;
+        const p = (phase + i / count) % 1;
+        el.style.left = `${(p * maxPct).toFixed(2)}%`;
+        el.style.opacity = (Math.sin(p * Math.PI) * 0.85).toFixed(3);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [effectsDisabled]);
+
   // Tabs act strictly as scroll shortcuts: smooth-scroll to the stage's scroll position so the morph flows on its own
   const handleSelectStage = (idx: number) => {
     const st = triggerRef.current;
@@ -156,50 +199,60 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
     <section
       id="architecture"
       ref={sectionRef}
-      className="relative isolate z-[1] overflow-x-clip border-y border-[#EFECE6]/14 bg-[#141414] text-[#EFECE6] lg:h-[500svh]"
+      className="section-shell section-dark z-[var(--z-base)] border-y border-[var(--line-dark)] lg:h-[500svh]"
     >
-      <div className="py-20 lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:min-h-[680px] lg:flex-col lg:justify-center lg:py-10">
+      <div className="py-[var(--space-64)] lg:sticky lg:top-0 lg:flex lg:h-[100svh] lg:min-h-[680px] lg:flex-col lg:justify-center lg:py-[var(--space-48)]">
         <AsciiField />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8">
+        <div className="container-grid relative z-[var(--z-sticky)]">
           <div
             data-reveal
-            className="flex flex-col justify-between gap-4 border-b border-[#EFECE6]/14 pb-5 lg:flex-row lg:items-end lg:pb-6"
+            className="flex flex-col justify-between gap-[var(--space-16)] border-b border-[var(--line-dark)] pb-[var(--space-24)] lg:flex-row lg:items-end"
           >
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#2EF2C0]">
-                003 / SIGNAL PIPELINE · STAGE {stageNumPadded} / 05
+              <p className="type-mono text-[var(--text-on-dark-muted)]">
+                <span className="text-[var(--accent)]">003</span> / SIGNAL PIPELINE · STAGE {stageNumPadded} / 05
               </p>
-              <h2
-                className="mt-2.5 font-medium tracking-[-0.03em] text-[#EFECE6]"
-                style={{ fontSize: 'var(--text-h2)', lineHeight: 1.04 }}
-              >
-                Intake to edge playout in five stages.
-              </h2>
+              <ParticleHeadline
+                text="Intake to edge playout in five stages."
+                color="#F2EFE9"
+                className="type-h2 mt-[var(--space-12)] text-[var(--text-on-dark)]"
+              />
             </div>
-            <p className="max-w-[44ch] text-[15px] leading-relaxed text-[#EFECE6]/78">
+            <p className="type-body text-[var(--text-on-dark-muted)]">
               Scroll continuously or pick a stage shortcut to watch the particle field flow through
               subtitles, audio stems, OCR indexing, SRT links, and EBox edge playout.
             </p>
           </div>
 
           {/* Integrated 1px Sequence Track + 5-Stage Scroll Shortcut Tabs */}
-          <div className="relative mt-6 lg:mt-7" data-reveal>
+          <div className="relative mt-[var(--space-24)]" data-reveal>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute left-[10%] right-[10%] top-1/2 hidden h-px -translate-y-1/2 bg-[#EFECE6]/18 lg:block"
+              className="pointer-events-none absolute left-[10%] right-[10%] top-1/2 hidden h-px -translate-y-1/2 bg-[var(--line-dark-strong)] lg:block"
             >
               <span
                 ref={dotRef}
                 style={{ left: '0%' }}
-                className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2EF2C0]"
+                className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)]"
               />
+              {!effectsDisabled &&
+                [0, 1, 2, 3].map((pIdx) => (
+                  <span
+                    key={pIdx}
+                    ref={(el) => {
+                      packetRefs.current[pIdx] = el;
+                    }}
+                    style={{ left: '0%', opacity: 0 }}
+                    className="absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)]"
+                  />
+                ))}
             </div>
 
             <div
               role="tablist"
               aria-label="DRPulse 360 five pipeline stages"
-              className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+              className="relative z-[var(--z-sticky)] grid grid-cols-1 gap-[var(--space-12)] sm:grid-cols-2 lg:grid-cols-5"
             >
               {stages.map((stage, idx) => {
                 const selected = idx === displayStage;
@@ -216,27 +269,27 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
                     aria-selected={selected}
                     onClick={() => handleSelectStage(idx)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`btn-interactive flex min-h-[72px] flex-col justify-between rounded-[4px] border p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0] ${
+                    className={`btn-interactive flex min-h-[72px] flex-col justify-between rounded-[var(--radius-btn)] border p-[var(--space-16)] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
                       selected
-                        ? 'border-[#2EF2C0] bg-[#1A1A1A] text-[#EFECE6]'
-                        : 'border-[#EFECE6]/16 bg-[#141414]/92 text-[#EFECE6]/78 hover:border-[#EFECE6]/40 hover:text-[#EFECE6]'
+                        ? 'border-[var(--accent)] bg-[var(--ink-2)] text-[var(--text-on-dark)]'
+                        : 'border-[var(--line-dark)] bg-[var(--ink)] text-[var(--text-on-dark-muted)] hover:border-[var(--line-dark-strong)] hover:text-[var(--text-on-dark)]'
                     }`}
                   >
-                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.06em]">
+                    <div className="type-mono flex items-center justify-between">
                       <span
-                        className={`inline-flex items-center rounded-[2px] px-1.5 py-0.5 ${
+                        className={`inline-flex items-center rounded-[var(--radius-sm)] px-[var(--space-8)] py-[var(--space-4)] ${
                           selected
-                            ? 'bg-[#2EF2C0] font-medium text-[#141414]'
-                            : 'text-[#EFECE6]/76'
+                            ? 'bg-[var(--accent)] font-medium text-[var(--ink)]'
+                            : 'text-[var(--text-on-dark-muted)]'
                         }`}
                       >
                         {num}
                       </span>
-                      <span className={selected ? 'text-[#2EF2C0]' : 'text-[#EFECE6]/72'}>
+                      <span className={selected ? 'text-[var(--accent)]' : 'text-[var(--text-on-dark-muted)]'}>
                         {selected ? 'ACTIVE' : 'STAGE'}
                       </span>
                     </div>
-                    <div className="mt-2 text-sm font-medium leading-snug text-[#EFECE6]">
+                    <div className="type-small mt-[var(--space-8)] font-medium leading-snug text-[var(--text-on-dark)]">
                       {stage.title}
                     </div>
                   </button>
@@ -246,11 +299,11 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
           </div>
 
           {/* Persistent Continuous GPU Particle Field + Stage Details */}
-          <div className="mt-5 grid grid-cols-1 items-stretch gap-5 lg:mt-6 lg:grid-cols-12">
+          <div className="mt-[var(--space-24)] grid grid-cols-1 items-stretch gap-[var(--space-24)] lg:grid-cols-12">
             <div className="lg:col-span-5">
               <Suspense
                 fallback={
-                  <div className="flex h-full min-h-[340px] items-center justify-center rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] font-mono text-xs uppercase text-[#EFECE6]/72">
+                  <div className="card-surface-dark type-mono flex h-full min-h-[340px] items-center justify-center text-[var(--text-on-dark-muted)]">
                     INITIALIZING PARTICLE FIELD...
                   </div>
                 }
@@ -264,64 +317,64 @@ export function Pipeline({ onSelectProductById, onScrollToY }: PipelineProps) {
               </Suspense>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[4px] border border-[#EFECE6]/18 bg-[#1A1A1A] p-6 sm:p-7 lg:col-span-7">
+            <div className="card-surface-dark flex flex-col justify-between p-[var(--space-24)] sm:p-[var(--space-32)] lg:col-span-7">
               <div key={activeStage.id} className="animate-crossfade">
-                <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/76">
-                  <span className="text-[#2EF2C0]">STAGE {stageNumPadded}</span>
+                <div className="type-mono flex flex-wrap items-center gap-[var(--space-12)] text-[var(--text-on-dark-muted)]">
+                  <span className="text-[var(--accent)]">STAGE {stageNumPadded}</span>
                   <span>/</span>
                   <span>{activeStage.protocol}</span>
                 </div>
 
-                <h3 className="mt-2.5 text-2xl font-medium tracking-[-0.02em] text-[#EFECE6] sm:text-3xl">
+                <h3 className="type-h3 mt-[var(--space-12)] text-[var(--text-on-dark)]">
                   {activeStage.title}
                 </h3>
 
-                <p className="mt-2.5 max-w-[55ch] text-[15px] leading-relaxed text-[#EFECE6]/78">
+                <p className="type-body mt-[var(--space-12)] text-[var(--text-on-dark-muted)]">
                   {activeStage.summary}
                 </p>
 
-                <div className="mt-5 grid grid-cols-1 divide-y divide-[#EFECE6]/14 border-y border-[#EFECE6]/14 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                  <div className="py-3 sm:pr-6">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/72">
+                <div className="mt-[var(--space-24)] grid grid-cols-1 divide-y divide-[var(--line-dark)] border-y border-[var(--line-dark)] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                  <div className="py-[var(--space-12)] sm:pr-[var(--space-24)]">
+                    <div className="type-mono text-[var(--text-on-dark-muted)]">
                       CADENCE / LATENCY
                     </div>
-                    <div className="mt-1 font-mono text-sm text-[#EFECE6]">
+                    <div className="type-small mt-[var(--space-4)] font-mono text-[var(--text-on-dark)]">
                       {activeStage.latency}
                     </div>
                   </div>
-                  <div className="py-3 sm:pl-6">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/72">
+                  <div className="py-[var(--space-12)] sm:pl-[var(--space-24)]">
+                    <div className="type-mono text-[var(--text-on-dark-muted)]">
                       MEASURED THROUGHPUT
                     </div>
-                    <div className="mt-1 font-mono text-sm text-[#EFECE6]">
+                    <div className="type-small mt-[var(--space-4)] font-mono text-[var(--text-on-dark)]">
                       {activeStage.throughput}
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5">
-                <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/72">
+              <div className="mt-[var(--space-24)]">
+                <div className="type-mono text-[var(--text-on-dark-muted)]">
                   LINKED DRPULSE 360 MODULES
                 </div>
-                <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="mt-[var(--space-12)] grid grid-cols-1 gap-[var(--space-12)] sm:grid-cols-2">
                   {linkedProducts.map((product) => (
                     <button
                       key={product.id}
                       type="button"
                       data-cursor="VIEW"
                       onClick={() => onSelectProductById(product.id)}
-                      className="btn-interactive flex min-h-11 items-center justify-between rounded-[4px] border border-[#EFECE6]/18 bg-[#141414] px-4 py-2.5 text-left hover:border-[#2EF2C0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2EF2C0]"
+                      className="btn-interactive flex min-h-11 items-center justify-between rounded-[var(--radius-btn)] border border-[var(--line-dark)] bg-[var(--ink)] px-[var(--space-16)] py-[var(--space-12)] text-left hover:border-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-sm font-medium text-[#EFECE6]">
+                        <div className="type-small truncate font-medium text-[var(--text-on-dark)]">
                           {product.name}
                         </div>
-                        <div className="mt-0.5 truncate font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]/72">
+                        <div className="type-mono mt-[var(--space-4)] truncate text-[var(--text-on-dark-muted)]">
                           {product.metrics[0]?.value} {product.metrics[0]?.label}
                         </div>
                       </div>
-                      <ArrowUpRight className="ml-2 h-4 w-4 shrink-0 text-[#2EF2C0]" aria-hidden="true" />
+                      <ArrowUpRight className="ml-[var(--space-8)] h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                     </button>
                   ))}
                 </div>

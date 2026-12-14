@@ -12,27 +12,19 @@ interface LiquidGlassProps {
 export function LiquidGlass({
   depth = 1,
   spectrumBorder = false,
-  refract = false,
+  refract: _refract = false,
   overWebgl = false,
   className = '',
   children,
 }: LiquidGlassProps) {
-  const surfaceClass = overWebgl
-    ? 'bg-[#141414] border border-[#EFECE6]/16'
-    : depth === 3
-      ? 'bg-[#1A1A1A]/95 backdrop-blur-xl border border-[#EFECE6]/22'
-      : depth === 2
-        ? 'bg-[#1A1A1A]/85 backdrop-blur-lg border border-[#EFECE6]/16'
-        : 'bg-[#1A1A1A]/72 backdrop-blur-md border border-[#EFECE6]/12';
+  const surfaceClass = overWebgl || depth === 1
+    ? 'bg-[var(--ink)] border border-[var(--line-dark)]'
+    : 'bg-[var(--ink-2)] border border-[var(--line-dark-strong)]';
 
-  const borderOverride = spectrumBorder
-    ? 'border-[#2EF2C0]/45 ring-1 ring-inset ring-[#4C7DFF]/25'
-    : '';
-
-  const refractAccent = refract ? 'shadow-[inset_0_1px_0_rgba(239,236,230,0.12)]' : '';
+  const borderOverride = spectrumBorder ? 'border-[var(--accent)]' : '';
 
   return (
-    <div className={`${surfaceClass} ${borderOverride} ${refractAccent} ${className}`}>
+    <div className={`rounded-[var(--radius-card)] ${surfaceClass} ${borderOverride} ${className}`}>
       {children}
     </div>
   );

@@ -13,10 +13,10 @@ export function SpotlightCard({
 }: SpotlightCardProps) {
   return (
     <div
-      className={`card-interactive rounded-2xl border bg-[var(--indigo)] transition-colors ${
+      className={`card-surface-dark card-interactive ${
         featured
-          ? 'border-[var(--pulse)]/45 hover:border-[var(--pulse)]'
-          : 'border-[var(--line)] hover:border-[var(--line-strong)]'
+          ? 'border-[var(--accent)]'
+          : 'hover:border-[var(--line-dark-strong)]'
       } ${className}`}
     >
       {children}

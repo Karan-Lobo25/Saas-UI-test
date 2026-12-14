@@ -56,6 +56,15 @@ export function CursorChip() {
         setEnabled(false);
         return;
       }
+      const inDivePortal = Boolean((e.target as HTMLElement | null)?.closest('[data-dive-portal]'));
+      if (inDivePortal) {
+        if (isVisible) {
+          isVisible = false;
+          setPos((prev) => ({ ...prev, visible: false }));
+        }
+        return;
+      }
+
       targetX = e.clientX;
       targetY = e.clientY;
       if (!isVisible) {
@@ -107,15 +116,15 @@ export function CursorChip() {
       style={{
         transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
       }}
-      className="pointer-events-none fixed left-0 top-0 z-[90] -translate-x-1/2 -translate-y-1/2"
+      className="pointer-events-none fixed left-0 top-0 z-[var(--z-cursor)] -translate-x-1/2 -translate-y-1/2"
     >
       {label ? (
-        <div className="flex items-center gap-1.5 rounded-full border border-[#EFECE6]/25 bg-[#141414]/94 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-[#EFECE6]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2EF2C0]" />
+        <div className="type-mono flex items-center gap-[var(--space-8)] rounded-[var(--radius-sm)] border border-[var(--line-dark-strong)] bg-[var(--ink-nav)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--text-on-dark)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           <span>{label}</span>
         </div>
       ) : (
-        <div className="h-2 w-2 rounded-full bg-[#2EF2C0] opacity-85" />
+        <div className="h-2 w-2 rounded-full bg-[var(--accent)] opacity-85" />
       )}
     </div>
   );

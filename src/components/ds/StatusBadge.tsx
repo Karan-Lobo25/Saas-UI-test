@@ -7,22 +7,24 @@ interface StatusBadgeProps {
 export function StatusBadge({ kind }: StatusBadgeProps) {
   if (kind === 'featured') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#4C7DFF]/45 bg-[#4C7DFF]/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]">
-        FEATURED
+      <span className="type-mono inline-flex items-center gap-[var(--space-8)] rounded-[var(--radius-sm)] border border-[var(--line-dark-strong)] bg-[var(--ink-2)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--text-on-dark)]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-on-dark)]" aria-hidden="true" />
+        <span>FEATURED</span>
       </span>
     );
   }
   if (kind === 'showcase') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#EFECE6]/22 bg-[#1A1A1A] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#EFECE6]/80">
-        SHOWCASE
+      <span className="type-mono inline-flex items-center gap-[var(--space-8)] rounded-[var(--radius-sm)] border border-[var(--line-dark)] bg-[var(--ink-2)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--text-on-dark-muted)]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[var(--text-on-dark-muted)]" aria-hidden="true" />
+        <span>SHOWCASE</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#2EF2C0]/45 bg-[#2EF2C0]/12 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#2EF2C0]">
-      <span className="animate-drp-live h-1.5 w-1.5 rounded-full bg-[#2EF2C0]" />
-      LIVE
+    <span className="type-mono inline-flex items-center gap-[var(--space-8)] rounded-[var(--radius-sm)] border border-[var(--line-dark-strong)] bg-[var(--ink-2)] px-[var(--space-12)] py-[var(--space-4)] text-[var(--text-on-dark)]">
+      <span className="animate-drp-live h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+      <span>LIVE</span>
     </span>
   );
 }

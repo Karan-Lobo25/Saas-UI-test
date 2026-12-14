@@ -20,23 +20,27 @@ export function MagneticButton({
 }: MagneticButtonProps) {
   const isDisabled = disabled || loading;
 
-  const sizeClass =
-    size === 'sm' ? 'min-h-9 px-3.5 py-2 text-xs' : 'min-h-11 px-5 py-2.5 text-sm';
-
   const variantClass =
     variant === 'primary'
-      ? 'bg-[var(--pulse,#2EF2C0)] text-[var(--pulse-ink,#0B1915)] hover:brightness-105'
-      : variant === 'ember'
-        ? 'bg-[var(--ember,#FF8A3D)] text-[#141414] hover:brightness-105'
-        : variant === 'ghost'
-          ? 'bg-transparent text-[var(--text-hi,#EFECE6)] underline decoration-[var(--pulse,#2EF2C0)]/60 underline-offset-4 hover:text-[var(--pulse,#2EF2C0)]'
-          : 'border border-[var(--line-strong,rgba(239,236,230,0.28))] bg-[var(--surface-dark,#1A1A1A)] text-[var(--text-hi,#EFECE6)] hover:border-[var(--pulse,#2EF2C0)]';
+      ? 'btn-primary-dark'
+      : variant === 'ghost'
+        ? 'link-editorial type-mono min-h-11 px-[var(--space-8)] text-[var(--text-on-dark)] hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]'
+        : variant === 'ember'
+          ? 'btn-secondary-dark border-[var(--accent)] text-[var(--accent)]'
+          : 'btn-secondary-dark';
+
+  const sizeClass =
+    variant === 'ghost'
+      ? ''
+      : size === 'sm'
+        ? '!min-h-11 sm:!min-h-10 !px-[var(--space-16)]'
+        : '!min-h-11 sm:!min-h-10 !px-[var(--space-24)]';
 
   return (
     <button
       type={type}
       disabled={isDisabled}
-      className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-[4px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pulse,#2EF2C0)] disabled:cursor-not-allowed disabled:opacity-50 ${sizeClass} ${variantClass} ${className}`}
+      className={`${variantClass} ${sizeClass} disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       {...rest}
     >
       {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
